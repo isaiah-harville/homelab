@@ -1,5 +1,5 @@
 ---
-# Each prediction (a form POST) costs about a second of CPU, so predictions are rate
+# Each prediction (a form POST) costs a second to 90 s of CPU, so predictions are rate
 # limited per client and each client may have only a few in flight at once. Pages and
 # images are cheap and a model page loads eight thumbnails at once, so other requests get
 # only the looser opendiagnostics-browse limit.
@@ -43,23 +43,13 @@ spec:
       ipStrategy:
         depth: 1
 ---
-# Uploads are at most 10 MB; the app rejects anything larger too.
-apiVersion: traefik.io/v1alpha1
-kind: Middleware
-metadata:
-  name: opendiagnostics-upload-size
-  namespace: opendiagnostics
-spec:
-  buffering:
-    maxRequestBodyBytes: 11534336
----
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: opendiagnostics
   namespace: opendiagnostics
   annotations:
-    traefik.ingress.kubernetes.io/router.middlewares: opendiagnostics-opendiagnostics-browse@kubernetescrd,opendiagnostics-opendiagnostics-upload-size@kubernetescrd
+    traefik.ingress.kubernetes.io/router.middlewares: opendiagnostics-opendiagnostics-browse@kubernetescrd
     gethomepage.dev/enabled: "true"
     gethomepage.dev/group: Public
     gethomepage.dev/name: OpenDiagnostics demo
@@ -87,6 +77,9 @@ spec:
 # Predictions are form POSTs. An IngressRoute because an Ingress cannot match on method;
 # its longer rule wins over the Ingress for the same hosts. Neither Traefik sets a CRD
 # ingress class, so both serve it; the public DNS names resolve only to traefik-public.
+# There is no buffering middleware: Traefik's buffering writes bodies over 1 MB to a
+# temporary file, and uploads to the demo must never touch disk. The size cap is
+# Cloudflare's 100 MB and the app's own 95 MB limit.
 apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
 metadata:
@@ -102,7 +95,6 @@ spec:
       middlewares:
         - name: opendiagnostics-limits
         - name: opendiagnostics-in-flight
-        - name: opendiagnostics-upload-size
       services:
         - name: opendiagnostics-web
           port: http
