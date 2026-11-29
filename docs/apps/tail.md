@@ -32,8 +32,11 @@ issue tracker with two-way GitHub and GitLab sync. It runs at
 
 ## DNS
 
-`tail.verusdatum.dev` is a proxied `CNAME` to `home.harville.dev` in the
-`verusdatum.dev` Cloudflare zone, created by hand like the other public names.
+`tail.verusdatum.dev` and `project.verusdatum.dev` are proxied `CNAME`s to
+`home.harville.dev` in the `verusdatum.dev` Cloudflare zone, created by hand like
+the other public names. `project.verusdatum.dev` redirects permanently to
+`tail.verusdatum.dev` (`project-redirect.yaml`): Tail's sign-in cookies, the
+Authentik callback, and GitHub App webhooks all use the one origin.
 The wildcard certificate covers `verusdatum.dev` and `*.verusdatum.dev`.
 
 ## Secrets

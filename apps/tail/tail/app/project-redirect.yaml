@@ -1,0 +1,36 @@
+---
+# project.verusdatum.dev is a second name for Tail. Tail signs people in, takes
+# the Authentik callback, and receives GitHub App webhooks on one origin
+# (tail.verusdatum.dev), so the second name redirects there permanently instead
+# of serving the app twice.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: project-to-tail
+spec:
+  redirectRegex:
+    regex: ^https?://project\.verusdatum\.dev(.*)
+    replacement: https://tail.verusdatum.dev${1}
+    permanent: true
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: tail-project-redirect
+  annotations:
+    traefik.ingress.kubernetes.io/router.middlewares: tail-project-to-tail@kubernetescrd
+spec:
+  ingressClassName: traefik-public
+  tls:
+    - hosts: [project.verusdatum.dev]
+  rules:
+    - host: project.verusdatum.dev
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: tail-web
+                port:
+                  number: 3000
