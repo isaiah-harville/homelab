@@ -1,0 +1,15 @@
+---
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: tail
+  namespace: flux-system
+spec:
+  interval: 30m
+  url: oci://ghcr.io/harville-labs/charts/tail
+  layerSelector:
+    mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
+    operation: copy
+  # 0.x: a minor bump may need migration review, so stay within one minor.
+  ref:
+    semver: ">=0.1.0 <0.2.0"

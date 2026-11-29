@@ -54,6 +54,11 @@ spec:
             secretKeyRef:
               name: primer-oidc
               key: PRIMER_OIDC_CLIENT_SECRET
+        - name: TAIL_OIDC_CLIENT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: tail-oidc
+              key: client-secret
         - name: AUTHENTIK_POSTGRESQL__HOST
           value: authentik-postgres-rw.authentik.svc.cluster.local
         - name: AUTHENTIK_POSTGRESQL__NAME
