@@ -74,8 +74,8 @@ token above.
 ## Stealth sign-in flow
 
 `stealth-authentication` is a sign-in flow with no homelab wording: a black
-background, the title "Sign in", and the GitHub and Google sources as icons
-without labels. It reuses the default flow's password, MFA and login stages, so
+background, the title "Sign in", and the GitHub and Google sign-in
+buttons. It reuses the default flow's password, MFA and login stages, so
 it signs people in the same way. To give an OIDC or proxy provider this screen,
 set its `authentication_flow` to
 `!Find [authentik_flows.flow, [slug, stealth-authentication]]` in the

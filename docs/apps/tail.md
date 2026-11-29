@@ -25,7 +25,7 @@ issue tracker with two-way GitHub and GitLab sync. It runs at
   **Tail Admins** and **authentik Admins** become Tail instance admins at every
   sign-in; removing someone from those groups demotes them at their next one.
 - Tail's provider uses the generic `stealth-authentication` flow: a black
-  background, no welcome text, and sign-in sources as icons without labels.
+  background, no welcome text, and the GitHub and Google buttons.
   The logo, favicon and tab title still come from the `auth.harville.dev` brand.
 - Rate limits key on `CF-Connecting-IP`, since every request arrives from a
   Cloudflare edge.

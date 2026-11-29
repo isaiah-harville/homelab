@@ -157,7 +157,7 @@ data:
         attrs:
           group: !Find [authentik_core.group, [name, authentik Admins]]
       # Stealth sign-in: the default flow's password, MFA and login stages
-      # behind an identification stage with no source labels, on a black
+      # behind its own identification stage, on a black
       # background with no Harville Homelab wording. Any provider can use it by
       # setting authentication_flow to !Find [authentik_flows.flow, [slug,
       # stealth-authentication]]. The logo, favicon and tab title still come
@@ -173,7 +173,7 @@ data:
           sources:
             - !Find [authentik_sources_oauth.oauthsource, [slug, github]]
             - !Find [authentik_sources_oauth.oauthsource, [slug, google]]
-          show_source_labels: false
+          show_source_labels: true
           show_matched_user: false
       - model: authentik_flows.flow
         id: stealth-authentication-flow
