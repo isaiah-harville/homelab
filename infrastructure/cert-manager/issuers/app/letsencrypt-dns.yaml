@@ -17,6 +17,7 @@ spec:
             - pigeonwire.app
             - innerswings.com
             - switchback.sh
+            - verusdatum.dev
         dns01:
           cloudflare:
             apiTokenSecretRef:
