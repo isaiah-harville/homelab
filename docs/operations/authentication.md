@@ -81,3 +81,21 @@ set its `authentication_flow` to
 `!Find [authentik_flows.flow, [slug, stealth-authentication]]` in the
 blueprint. The logo, favicon and tab title still come from the
 `auth.harville.dev` brand. Tail uses it.
+
+## Password reset
+
+People who sign in with a password can reset it themselves: "Forgot password?"
+under the sign-in form (the normal and stealth screens) asks for their email or
+username and emails a link that works for 30 minutes. The link opens "Reset your
+password", sets the new password, and signs them in. Five requests per five
+minutes are allowed per account.
+
+Mail goes out through Cloudflare's SMTP (`smtp.mx.cloudflare.net`, the shared
+`cloudflare-smtp` token) from `no-reply@harville.dev`, like Books and
+Alertmanager. The flow is `default-recovery-flow` in
+`customization-blueprint.yaml.tpl`, built like authentik's
+`flows-recovery-email-verification` example.
+
+An admin can still send someone a link directly: Directory → Users → the user →
+Create recovery link. People who sign in with GitHub or Google have no password
+here and recover through that provider.
