@@ -22,7 +22,7 @@ spec:
   # opendiagnostics.yaml) to the newest build of the app repo's main.
   images:
     - name: ghcr.io/isaiah-harville/opendiagnostics-serve
-      newTag: 20261129055347-c87095b # {"$imagepolicy": "flux-system:opendiagnostics-serve:tag"}
+      newTag: 20261129055611-b48d83f # {"$imagepolicy": "flux-system:opendiagnostics-serve:tag"}
     - name: ghcr.io/isaiah-harville/opendiagnostics-web
       newTag: 20261129055412-c87095b # {"$imagepolicy": "flux-system:opendiagnostics-web:tag"}
   dependsOn:
