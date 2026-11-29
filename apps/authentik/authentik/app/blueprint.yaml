@@ -215,6 +215,10 @@ data:
           order: 100
       # Tail signs people in itself (better-auth's OIDC client) and maps the
       # groups claim to instance admin: Tail Admins or authentik Admins.
+      # client_secret is read from the environment only when this blueprint is
+      # imported, and it is imported only when this file changes. If a worker
+      # without TAIL_OIDC_CLIENT_SECRET imported it, or after rotating
+      # tail-oidc, change this line to import it again. Last: 2026-11-29.
       - model: authentik_providers_oauth2.oauth2provider
         id: tail-provider
         identifiers:
