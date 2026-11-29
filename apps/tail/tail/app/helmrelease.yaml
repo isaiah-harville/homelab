@@ -71,6 +71,11 @@ spec:
         value: https://auth.harville.dev/application/o/tail/
       - name: OIDC_AUTHENTIK_CLIENT_ID
         value: tail
+      # The groups claim (and with it the admin mapping below) comes only with
+      # the blueprint's "groups" scope; Tail asks for openid email profile
+      # by default.
+      - name: OIDC_AUTHENTIK_SCOPES
+        value: openid email profile groups
       - name: OIDC_AUTHENTIK_CLIENT_SECRET
         valueFrom:
           secretKeyRef:
