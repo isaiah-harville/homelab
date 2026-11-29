@@ -19,6 +19,7 @@ configMapGenerator:
       - harville-labs-logo.png=assets/harville-labs-logo.png
       - harville-labs-favicon.png=assets/harville-labs-favicon.png
       - homelab-login-background.jpg=assets/homelab-login-background.jpg
+      - tail-login-background.svg=assets/tail-login-background.svg
   - name: authentik-customization
     files:
       - homelab-customization.yaml=customization-blueprint.yaml.tpl

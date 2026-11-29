@@ -24,6 +24,10 @@ issue tracker with two-way GitHub and GitLab sync. It runs at
   **Tail Users**, **Tail Admins**, or **authentik Admins** may sign in.
   **Tail Admins** and **authentik Admins** become Tail instance admins at every
   sign-in; removing someone from those groups demotes them at their next one.
+- Tail's provider uses its own Authentik flow, `tail-authentication`: the
+  default flow's stages under the title "Sign in to Tail" and a plain
+  background (`assets/tail-login-background.svg`). The logo, favicon and tab
+  title still come from the `auth.harville.dev` brand.
 - Rate limits key on `CF-Connecting-IP`, since every request arrives from a
   Cloudflare edge.
 

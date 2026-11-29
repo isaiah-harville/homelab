@@ -156,6 +156,45 @@ data:
           order: 2
         attrs:
           group: !Find [authentik_core.group, [name, authentik Admins]]
+      # Tail's own sign-in screen: the default flow's stages under a plain title
+      # and background, with no Harville Homelab wording. The logo, favicon and
+      # tab title still come from the brand for auth.harville.dev.
+      - model: authentik_flows.flow
+        id: tail-authentication-flow
+        identifiers:
+          slug: tail-authentication
+        attrs:
+          name: Tail
+          title: Sign in to Tail
+          designation: authentication
+          authentication: none
+          background: homelab-branding/tail-login-background.svg
+      - model: authentik_flows.flowstagebinding
+        identifiers:
+          target: !KeyOf tail-authentication-flow
+          stage: !Find [authentik_stages_identification.identificationstage, [name, default-authentication-identification]]
+          order: 10
+      - model: authentik_flows.flowstagebinding
+        id: tail-authentication-password-binding
+        identifiers:
+          target: !KeyOf tail-authentication-flow
+          stage: !Find [authentik_stages_password.passwordstage, [name, default-authentication-password]]
+          order: 20
+      - model: authentik_policies.policybinding
+        identifiers:
+          target: !KeyOf tail-authentication-password-binding
+          policy: !Find [authentik_policies_expression.expressionpolicy, [name, default-authentication-flow-password-stage]]
+          order: 0
+      - model: authentik_flows.flowstagebinding
+        identifiers:
+          target: !KeyOf tail-authentication-flow
+          stage: !Find [authentik_stages_authenticator_validate.authenticatorvalidatestage, [name, default-authentication-mfa-validation]]
+          order: 30
+      - model: authentik_flows.flowstagebinding
+        identifiers:
+          target: !KeyOf tail-authentication-flow
+          stage: !Find [authentik_stages_user_login.userloginstage, [name, default-authentication-login]]
+          order: 100
       # Tail signs people in itself (better-auth's OIDC client) and maps the
       # groups claim to instance admin: Tail Admins or authentik Admins.
       - model: authentik_providers_oauth2.oauth2provider
@@ -163,7 +202,7 @@ data:
         identifiers:
           name: Tail Provider
         attrs:
-          authentication_flow: !Find [authentik_flows.flow, [slug, default-authentication-flow]]
+          authentication_flow: !KeyOf tail-authentication-flow
           authorization_flow: !Find [authentik_flows.flow, [slug, default-provider-authorization-implicit-consent]]
           invalidation_flow: !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
           client_type: confidential
