@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: Secret
+metadata:
+    name: tail-s3
+type: Opaque
+stringData:
+    S3_ACCESS_KEY_ID: ENC[AES256_GCM,data:BEQwSgSYGZ9hT/kfYR1EcqERQJ4=,iv:JV7br2UlbsATKg0H6ZsDsD6L+AmLK4s+C6JpzFbI3UQ=,tag:glAeHNWO5lnjmJGnUJXxLw==,type:str]
+    S3_SECRET_ACCESS_KEY: ENC[AES256_GCM,data:Ux5bu1EbGTyqEDlZfqpEi2rWBvEtkmcLR5aZlt6Gj82ZaSbO9BQ=,iv:AHSmALE9+PSVoIompcUsgh2zUoPoDmFcGKhzKTIXMxs=,tag:ASaQDGNiFwCuAMX0WaoUUg==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSA3eWk2QWtkOEF3SnZrWlht
+            eGtlZzRlOUp1WmtWamk2a0Y1MzBxYUFUbjNjCjc2VFBEclZGOTJOdk8wQ1JnK1hY
+            Qlc5OThVRHI3KzNOcjYzVlZDTW1qejgKLS0tIEpzb2c1UGNVb2ZNUnBXM1kwaDB5
+            RHFWbm8vMjNGUFlkUXRLRjVWY01CdGcKCvOvD2NWWUh0n9iCAqUlFy2f6QulaGGb
+            ZAputKmM4A0DEGt+8AUd3rZa/AvLGSXoXoPb5h0snUxk7UpcXfJrzg==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age10ukgkhw204tv9u00mf57jfmxwkfhrp0f6k3vjak3caztelhgh5us9a5jj4
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-11-29T15:47:35Z"
+    mac: ENC[AES256_GCM,data:+JyyiBOdTwXR5wgAu11x5G/ws/AzAvLjMFa+/nlykq0r+nD2w5glzD8VOyqqJ7soFNGP1pO1HrZmlRhZWWWpQRqehn9/KU6B8yLnb0JuDGHhwOfu+wcbFkipUL4W3BCnz7YnaB+0DLb5Hg8q+tOyCy021Rsv1njaksY3XArJH9g=,iv:9C6/4QsM2RxmQWkX1SijBwN8Qv+EIqM0rYSmxRUHwRM=,tag:EY8AqYOucVS7swKVEN7new==,type:str]
+    version: 3.13.3

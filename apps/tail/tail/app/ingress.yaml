@@ -1,0 +1,28 @@
+---
+# Standalone rather than the chart's (ingress.enabled=false), like every other
+# public app, so the shared TLS store and websecure entrypoint apply.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: tail
+  annotations:
+    gethomepage.dev/enabled: "true"
+    gethomepage.dev/group: Public
+    gethomepage.dev/name: Tail
+    gethomepage.dev/description: Issue tracker synced with GitHub and GitLab
+    gethomepage.dev/pod-selector: app.kubernetes.io/component=web,app.kubernetes.io/instance=tail
+spec:
+  ingressClassName: traefik-public
+  tls:
+    - hosts: [tail.verusdatum.dev]
+  rules:
+    - host: tail.verusdatum.dev
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: tail-web
+                port:
+                  number: 3000

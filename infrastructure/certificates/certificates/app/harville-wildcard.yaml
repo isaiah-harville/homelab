@@ -26,3 +26,6 @@ spec:
     # switchback
     - "switchback.sh"
     - "*.switchback.sh"
+    # verusdatum
+    - "verusdatum.dev"
+    - "*.verusdatum.dev"

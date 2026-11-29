@@ -1,0 +1,84 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: tail
+spec:
+  interval: 30m
+  # The migrations hook waits for the CloudNativePG cluster on a first install.
+  timeout: 15m
+  install:
+    crds: CreateReplace
+    remediation:
+      retries: 3
+  upgrade:
+    crds: CreateReplace
+    remediation:
+      retries: 1
+      remediateLastFailure: true
+      strategy: rollback
+  chartRef:
+    kind: OCIRepository
+    name: tail
+    namespace: flux-system
+  values:
+    origin: https://tail.verusdatum.dev
+
+    secretKey:
+      existingSecret: tail-secret-key
+
+    # CloudNativePG writes the app user's connection URL to tail-postgres-app.
+    postgresql:
+      enabled: false
+    database:
+      existingSecret: tail-postgres-app
+      urlKey: uri
+
+    # Attachments in SeaweedFS, so more than one web pod can serve them.
+    storage:
+      driver: s3
+      s3:
+        endpoint: http://seaweedfs-s3.seaweedfs.svc.cluster.local:8333
+        bucket: tail
+        forcePathStyle: true
+        existingSecret: tail-s3
+
+    web:
+      replicas: 2
+    worker:
+      replicas: 2
+
+    # Public traffic arrives through the Cloudflare proxy, so the connection
+    # address is a Cloudflare edge. Cloudflare puts the visitor's address in
+    # CF-Connecting-IP; the intake rate limit keys on it.
+    trustedProxyHeader: cf-connecting-ip
+    networkPolicy:
+      webFrom:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: traefik-public
+
+    # Sign-in is Authentik only (blueprint: Tail Provider). Members of
+    # Tail Admins or authentik Admins become instance admins at each sign-in.
+    extraEnv:
+      - name: AUTH_PASSWORD_ENABLED
+        value: "false"
+      - name: OIDC_PROVIDERS
+        value: authentik
+      - name: OIDC_AUTHENTIK_NAME
+        value: Harville Labs
+      - name: OIDC_AUTHENTIK_ISSUER
+        value: https://auth.harville.dev/application/o/tail/
+      - name: OIDC_AUTHENTIK_CLIENT_ID
+        value: tail
+      - name: OIDC_AUTHENTIK_CLIENT_SECRET
+        valueFrom:
+          secretKeyRef:
+            name: tail-oidc
+            key: client-secret
+      - name: OIDC_AUTHENTIK_ADMIN_VALUES
+        value: Tail Admins,authentik Admins
+      # Authentik doesn't send email_verified, and every address in it is one
+      # an admin created or approved.
+      - name: OIDC_AUTHENTIK_TRUST_EMAIL
+        value: "true"

@@ -112,6 +112,7 @@ spec:
         - name: openvitae
         - name: inquizitive
         - name: primer-sources
+        - name: tail
         - name: opendiagnostics-weights
       # Multipart uploads of ~200 MB checkpoints pushed the gateway past 256Mi and it
       # restarted mid-upload, failing every in-flight request with a 502.

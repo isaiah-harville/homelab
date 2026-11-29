@@ -14,6 +14,7 @@ resources:
   - ./secrets/media-auth.yaml
   - ./secrets/mlflow-oidc.yaml
   - ./secrets/primer-oidc.yaml
+  - ./secrets/tail-oidc.yaml
   - ./secrets/qbittorrent.yaml
   - ./secrets/vllm-api-key.yaml
   - ../../../apps/authentik
@@ -34,4 +35,5 @@ resources:
   - ../../../apps/searxng
   - ../../../apps/seaweedfs
   - ../../../apps/swing-thoughts
+  - ../../../apps/tail
   - ../../../apps/opendiagnostics
