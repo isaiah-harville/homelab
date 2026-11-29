@@ -24,7 +24,7 @@ spec:
     - name: ghcr.io/isaiah-harville/opendiagnostics-serve
       newTag: 20261129033708-5a9b2a3 # {"$imagepolicy": "flux-system:opendiagnostics-serve:tag"}
     - name: ghcr.io/isaiah-harville/opendiagnostics-web
-      newTag: 20261128215142-bc65b05 # {"$imagepolicy": "flux-system:opendiagnostics-web:tag"}
+      newTag: 20261129052205-daf47b5 # {"$imagepolicy": "flux-system:opendiagnostics-web:tag"}
   dependsOn:
     - name: infra
     - name: certificates
