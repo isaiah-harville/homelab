@@ -99,3 +99,13 @@ Alertmanager. The flow is `default-recovery-flow` in
 An admin can still send someone a link directly: Directory → Users → the user →
 Create recovery link. People who sign in with GitHub or Google have no password
 here and recover through that provider.
+
+## Who can get an account
+
+Only admins create accounts (Directory → Users). GitHub and Google are
+sign-in methods, not sign-up: their sources have no enrollment flow. A person
+signs in with either one when the provider's email matches the email on their
+authentik account; the first such sign-in links the two. Anyone else is refused
+at the sign-in screen. Create the account with the email the person uses for
+GitHub or Google.
+

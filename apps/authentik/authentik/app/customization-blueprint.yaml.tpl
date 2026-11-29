@@ -13,9 +13,12 @@ entries:
       name: GitHub
       enabled: true
       promoted: true
+      # Sign-in only: no enrollment flow, so GitHub and Google never create
+      # accounts. A person an admin created signs in here when the provider's
+      # email matches theirs (email_link); anyone else is refused.
       user_matching_mode: email_link
       authentication_flow: !Find [authentik_flows.flow, [slug, default-source-authentication]]
-      enrollment_flow: !Find [authentik_flows.flow, [slug, default-source-enrollment]]
+      enrollment_flow: null
       provider_type: github
       authorization_url: https://github.com/login/oauth/authorize
       access_token_url: https://github.com/login/oauth/access_token
@@ -33,7 +36,7 @@ entries:
       promoted: true
       user_matching_mode: email_link
       authentication_flow: !Find [authentik_flows.flow, [slug, default-source-authentication]]
-      enrollment_flow: !Find [authentik_flows.flow, [slug, default-source-enrollment]]
+      enrollment_flow: null
       provider_type: google
       authorization_url: https://accounts.google.com/o/oauth2/auth
       access_token_url: https://oauth2.googleapis.com/token
