@@ -8,3 +8,4 @@ resources:
   - postgres.networkpolicy.yaml
   - helmrelease.yaml
   - ingress.yaml
+  - project-redirect.yaml
