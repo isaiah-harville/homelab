@@ -70,3 +70,14 @@ instances, HTTP 204 from the outpost ping, and the exact Headlamp issuer. Check
 the Authentik Admin UI under **Customization → Blueprints** for a successful
 `Homelab` application. If OIDC is down, use the 15-minute Headlamp break-glass
 token above.
+
+## Stealth sign-in flow
+
+`stealth-authentication` is a sign-in flow with no homelab wording: a black
+background, the title "Sign in", and the GitHub and Google sources as icons
+without labels. It reuses the default flow's password, MFA and login stages, so
+it signs people in the same way. To give an OIDC or proxy provider this screen,
+set its `authentication_flow` to
+`!Find [authentik_flows.flow, [slug, stealth-authentication]]` in the
+blueprint. The logo, favicon and tab title still come from the
+`auth.harville.dev` brand. Tail uses it.

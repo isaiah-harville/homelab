@@ -156,43 +156,60 @@ data:
           order: 2
         attrs:
           group: !Find [authentik_core.group, [name, authentik Admins]]
-      # Tail's own sign-in screen: the default flow's stages under a plain title
-      # and background, with no Harville Homelab wording. The logo, favicon and
-      # tab title still come from the brand for auth.harville.dev.
-      - model: authentik_flows.flow
-        id: tail-authentication-flow
+      # Stealth sign-in: the default flow's password, MFA and login stages
+      # behind an identification stage with no source labels, on a black
+      # background with no Harville Homelab wording. Any provider can use it by
+      # setting authentication_flow to !Find [authentik_flows.flow, [slug,
+      # stealth-authentication]]. The logo, favicon and tab title still come
+      # from the auth.harville.dev brand.
+      - model: authentik_stages_identification.identificationstage
+        id: stealth-identification
         identifiers:
-          slug: tail-authentication
+          name: stealth-identification
         attrs:
-          name: Tail
-          title: Sign in to Tail
+          user_fields:
+            - email
+            - username
+          sources:
+            - !Find [authentik_sources_oauth.oauthsource, [slug, github]]
+            - !Find [authentik_sources_oauth.oauthsource, [slug, google]]
+          show_source_labels: false
+          show_matched_user: false
+      - model: authentik_flows.flow
+        id: stealth-authentication-flow
+        identifiers:
+          slug: stealth-authentication
+        attrs:
+          name: Stealth sign-in
+          # Authentik requires a title; this is the shortest neutral one.
+          title: Sign in
           designation: authentication
           authentication: none
-          background: homelab-branding/tail-login-background.svg
+          background: homelab-branding/stealth-login-background.svg
       - model: authentik_flows.flowstagebinding
         identifiers:
-          target: !KeyOf tail-authentication-flow
-          stage: !Find [authentik_stages_identification.identificationstage, [name, default-authentication-identification]]
+          target: !KeyOf stealth-authentication-flow
+          stage: !KeyOf stealth-identification
           order: 10
       - model: authentik_flows.flowstagebinding
-        id: tail-authentication-password-binding
+        id: stealth-authentication-password-binding
         identifiers:
-          target: !KeyOf tail-authentication-flow
+          target: !KeyOf stealth-authentication-flow
           stage: !Find [authentik_stages_password.passwordstage, [name, default-authentication-password]]
           order: 20
       - model: authentik_policies.policybinding
         identifiers:
-          target: !KeyOf tail-authentication-password-binding
+          target: !KeyOf stealth-authentication-password-binding
           policy: !Find [authentik_policies_expression.expressionpolicy, [name, default-authentication-flow-password-stage]]
           order: 0
       - model: authentik_flows.flowstagebinding
         identifiers:
-          target: !KeyOf tail-authentication-flow
+          target: !KeyOf stealth-authentication-flow
           stage: !Find [authentik_stages_authenticator_validate.authenticatorvalidatestage, [name, default-authentication-mfa-validation]]
           order: 30
       - model: authentik_flows.flowstagebinding
         identifiers:
-          target: !KeyOf tail-authentication-flow
+          target: !KeyOf stealth-authentication-flow
           stage: !Find [authentik_stages_user_login.userloginstage, [name, default-authentication-login]]
           order: 100
       # Tail signs people in itself (better-auth's OIDC client) and maps the
@@ -202,7 +219,7 @@ data:
         identifiers:
           name: Tail Provider
         attrs:
-          authentication_flow: !KeyOf tail-authentication-flow
+          authentication_flow: !KeyOf stealth-authentication-flow
           authorization_flow: !Find [authentik_flows.flow, [slug, default-provider-authorization-implicit-consent]]
           invalidation_flow: !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
           client_type: confidential
