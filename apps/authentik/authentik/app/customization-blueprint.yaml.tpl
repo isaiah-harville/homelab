@@ -49,7 +49,9 @@ entries:
       name: Default recovery flow
       title: Reset your password
       designation: recovery
-      authentication: require_token
+      # Self-service: anyone signed out can ask for a reset link by email. An
+      # admin's "Create recovery link" still works and skips the first two steps.
+      authentication: require_unauthenticated
   - model: authentik_stages_prompt.prompt
     id: recovery-password
     identifiers:
@@ -103,6 +105,67 @@ entries:
     id: recovery-user-login
     identifiers:
       name: default-recovery-user-login
+  # Steps before setting the password, as in authentik's example
+  # flows-recovery-email-verification blueprint: identify the account, then
+  # email a link. The link resumes the flow after the email step, and the
+  # skip-if-restored policy keeps identification from asking again.
+  - model: authentik_stages_identification.identificationstage
+    id: recovery-identification
+    identifiers:
+      name: default-recovery-identification
+    attrs:
+      user_fields:
+        - email
+        - username
+  - model: authentik_stages_email.emailstage
+    id: recovery-email
+    identifiers:
+      name: default-recovery-email
+    attrs:
+      use_global_settings: true
+      token_expiry: minutes=30
+      subject: Reset your password
+      template: email/password_reset.html
+      activate_user_on_success: true
+      recovery_max_attempts: 5
+      recovery_cache_timeout: minutes=5
+  - model: authentik_policies_expression.expressionpolicy
+    id: recovery-skip-if-restored
+    identifiers:
+      name: default-recovery-skip-if-restored
+    attrs:
+      expression: |
+        return bool(request.context.get('is_restored', True))
+  - model: authentik_flows.flowstagebinding
+    id: recovery-identification-binding
+    identifiers:
+      target: !KeyOf recovery-flow
+      stage: !KeyOf recovery-identification
+      order: 1
+    attrs:
+      evaluate_on_plan: true
+      re_evaluate_policies: true
+      policy_engine_mode: any
+      invalid_response_action: retry
+  - model: authentik_policies.policybinding
+    identifiers:
+      policy: !KeyOf recovery-skip-if-restored
+      target: !KeyOf recovery-identification-binding
+      order: 0
+    attrs:
+      negate: false
+      enabled: true
+      timeout: 30
+  - model: authentik_flows.flowstagebinding
+    identifiers:
+      target: !KeyOf recovery-flow
+      stage: !KeyOf recovery-email
+      order: 5
+    attrs:
+      evaluate_on_plan: true
+      re_evaluate_policies: true
+      policy_engine_mode: any
+      invalid_response_action: retry
   - model: authentik_flows.flowstagebinding
     identifiers:
       target: !KeyOf recovery-flow
@@ -147,6 +210,8 @@ entries:
         - !KeyOf github-source
         - !KeyOf google-source
       show_source_labels: true
+      # Shows "Forgot password?" under the form.
+      recovery_flow: !KeyOf recovery-flow
   - model: authentik_brands.brand
     identifiers:
       domain: authentik-default

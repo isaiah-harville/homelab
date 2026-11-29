@@ -44,6 +44,23 @@ spec:
         - secretRef:
             name: media-auth
       env:
+        # Password reset and other authentik email goes out through
+        # Cloudflare's SMTP, like Books and Alertmanager.
+        - name: AUTHENTIK_EMAIL__HOST
+          value: smtp.mx.cloudflare.net
+        - name: AUTHENTIK_EMAIL__PORT
+          value: "465"
+        - name: AUTHENTIK_EMAIL__USE_SSL
+          value: "true"
+        - name: AUTHENTIK_EMAIL__USERNAME
+          value: api_token
+        - name: AUTHENTIK_EMAIL__PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: cloudflare-smtp
+              key: CLOUDFLARE_SMTP_TOKEN
+        - name: AUTHENTIK_EMAIL__FROM
+          value: Sign in <no-reply@harville.dev>
         - name: MLFLOW_OIDC_CLIENT_SECRET
           valueFrom:
             secretKeyRef:

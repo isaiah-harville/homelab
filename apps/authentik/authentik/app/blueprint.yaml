@@ -175,6 +175,7 @@ data:
             - !Find [authentik_sources_oauth.oauthsource, [slug, google]]
           show_source_labels: true
           show_matched_user: false
+          recovery_flow: !Find [authentik_flows.flow, [slug, default-recovery-flow]]
       - model: authentik_flows.flow
         id: stealth-authentication-flow
         identifiers:
