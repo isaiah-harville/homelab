@@ -60,6 +60,12 @@ spec:
 
     # Sign-in is Authentik only (blueprint: Tail Provider). Members of
     # Tail Admins or authentik Admins become instance admins at each sign-in.
+    # The Tail Slack app (api.slack.com, app A0CP5SFGQAX): /tail, the message
+    # shortcut, and feedback notifications. See Tail's docs/integrations/slack.md.
+    extraEnvFrom:
+      - secretRef:
+          name: tail-slack
+
     extraEnv:
       - name: AUTH_PASSWORD_ENABLED
         value: "false"

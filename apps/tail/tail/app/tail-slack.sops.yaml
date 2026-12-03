@@ -1,0 +1,24 @@
+apiVersion: v1
+kind: Secret
+metadata:
+    name: tail-slack
+type: Opaque
+stringData:
+    SLACK_CLIENT_ID: ENC[AES256_GCM,data:nfgCXELC0onU1uEDMQTYGJBrkBkZu97qxnzB81E=,iv:iEevwj7U0ej8t0FKAZUDPHwyLY5vKZ3h1HNSeLN0VCQ=,tag:s54JJu63j2btipPz3fHANw==,type:str]
+    SLACK_CLIENT_SECRET: ENC[AES256_GCM,data:lZ9zi8S45ykf3uu8mzjXtD9vseKGs0TvE7mq0f7Mcyg=,iv:gi0eDRfiX7mqbrjyDNC9OR1q0Yf2Bs0s5CouxiFqznM=,tag:ELDnc8EX8XPqU50uwuVCog==,type:str]
+    SLACK_SIGNING_SECRET: ENC[AES256_GCM,data:6uLk0XZ5VWY9l45lBIQAL4rirlzDP0ezH2TelCrNBYk=,iv:LdWw/pKzaLC5oxH4AYWMTvIWg1xcSoMA5M4v+CvQU6o=,tag:Dh8xf1kunfBbtVznfNDNZQ==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSAwZm1Telh2a2FYUVE1L0NO
+            M3hhODBDSFlVTWVxdjBKclJMYUQ1RTJYVTBnCjF4Ujk5cFA2dEVJblhScmIwOGFu
+            RGlLUkdYNVZFTWducmZBL2lodVRrMkEKLS0tIHpvNmVKSWtENmRaQlZwbE1yRklh
+            aW5iNVQyOUhGRmlaN1FGSTdWMVE4ZHcKN5kvS7N5QGew0bwdDh5FT6Uz8i+GeNtb
+            2QldyFcRkuwzym0TMWz8FRam4F5TfAEPreUu1TYB+qW8ayzaVBL7hg==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age10ukgkhw204tv9u00mf57jfmxwkfhrp0f6k3vjak3caztelhgh5us9a5jj4
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-03T23:20:34Z"
+    mac: ENC[AES256_GCM,data:hpxPa0R9KdJpdsAqCtfWmN3MK9W8hb7ge5l6DiBkR1tGMk1ZpnGoS2ifi97R1vweR0+ToZYcMNQN+G7aqYFqWjWm+8itNqg8qlkpLHlawtK0w7QQOIuhCvaCq2ROfbskaQ3r8rm3T9+SMQMiXJWKKCAxokihxQgAZH2K73mcECY=,iv:0ptTVbcdp/JONgfkg5ETkI6wNCKFDBJ1STeqJRU8w18=,tag:Zm0PXeCQsEtD7ndzLF8MeA==,type:str]
+    version: 3.13.3
