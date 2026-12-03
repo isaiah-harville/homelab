@@ -4,6 +4,7 @@ kind: Kustomization
 resources:
   - tail-secret-key.sops.yaml
   - tail-s3.sops.yaml
+  - tail-slack.sops.yaml
   - postgres.yaml
   - postgres.networkpolicy.yaml
   - helmrelease.yaml
