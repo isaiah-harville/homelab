@@ -52,11 +52,11 @@ spec:
           env:
             - name: PIGEON_RELAY_ADDR
               value: 0.0.0.0:8080
-            - name: PIGEON_COORDINATOR_SIGNING_SEED_HEX
+            - name: PIGEON_COORDINATOR_MLDSA65_SEED_HEX
               valueFrom:
                 secretKeyRef:
                   name: pigeon-relay-coordinator
-                  key: PIGEON_COORDINATOR_SIGNING_SEED_HEX
+                  key: PIGEON_COORDINATOR_MLDSA65_SEED_HEX
           # APNs is optional so the relay can run before its SOPS secret exists.
           envFrom:
             - secretRef:
