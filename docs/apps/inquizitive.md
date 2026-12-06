@@ -19,9 +19,9 @@ flashcard and spaced-repetition app. It runs at
   provider `inquizitive-gate`), and the app also signs people in itself through
   Authentik (public OIDC client `inquizitive`, PKCE). With an Authentik session
   the second sign-in is a single click.
-- `/api/sync`, `/api/media` and `/api/health` have their own Ingress
-  (`inquizitive-sync`) **without** ForwardAuth: the desktop app syncs with
-  bearer tokens that can't follow a browser redirect. The app still requires a
+- `/api/sync`, `/api/media`, `/api/mcp` and `/api/health` have their own Ingress
+  (`inquizitive-sync`) **without** ForwardAuth: the desktop app and MCP clients
+  send bearer tokens that can't follow a browser redirect. The app still requires a
   device token or app session there, and in OIDC mode it ignores proxy headers.
 - Members of **Inquizitive Users** or **authentik Admins** pass both the gate and
   the app sign-in. Admins
@@ -29,9 +29,20 @@ flashcard and spaced-repetition app. It runs at
 
 ## Desktop sync
 
-Sign in on the web, open **Settings → Desktop sync**, create a token, and paste
+Sign in on the web, open **Settings → Devices and AI assistants**, create a token, and paste
 it with `https://quiz.harville.dev` into the desktop app's
 **Settings → Sync with a server**. Revoke tokens on the same page.
+
+## AI assistants (MCP)
+
+Sign in on the web, open **Settings → Devices and AI assistants**, create a
+token, and add the server to the assistant:
+
+```bash
+claude mcp add --transport http inquizitive https://quiz.harville.dev/api/mcp/ --header "Authorization: Bearer iqz_..."
+```
+
+The assistant acts as the token's owner. Revoke the token on the same page.
 
 ## Restore
 

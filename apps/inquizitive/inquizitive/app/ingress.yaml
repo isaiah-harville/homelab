@@ -28,7 +28,7 @@ spec:
     - hosts:
         - quiz.harville.dev
 ---
-# No ForwardAuth: the desktop app syncs here with bearer tokens, which can't
+# No ForwardAuth: desktop sync and MCP clients send bearer tokens, which can't
 # follow Authentik's redirect. Every request is still authenticated by the app
 # (device token or app session; in OIDC mode it ignores proxy headers).
 apiVersion: networking.k8s.io/v1
@@ -49,6 +49,13 @@ spec:
                 port:
                   name: http
           - path: /api/media
+            pathType: Prefix
+            backend:
+              service:
+                name: inquizitive
+                port:
+                  name: http
+          - path: /api/mcp
             pathType: Prefix
             backend:
               service:

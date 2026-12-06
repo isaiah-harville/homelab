@@ -19,7 +19,7 @@ spec:
     spec:
       chart: inquizitive
       # 0.x: minor versions may change values; review before widening.
-      version: ">=0.1.0 <0.2.0"
+      version: ">=0.2.0 <0.3.0"
       sourceRef:
         kind: HelmRepository
         name: inquizitive
