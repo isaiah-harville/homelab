@@ -15,8 +15,7 @@ spec:
     requests.ephemeral-storage: 40Gi
     limits.ephemeral-storage: 80Gi
     requests.nvidia.com/gpu: "0"
-    persistentvolumeclaims: "1"
-    requests.storage: 20Gi
+    persistentvolumeclaims: "0"
     services: "0"
     secrets: "0"
     configmaps: "1"
