@@ -1,0 +1,41 @@
+---
+# The namespace allows privileged pods, so every pod here must run in a Kata
+# microVM, where privileged means root in the VM, not on the node.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: claude-code-kata-only
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [pods]
+  validations:
+    - expression: >-
+        has(object.spec.runtimeClassName) && object.spec.runtimeClassName == 'kata'
+      message: Pods in claude-code must set runtimeClassName kata.
+    - expression: >-
+        !has(object.spec.hostNetwork) || !object.spec.hostNetwork
+      message: Pods in claude-code may not use the host network.
+    - expression: >-
+        !has(object.spec.hostPID) || !object.spec.hostPID
+      message: Pods in claude-code may not use the host PID namespace.
+    - expression: >-
+        !has(object.spec.volumes) ||
+        object.spec.volumes.all(v, !has(v.hostPath))
+      message: Pods in claude-code may not mount hostPath volumes.
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: claude-code-kata-only
+spec:
+  policyName: claude-code-kata-only
+  validationActions: [Deny]
+  matchResources:
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: claude-code

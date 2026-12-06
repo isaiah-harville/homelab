@@ -1,0 +1,11 @@
+---
+# Privileged only so dockerd can run in claude-code's Kata microVM. The
+# claude-code-kata-only admission policy rejects any pod here that isn't Kata.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: claude-code
+  labels:
+    pod-security.kubernetes.io/enforce: privileged
+    pod-security.kubernetes.io/warn: baseline
+    pod-security.kubernetes.io/audit: baseline

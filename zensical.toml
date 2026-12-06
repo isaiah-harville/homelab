@@ -37,6 +37,7 @@ nav = [
     { "Inquizitive" = "apps/inquizitive.md" },
     { "Media" = "apps/media.md" },
     { "Tail" = "apps/tail.md" },
+    { "Claude Code" = "apps/claude-code.md" },
     { "Clusters" = "clusters/README.md" },
     { "Homelab composition" = "clusters/homelab/README.md" },
     { "Infrastructure" = "infrastructure/README.md" },

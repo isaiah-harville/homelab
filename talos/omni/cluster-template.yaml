@@ -39,6 +39,7 @@ systemExtensions:
   - siderolabs/util-linux-tools
   - siderolabs/nonfree-kmod-nvidia-production
   - siderolabs/nvidia-container-toolkit-production
+  - siderolabs/kata-containers
 patches:
   - name: install-nvme
     file: patches/install-type-nvme.yaml
@@ -56,6 +57,7 @@ systemExtensions:
   - siderolabs/util-linux-tools
   - siderolabs/nonfree-kmod-nvidia-production
   - siderolabs/nvidia-container-toolkit-production
+  - siderolabs/kata-containers
 patches:
   - name: install-256
     file: patches/install-le400gb.yaml

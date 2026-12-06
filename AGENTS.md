@@ -279,7 +279,8 @@ Talos enforces Pod Security **baseline** by default (kube-system exempt). Namesp
 that run privileged pods are labeled `pod-security.kubernetes.io/enforce: privileged`
 in each folder's `namespace.yaml` (`infrastructure/<ns>/`, `apps/<ns>/`): **longhorn-system** (engine/
 manager), **metallb-system** (speaker: hostNetwork + NET_RAW), **monitoring**
-(node-exporter: hostNetwork/hostPath), **home-automation** (Home Assistant and OTBR:
+(node-exporter: hostNetwork/hostPath), **claude-code** (dockerd, Kata-only by
+admission policy), **home-automation** (Home Assistant and OTBR:
 hostNetwork), **media** (gluetun VPN sidecars: NET_ADMIN). Add the label if you introduce another
 privileged workload's namespace, or Talos baseline will block its pods.
 Every other namespace carries `enforce: baseline` and `warn`/`audit: restricted`,
@@ -377,6 +378,19 @@ is gone. See `docs/apps/primer.md`.
 Embeddings deliberately stay on CPU (`apps/primer/primer/app/embeddings.yaml`,
 `bge-small-en-v1.5`): the model is 33M parameters, and keeping it off the card
 leaves the whole GPU for chat.
+
+## Claude Code workstation
+
+`apps/claude-code/` runs an always-on `claude remote-control` server, driven
+from the Claude app while the workstation is off. It runs the `mono`
+devcontainer image with a privileged dockerd sidecar, both inside a Kata
+microVM (`kata` RuntimeClass, `infrastructure/kube-system/kata/`). The
+`claude-code` namespace enforces Pod Security `privileged`, so the
+`claude-code-kata-only` admission policy rejects any pod there that isn't Kata
+or that uses host networking, host PID or hostPath. It can read the cluster
+(no Secrets) and use the Flux MCP. First-run
+logins are in `docs/apps/claude-code.md`; the decision is
+`docs/decisions/claude-code-kata.md`.
 
 ## Ops cheatsheet
 
