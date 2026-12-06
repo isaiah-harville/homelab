@@ -1,0 +1,6 @@
+---
+# Flannel doesn't enforce NetworkPolicy. This adds kube-network-policies as a
+# sidecar in the Flannel DaemonSet (Talos 1.14+).
+apiVersion: v1alpha1
+kind: KubeFlannelCNIConfig
+kubeNetworkPoliciesEnabled: true
