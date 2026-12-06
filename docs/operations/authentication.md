@@ -123,4 +123,3 @@ signs in with either one when the provider's email matches the email on their
 authentik account; the first such sign-in links the two. Anyone else is refused
 at the sign-in screen. Create the account with the email the person uses for
 GitHub or Google.
-
