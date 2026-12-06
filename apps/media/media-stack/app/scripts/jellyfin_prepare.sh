@@ -1,38 +1,35 @@
 #!/bin/sh
 set -eu
 
-ldap_plugin_version="23.0.0.0"
+ldap_plugin_version="24.0.0.0"
 ldap_plugin_dir="/config/plugins/LDAP Authentication_${ldap_plugin_version}"
 ldap_plugin_archive="/tmp/ldap-authentication.zip"
 ldap_plugin_url="https://repo.jellyfin.org/files/plugin/ldap-authentication/ldap-authentication_${ldap_plugin_version}.zip"
-ldap_plugin_md5="e67eda7dd1b91a71315bd6620c8b03f1"
-sso_plugin_version="4.0.0.4"
-sso_plugin_dir="/config/plugins/SSO-Auth_${sso_plugin_version}"
-sso_plugin_archive="/tmp/sso-authentication.zip"
-sso_plugin_url="https://github.com/9p4/jellyfin-plugin-sso/releases/download/v${sso_plugin_version}/sso-authentication_${sso_plugin_version}.zip"
-sso_plugin_md5="1e7908585ebee256203a0869dcdfbaf8"
+ldap_plugin_md5="1e34d0e48336187922622c35d938380c"
 
 install -d -m 0750 -o 1000 -g 1000 \
   /config/plugins/configurations \
   /config/config \
-  "${ldap_plugin_dir}" \
-  "${sso_plugin_dir}" \
   /media/downloads/incomplete \
   /media/downloads/complete \
   /media/library/movies
+
+# Jellyfin 12 will not load a plugin built for 10.11. LDAP Authentication
+# 24.0.0.0 targets ABI 12.0.0.0. SSO-Auth 4.0.0.4 targets ABI 10.11.0.0 and
+# has no 12.x release, so remove it instead of installing it again. The SSO
+# configuration written below stays for a later compatible build.
+find /config/plugins -mindepth 1 -maxdepth 1 -type d \( \
+  -name 'SSO-Auth_*' -o \
+  -name 'LDAP Authentication_*' ! -name "LDAP Authentication_${ldap_plugin_version}" \
+\) -exec rm -rf {} +
+
+install -d -m 0750 -o 1000 -g 1000 "${ldap_plugin_dir}"
 
 if [ ! -f "${ldap_plugin_dir}/LDAP-Auth.dll" ]; then
   apk add --no-cache ca-certificates curl unzip >/dev/null
   curl -fsSL "${ldap_plugin_url}" -o "${ldap_plugin_archive}"
   echo "${ldap_plugin_md5}  ${ldap_plugin_archive}" | md5sum -c -
   unzip -oq "${ldap_plugin_archive}" -d "${ldap_plugin_dir}"
-fi
-
-if [ ! -f "${sso_plugin_dir}/SSO-Auth.dll" ]; then
-  apk add --no-cache ca-certificates curl unzip >/dev/null
-  curl -fsSL "${sso_plugin_url}" -o "${sso_plugin_archive}"
-  echo "${sso_plugin_md5}  ${sso_plugin_archive}" | md5sum -c -
-  unzip -oq "${sso_plugin_archive}" -d "${sso_plugin_dir}"
 fi
 
 cat > /config/plugins/configurations/LDAP-Auth.xml <<EOF
@@ -145,7 +142,7 @@ cat > /config/config/branding.xml <<'EOF'
 </BrandingOptions>
 EOF
 
-chown -R 1000:1000 /config/plugins /config/config "${ldap_plugin_dir}" "${sso_plugin_dir}" /media/downloads /media/library
+chown -R 1000:1000 /config/plugins /config/config "${ldap_plugin_dir}" /media/downloads /media/library
 chmod 0600 /config/plugins/configurations/LDAP-Auth.xml
 chmod 0600 /config/plugins/configurations/SSO-Auth.xml /config/config/branding.xml
 
