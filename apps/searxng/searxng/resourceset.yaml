@@ -1,0 +1,56 @@
+# Gitless image updates for mcp-searxng. SearXNG itself still uses the
+# git setter.
+---
+apiVersion: fluxcd.controlplane.io/v1
+kind: ResourceSetInputProvider
+metadata:
+  name: mcp-searxng
+  namespace: flux-system
+  annotations:
+    fluxcd.controlplane.io/reconcileEvery: "6h"
+spec:
+  type: OCIArtifactTag
+  url: oci://docker.io/isokoliuk/mcp-searxng
+  filter:
+    semver: ">=2.0.0 <3.0.0"
+    includeTag: '^[0-9]+\.[0-9]+\.[0-9]+$'
+    limit: 1
+---
+apiVersion: fluxcd.controlplane.io/v1
+kind: ResourceSet
+metadata:
+  name: searxng
+  namespace: flux-system
+  annotations:
+    fluxcd.controlplane.io/reconcileTimeout: "5m"
+spec:
+  wait: true
+  inputsFrom:
+    - kind: ResourceSetInputProvider
+      name: mcp-searxng
+  resources:
+    - apiVersion: kustomize.toolkit.fluxcd.io/v1
+      kind: Kustomization
+      metadata:
+        name: searxng
+        namespace: flux-system
+        annotations:
+          kustomize.toolkit.fluxcd.io/reconcile: disabled
+          kustomize.toolkit.fluxcd.io/prune: disabled
+          fluxcd.controlplane.io/prune: disabled
+      spec:
+        interval: 30m
+        retryInterval: 1m
+        timeout: 5m
+        path: ./apps/searxng/searxng/app
+        prune: true
+        deletionPolicy: Orphan
+        wait: true
+        targetNamespace: searxng
+        sourceRef:
+          kind: GitRepository
+          name: flux-system
+        images:
+          - name: docker.io/isokoliuk/mcp-searxng
+            newTag: << inputs.tag | quote >>
+            digest: << inputs.digest | quote >>

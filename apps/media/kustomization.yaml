@@ -4,5 +4,7 @@ kind: Kustomization
 resources:
   - namespace.yaml
   - media-stack/ks.yaml
+  - media-stack/resourceset.yaml
   - qbittorrent/ks.yaml
+  - qbittorrent/resourceset.yaml
   - books/ks.yaml

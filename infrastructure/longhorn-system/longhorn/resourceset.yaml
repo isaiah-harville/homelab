@@ -1,0 +1,62 @@
+# Gitless image updates for the Python helper on the Longhorn Kustomization.
+# The provider is shared with media-stack and qbittorrent, which apply after
+# this component. OCIArtifactTag re-reads the tag digest every reconcile.
+---
+apiVersion: fluxcd.controlplane.io/v1
+kind: ResourceSetInputProvider
+metadata:
+  name: python
+  namespace: flux-system
+  annotations:
+    fluxcd.controlplane.io/reconcileEvery: "6h"
+spec:
+  type: OCIArtifactTag
+  url: oci://docker.io/library/python
+  # 3.15.x-alpine only. The -alpine suffix is a semver prerelease, so the
+  # range has to include prereleases or every tag is dropped.
+  filter:
+    semver: ">=3.15.0-0 <3.16.0-0"
+    includeTag: '^3\.15\.[0-9]+-alpine$'
+    limit: 1
+---
+apiVersion: fluxcd.controlplane.io/v1
+kind: ResourceSet
+metadata:
+  name: longhorn
+  namespace: flux-system
+  annotations:
+    fluxcd.controlplane.io/reconcileTimeout: "15m"
+spec:
+  wait: true
+  inputsFrom:
+    - kind: ResourceSetInputProvider
+      name: python
+  resources:
+    - apiVersion: kustomize.toolkit.fluxcd.io/v1
+      kind: Kustomization
+      metadata:
+        name: longhorn
+        namespace: flux-system
+        annotations:
+          kustomize.toolkit.fluxcd.io/reconcile: disabled
+          kustomize.toolkit.fluxcd.io/prune: disabled
+          fluxcd.controlplane.io/prune: disabled
+      spec:
+        interval: 30m
+        retryInterval: 1m
+        timeout: 15m
+        path: ./infrastructure/longhorn-system/longhorn/app
+        prune: true
+        deletionPolicy: Orphan
+        wait: true
+        sourceRef:
+          kind: GitRepository
+          name: flux-system
+        decryption:
+          provider: sops
+          secretRef:
+            name: sops-age
+        images:
+          - name: python
+            newTag: << inputs.tag | quote >>
+            digest: << inputs.digest | quote >>

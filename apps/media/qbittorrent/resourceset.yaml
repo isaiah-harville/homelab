@@ -1,0 +1,41 @@
+# Gitless image updates for the Python helper in qBittorrent.
+# The provider is the one defined with Longhorn.
+---
+apiVersion: fluxcd.controlplane.io/v1
+kind: ResourceSet
+metadata:
+  name: qbittorrent
+  namespace: flux-system
+  annotations:
+    fluxcd.controlplane.io/reconcileTimeout: "5m"
+spec:
+  wait: true
+  inputsFrom:
+    - kind: ResourceSetInputProvider
+      name: python
+  resources:
+    - apiVersion: kustomize.toolkit.fluxcd.io/v1
+      kind: Kustomization
+      metadata:
+        name: qbittorrent
+        namespace: flux-system
+        annotations:
+          kustomize.toolkit.fluxcd.io/reconcile: disabled
+          kustomize.toolkit.fluxcd.io/prune: disabled
+          fluxcd.controlplane.io/prune: disabled
+      spec:
+        interval: 30m
+        retryInterval: 1m
+        timeout: 5m
+        path: ./apps/media/qbittorrent/app
+        prune: true
+        deletionPolicy: Orphan
+        wait: true
+        targetNamespace: media
+        sourceRef:
+          kind: GitRepository
+          name: flux-system
+        images:
+          - name: python
+            newTag: << inputs.tag | quote >>
+            digest: << inputs.digest | quote >>
