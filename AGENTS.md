@@ -218,10 +218,6 @@ its `app/` holds a `GitRepository` and a `HelmRelease` instead.
   `traefik.ingress.kubernetes.io/router.middlewares: authentik-authentik-forwardauth@kubernetescrd`.
   Don't put forwardauth in front of services that authenticate themselves via API
   (S3 access keys, `docker login`) — clients can't traverse it.
-- Each ForwardAuth app needs its **own** `forward_single` provider in the
-  Authentik blueprint, added to the embedded outpost. A `verusdatum.dev` host
-  without one falls through to the `forward_domain` provider for Verus
-  previews and gets that app's policy instead of an error.
 - Headlamp is the deliberate exception: its internal Ingress has no ForwardAuth
   middleware so the UI and short-lived token login remain reachable during an
   Authentik outage. Normal access still uses Headlamp's native Authentik OIDC flow
@@ -352,14 +348,7 @@ that list**, or its requests time out. There is no cluster-wide default-deny.
 - **loki** + **alloy** — pod logs and Kubernetes events, 14-day window, queried
   from Grafana; Loki is single-replica on `longhorn-single`.
 - **metrics-server** — Kubernetes resource metrics for `kubectl top` and consumers.
-- **actions-runner-controller** — two GitHub Actions runner scale sets in
-  `arc-runners`: `homelab` (this repo, Terraform for Omni) and `verus-previews`
-  (`Verus-Datum/site`, deploys PR previews; off until its registration secret
-  is committed, see `docs/apps/verus-previews.md`).
-- **verus-previews** — Verus Datum PR previews at `vd-pr-<n>.verusdatum.dev`. A
-  CI job applies them with `kubectl`; Flux owns only the namespace, the
-  `preview-deployer` Role and the runner. Don't add preview manifests here. See
-  `docs/decisions/verus-previews-imperative-deploys.md`.
+- **actions-runner-controller** — the `homelab` GitHub Actions runner scale set.
 - **seaweedfs** — S3 object storage, `s3.int.harville.dev`, buckets `general`/`backups`.
   `opendiagnostics-weights` is publicly readable (anonymous `Read`, no `List`) at
   `diagnostics.harville.dev/opendiagnostics-weights/`, GET and HEAD only; only that path is

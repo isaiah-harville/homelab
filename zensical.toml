@@ -60,7 +60,6 @@ nav = [
     { "Terraform state backend" = "decisions/terraform-state.md" },
     { "Metrics Server TLS" = "decisions/metrics-server-tls.md" },
     { "Omni resource identity" = "decisions/omni-resource-identity.md" },
-    { "Verus previews deployed by CI" = "decisions/verus-previews-imperative-deploys.md" },
   ] },
   { "Generated reference" = [
     { "About generated docs" = "reference/index.md" },

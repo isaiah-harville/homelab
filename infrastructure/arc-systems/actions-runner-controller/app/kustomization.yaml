@@ -7,7 +7,3 @@ resources:
   - controller.helmrelease.yaml
   - runner-scale-set.helmrelease.yaml
   - terraform-rbac.yaml
-  - verus-previews-serviceaccount.yaml
-  # verus-previews-runner-scale-set.helmrelease.yaml is listed only after its
-  # SOPS secret, verus-previews-github-config.sops.yaml, is committed:
-  # docs/apps/verus-previews.md.
