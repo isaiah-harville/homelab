@@ -2,8 +2,10 @@
 
 A `claude remote-control` server runs as the `claude-code` StatefulSet in the
 `claude-code` namespace, so you can keep coding from the Claude app or
-claude.ai/code while your workstation is off. Sessions show up under the name
-`homelab`. It works on a Pro or Max plan.
+claude.ai/code while your workstation is off. Claude runs its commands inside
+the pod, so its files, tools and Docker containers stay there between
+sessions. The server shows up under the pod's name, `claude-code-0`. It works on a
+Pro or Max plan.
 
 The pod runs in a Kata Containers microVM. Every node has the
 `siderolabs/kata-containers` Talos extension. It has two containers:
@@ -58,8 +60,6 @@ logged in with your subscription. Add more with
 
 - Read every Kubernetes resource except Secrets (`view` ClusterRole). Changes
   go through Git and Flux, as from the workstation.
-- Start throwaway Jobs in `agent-sandbox` with `scripts/sandbox`, which uses
-  the pod's own ServiceAccount when it runs in the cluster.
 - Push to GitHub as you, with what `gh auth login` granted.
 
 Sessions run in the `default` permission mode, so the app asks you to approve

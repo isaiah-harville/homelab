@@ -55,7 +55,7 @@ spec:
               done
               claude mcp get flux >/dev/null 2>&1 ||
                 claude mcp add --scope user --transport http flux http://flux-operator-mcp.flux-system:9090/mcp
-              exec claude remote-control --name homelab
+              exec claude remote-control --name "$HOSTNAME"
           resources:
             requests:
               cpu: 500m
