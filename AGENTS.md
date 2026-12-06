@@ -378,6 +378,30 @@ Embeddings deliberately stay on CPU (`apps/primer/primer/app/embeddings.yaml`,
 `bge-small-en-v1.5`): the model is 33M parameters, and keeping it off the card
 leaves the whole GPU for chat.
 
+## Agent sandbox
+
+`scripts/sandbox` runs throwaway work in the `agent-sandbox` namespace
+(`infrastructure/agent-sandbox/`) instead of on the workstation. Use it for
+builds, downloads, and experiments that don't need local files or credentials:
+
+```bash
+scripts/sandbox run --image python:3.13-slim -- python -c 'print(1)'
+name=$(scripts/sandbox up --image golang:1.25 --deadline 2h)
+scripts/sandbox exec "$name" -- go version
+scripts/sandbox down "$name"
+```
+
+It mints a one-hour token for the `agent` ServiceAccount with your kubeconfig
+and talks to the API VIP directly, because Omni's proxy accepts only Omni
+logins. That account can create and delete Jobs, read logs, and exec in the
+namespace, nothing else. A ValidatingAdmissionPolicy requires every Job there
+to stop within 4 hours and be deleted within an hour of finishing, and to run
+without a ServiceAccount token. A ResourceQuota caps the namespace at 6 pods,
+8 CPU and 16Gi of requests, no GPUs, PVCs, Services, or Secrets.
+
+Flannel does not enforce NetworkPolicy, so sandbox pods can reach the LAN and
+every in-cluster Service. Don't run untrusted code there.
+
 ## Ops cheatsheet
 
 ```bash

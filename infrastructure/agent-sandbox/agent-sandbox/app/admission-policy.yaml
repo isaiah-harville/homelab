@@ -1,0 +1,44 @@
+---
+# Everything in agent-sandbox is temporary: a Job must stop within 4 hours and
+# be deleted, with its pods, within an hour of finishing.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: agent-sandbox-jobs
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [batch]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [jobs]
+  validations:
+    - expression: >-
+        has(object.spec.activeDeadlineSeconds) &&
+        object.spec.activeDeadlineSeconds <= 14400
+      message: Set spec.activeDeadlineSeconds to 14400 (4h) or less.
+    - expression: >-
+        has(object.spec.ttlSecondsAfterFinished) &&
+        object.spec.ttlSecondsAfterFinished <= 3600
+      message: Set spec.ttlSecondsAfterFinished to 3600 (1h) or less.
+    - expression: >-
+        !has(object.spec.template.spec.serviceAccountName) ||
+        object.spec.template.spec.serviceAccountName == 'default'
+      message: Sandbox pods run as the default ServiceAccount, which has no API token.
+    - expression: >-
+        !has(object.spec.template.spec.automountServiceAccountToken) ||
+        !object.spec.template.spec.automountServiceAccountToken
+      message: Sandbox pods may not mount a ServiceAccount token.
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: agent-sandbox-jobs
+spec:
+  policyName: agent-sandbox-jobs
+  validationActions: [Deny]
+  matchResources:
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: agent-sandbox
