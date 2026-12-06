@@ -789,6 +789,13 @@ data:
             - matching_mode: regex
               url: https://vd-pr-[0-9]+\.verusdatum\.dev/oauth2/idpresponse
               redirect_uri_type: authorization
+            # Staging itself signs in through the same client.
+            - matching_mode: strict
+              url: https://verusdatum.dev/oauth2/idpresponse
+              redirect_uri_type: authorization
+            - matching_mode: strict
+              url: https://www.verusdatum.dev/oauth2/idpresponse
+              redirect_uri_type: authorization
       - model: authentik_core.application
         identifiers:
           slug: verus-previews
