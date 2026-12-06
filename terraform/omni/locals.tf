@@ -46,11 +46,10 @@ locals {
   base_extensions = [
     "siderolabs/iscsi-tools",
     "siderolabs/util-linux-tools",
+    "siderolabs/kata-containers",
   ]
-  # The two 64GB GPU nodes also host Kata microVMs (claude-code).
   gpu_extensions = concat(local.base_extensions, [
     "siderolabs/nonfree-kmod-nvidia-production",
     "siderolabs/nvidia-container-toolkit-production",
-    "siderolabs/kata-containers",
   ])
 }

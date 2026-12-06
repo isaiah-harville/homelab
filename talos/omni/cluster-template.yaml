@@ -37,9 +37,9 @@ name: 4c4c4544-0030-5910-805a-c6c04f503133
 systemExtensions:
   - siderolabs/iscsi-tools
   - siderolabs/util-linux-tools
+  - siderolabs/kata-containers
   - siderolabs/nonfree-kmod-nvidia-production
   - siderolabs/nvidia-container-toolkit-production
-  - siderolabs/kata-containers
 patches:
   - name: install-nvme
     file: patches/install-type-nvme.yaml
@@ -55,9 +55,9 @@ name: 4c4c4544-0039-4210-8046-b8c04f314a33
 systemExtensions:
   - siderolabs/iscsi-tools
   - siderolabs/util-linux-tools
+  - siderolabs/kata-containers
   - siderolabs/nonfree-kmod-nvidia-production
   - siderolabs/nvidia-container-toolkit-production
-  - siderolabs/kata-containers
 patches:
   - name: install-256
     file: patches/install-le400gb.yaml
@@ -73,6 +73,7 @@ name: 4c4c4544-0052-3610-8039-cac04f484733
 systemExtensions:
   - siderolabs/iscsi-tools
   - siderolabs/util-linux-tools
+  - siderolabs/kata-containers
 patches:
   - name: install-single
     file: patches/install-ge100gb.yaml
@@ -86,6 +87,7 @@ name: 9ba21500-a881-11e5-ae5a-d524518f0c00
 systemExtensions:
   - siderolabs/iscsi-tools
   - siderolabs/util-linux-tools
+  - siderolabs/kata-containers
 patches:
   - name: install-single
     file: patches/install-ge100gb.yaml
@@ -101,6 +103,7 @@ name: 4c4c4544-0059-3710-8032-c3c04f573233
 systemExtensions:
   - siderolabs/iscsi-tools
   - siderolabs/util-linux-tools
+  - siderolabs/kata-containers
 patches:
   - name: install-single
     file: patches/install-ge100gb.yaml

@@ -30,15 +30,15 @@ Run `claude-code` in the `kata` RuntimeClass (Cloud Hypervisor) with a
 privileged `dockerd` sidecar, in its own `claude-code` namespace. That
 namespace enforces Pod Security `privileged`, and a ValidatingAdmissionPolicy
 rejects any pod there that isn't Kata or that asks for the host network, host
-PID namespace, or hostPath volumes. Only the two 64GB GPU nodes get the Kata
-extension.
+PID namespace, or hostPath volumes. Every node gets the Kata extension, so
+the pod can run anywhere.
 
 ## Consequences
 
 - `claude-code` joins the namespaces allowed privileged pods. The admission
   policy, not Pod Security, keeps that from reaching the node.
-- Pods in that namespace schedule only on the Kata nodes. Each pays about
-  250m CPU and 130Mi of VM overhead.
-- Adding the extension changes those nodes' Talos image, so Omni reboots them
-  one at a time.
+- Each Kata pod pays about 250m CPU and 130Mi of VM overhead. The pod's
+  limits (6Gi in total) are sized to fit the 8GB worker nodes.
+- Adding the extension changes every node's Talos image, so Omni reboots all
+  five, one at a time.
 - Docker storage is an emptyDir inside the VM and is lost on restart.

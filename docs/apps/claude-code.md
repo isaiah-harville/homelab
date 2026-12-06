@@ -5,7 +5,7 @@ A `claude remote-control` server runs as the `claude-code` StatefulSet in the
 claude.ai/code while your workstation is off. Sessions show up under the name
 `homelab`. It works on a Pro or Max plan.
 
-The pod runs in a Kata Containers microVM on one of the two nodes with the
+The pod runs in a Kata Containers microVM. Every node has the
 `siderolabs/kata-containers` Talos extension. It has two containers:
 
 - `claude-code` runs the repo's `mono` devcontainer image (`.devcontainer/`)
