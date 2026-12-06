@@ -6,7 +6,6 @@ resources:
   - gitrepository.yaml
   - books.yaml
   - excalidraw.yaml
-  - homepage.yaml
   - home-automation.yaml
   - inference.yaml
   - media.yaml
