@@ -73,7 +73,7 @@ spec:
               readOnly: true
       containers:
         - name: jellyfin
-          image: docker.io/jellyfin/jellyfin:12.4 # {"$imagepolicy": "flux-system:jellyfin"}
+          image: docker.io/jellyfin/jellyfin:10.11.11 # {"$imagepolicy": "flux-system:jellyfin"}
           imagePullPolicy: IfNotPresent
           securityContext:
             allowPrivilegeEscalation: false
