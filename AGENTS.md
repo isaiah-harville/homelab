@@ -231,12 +231,13 @@ its `app/` holds a `GitRepository` and a `HelmRelease` instead.
 - One wildcard `Certificate` `harville-wildcard` (`infrastructure/certificates/certificates/app/`)
   via cert-manager + the `letsencrypt-dns` ClusterIssuer (Cloudflare DNS-01).
   Covers `*.harville.dev`, `*.int.harville.dev`, `harville.ai`, `*.harville.ai`, `*.int.harville.ai`,
-  `innerswings.com`, `*.innerswings.com`, `pigeonwire.app`, and
-  `*.pigeonwire.app`, `switchback.sh`, and `*.switchback.sh`.
-- Secret `harville-wildcard-shared-tls` is **reflected** (emberstack reflector) into the
-  namespaces listed in the Certificate's `reflector.*` annotations (currently
-  `apps,flux-system,monitoring,longhorn-system`). **If you add an app in a new namespace, add that
-  namespace to those annotations** or the cert won't be there.
+  `innerswings.com`, `*.innerswings.com`, `pigeonwire.app`,
+  `*.pigeonwire.app`, `switchback.sh`, `*.switchback.sh`, `verusdatum.dev`, and
+  `*.verusdatum.dev`.
+- Secret `harville-wildcard-shared-tls` stays in the `certificates` namespace.
+  Both Traefik instances serve it through the `default` TLSStore beside it, so
+  an Ingress in any namespace gets it with `tls: [{hosts: [...]}]` and no
+  `secretName`. A new namespace needs no copy of the certificate.
 - **Omni is external and can't use this in-cluster cert.** Its host mints its own
   `*.int.harville.dev` cert with **lego (Cloudflare DNS-01)**, same token, independent
   renewal — see `omni-server/README.md`. The CoreOS host does the same, with the
@@ -331,7 +332,8 @@ that list**, or its requests time out. There is no cluster-wide default-deny.
 
 - **traefik** — two instances: `traefik-internal` (LAN) and `traefik-public`.
 - **cert-manager** + **letsencrypt-dns** ClusterIssuer (Cloudflare DNS-01).
-- **reflector** (emberstack) — copies the wildcard TLS secret across namespaces.
+- **reflector** (emberstack) — copies shared Secrets from `clusters/homelab/apps/secrets/`
+  into the namespaces in their `reflection-auto-namespaces` annotations.
 - **longhorn** — distributed block storage / default SC.
 - **flux-operator** — Flux status reporting and UI at `flux.int.harville.dev`.
 - **flux-operator-mcp** — read-only in-cluster Flux MCP service; Codex uses the

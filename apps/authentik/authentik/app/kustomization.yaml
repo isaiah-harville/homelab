@@ -5,6 +5,8 @@ resources:
   - authentik-postgres.sops.yaml
   - authentik-social.sops.yaml
   - authentik-core.sops.yaml
+  # verus-previews-oidc.sops.yaml is listed here only after it is committed:
+  # docs/apps/verus-previews.md.
   - helmrelease.yaml
   - postgres.yaml
   - postgres.networkpolicy.yaml

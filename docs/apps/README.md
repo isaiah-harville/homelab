@@ -6,3 +6,4 @@
 - [Excalidraw](excalidraw.md)
 - [Home automation](home-automation.md)
 - [Primer](primer.md)
+- [Verus Datum previews](verus-previews.md)
