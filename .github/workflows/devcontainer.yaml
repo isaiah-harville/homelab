@@ -7,6 +7,9 @@ name: Publish mono devcontainer
       - main
     paths:
       - .devcontainer/**
+      - .github/workflows/devcontainer.yaml
+  schedule:
+    - cron: "17 9 * * 1"
   workflow_dispatch:
 
 permissions:
@@ -35,11 +38,16 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Date tag
+        id: date
+        run: echo "tag=$(date -u +%Y%m%d)" >> "$GITHUB_OUTPUT"
+
       - name: Build and push devcontainer
         uses: devcontainers/ci@v0.3
         with:
           imageName: ${{ env.IMAGE }}
-          imageTag: latest
+          imageTag: latest,${{ steps.date.outputs.tag }}
           cacheFrom: type=registry,ref=${{ env.IMAGE }}:cache
           cacheTo: type=registry,ref=${{ env.IMAGE }}:cache,mode=max
+          noCache: ${{ github.event_name == 'schedule' }}
           push: always
