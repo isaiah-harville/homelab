@@ -7,7 +7,9 @@ metadata:
 spec:
   interval: 30m
   retryInterval: 1m
-  timeout: 5m
+  # The HelmRelease timeout is 20m. Stay above it so this Kustomization does
+  # not time out while Helm is still rolling SeaweedFS.
+  timeout: 25m
   path: ./apps/seaweedfs/seaweedfs/app
   prune: true
   wait: true

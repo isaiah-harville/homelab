@@ -39,6 +39,21 @@ spec:
               kind: ConfigMap
               metadata:
                 name: seaweedfs-seaweedfs-grafana-dashboard
+          # Chart 4.56.0 exposes no s3 progressDeadlineSeconds. In 4.56 the
+          # gateway does not bind :8333 until it can reach the filer, and Helm
+          # rolls s3 in parallel with master, filer, and volume, which wait on
+          # Longhorn reattach. The default 600s deadline failed the Nov 29
+          # upgrade; 1500s covers that gap.
+          - target:
+              kind: Deployment
+              name: seaweedfs-s3
+            patch: |
+              apiVersion: apps/v1
+              kind: Deployment
+              metadata:
+                name: seaweedfs-s3
+              spec:
+                progressDeadlineSeconds: 1500
   values:
     global:
       # ServiceMonitors for master/volume/filer/S3/admin. The release label is
