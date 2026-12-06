@@ -397,10 +397,15 @@ logins. That account can create and delete Jobs, read logs, and exec in the
 namespace, nothing else. A ValidatingAdmissionPolicy requires every Job there
 to stop within 4 hours and be deleted within an hour of finishing, and to run
 without a ServiceAccount token. A ResourceQuota caps the namespace at 6 pods,
-8 CPU and 16Gi of requests, no GPUs, PVCs, Services, or Secrets.
+8 CPU and 16Gi of requests, one PVC, and no GPUs, Services, or Secrets.
 
-Flannel does not enforce NetworkPolicy, so sandbox pods can reach the LAN and
-every in-cluster Service. Don't run untrusted code there.
+The same namespace runs `claude-code`, a `claude remote-control` server the
+Claude app drives. Its first-run login is in `docs/apps/claude-code.md`.
+
+The `internet-only` NetworkPolicy limits every pod there to DNS and public
+addresses. Flannel alone doesn't enforce it, so until
+`talos/omni/patches/flannel-network-policies.yaml` is applied, sandbox pods
+can reach the LAN and every in-cluster Service.
 
 ## Ops cheatsheet
 

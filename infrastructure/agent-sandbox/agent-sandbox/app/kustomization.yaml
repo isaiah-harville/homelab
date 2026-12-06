@@ -7,3 +7,5 @@ resources:
   - resourcequota.yaml
   - limitrange.yaml
   - admission-policy.yaml
+  - networkpolicy.yaml
+  - claude-code.yaml
