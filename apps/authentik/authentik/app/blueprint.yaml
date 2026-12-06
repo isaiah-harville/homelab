@@ -85,10 +85,12 @@ data:
         id: home-assistant-users
         identifiers:
           name: Home Assistant Users
+      # Created by hand in the UI; members are managed there. Matching on the
+      # name adopts that group instead of creating a second one.
       - model: authentik_core.group
-        id: verus-previews-users
+        id: verus-datum
         identifiers:
-          name: Verus Previews Users
+          name: Verus Datum
       # KeyOf only resolves backwards - an entry can reference one that
       # came before it in the document, never one that comes later - so this
       # has to be defined before primer-provider, its first use, rather than
@@ -275,6 +277,12 @@ data:
           order: 2
         attrs:
           group: !Find [authentik_core.group, [name, authentik Admins]]
+      - model: authentik_policies.policybinding
+        identifiers:
+          target: !Find [authentik_core.application, [slug, tail]]
+          group: !KeyOf verus-datum
+        attrs:
+          order: 3
       - model: authentik_providers_proxy.proxyprovider
         id: seaweedfs-provider
         identifiers:
@@ -775,9 +783,9 @@ data:
       - model: authentik_policies.policybinding
         identifiers:
           target: !Find [authentik_core.application, [slug, verus-previews]]
-          order: 0
+          group: !KeyOf verus-datum
         attrs:
-          group: !KeyOf verus-previews-users
+          order: 0
       - model: authentik_policies.policybinding
         identifiers:
           target: !Find [authentik_core.application, [slug, verus-previews]]
