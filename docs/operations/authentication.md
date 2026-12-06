@@ -54,6 +54,21 @@ values are consumed only when the database is first initialized. The mounted
 provider, its groups claim, and embedded-outpost assignments. Users and optional
 MFA factors are enrolled later through the UI.
 
+## Domain-level ForwardAuth
+
+The embedded outpost matches a request's host against each `forward_single`
+provider's external host first. Only a `harville.dev` host with no provider of
+its own falls through to the `Verus Previews` provider, a `forward_domain`
+provider with cookie domain `harville.dev` that gates the
+`vd-pr-<n>.harville.dev` previews (see
+[Verus Datum previews](../apps/verus-previews.md)). Its sign-in and callback
+run on `auth.harville.dev`.
+
+So a new app on a `harville.dev` or `int.harville.dev` host that adds the
+ForwardAuth middleware but forgets its own proxy provider is not refused: it
+is gated by the previews policy. Give every such app its own provider and
+add it to the embedded outpost, as before.
+
 ## Recovery checks
 
 ```bash

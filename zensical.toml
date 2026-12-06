@@ -37,6 +37,7 @@ nav = [
     { "Inquizitive" = "apps/inquizitive.md" },
     { "Media" = "apps/media.md" },
     { "Tail" = "apps/tail.md" },
+    { "Verus Datum previews" = "apps/verus-previews.md" },
     { "Clusters" = "clusters/README.md" },
     { "Homelab composition" = "clusters/homelab/README.md" },
     { "Infrastructure" = "infrastructure/README.md" },
@@ -59,6 +60,7 @@ nav = [
     { "Terraform state backend" = "decisions/terraform-state.md" },
     { "Metrics Server TLS" = "decisions/metrics-server-tls.md" },
     { "Omni resource identity" = "decisions/omni-resource-identity.md" },
+    { "Verus previews deployed by CI" = "decisions/verus-previews-imperative-deploys.md" },
   ] },
   { "Generated reference" = [
     { "About generated docs" = "reference/index.md" },
