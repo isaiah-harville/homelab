@@ -44,11 +44,28 @@ spec:
               value: "1"
             - name: DOCKER_HOST
               value: unix:///run/docker-shared/docker.sock
+            - name: GH_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: claude-code-github
+                  key: token
+                  optional: true
           command: [bash, -lc]
           args:
             - |
               set -euo pipefail
               mkdir -p "$HOME/work"
+              node -e '
+                const fs = require("fs");
+                const path = process.env.HOME + "/.claude.json";
+                const work = process.env.HOME + "/work";
+                const cfg = fs.existsSync(path) ? JSON.parse(fs.readFileSync(path, "utf8")) : {};
+                cfg.hasCompletedOnboarding = true;
+                cfg.projects ??= {};
+                cfg.projects[work] = { ...cfg.projects[work], hasTrustDialogAccepted: true };
+                fs.writeFileSync(path, JSON.stringify(cfg, null, 2));
+              '
+              if [ -n "${GH_TOKEN:-}" ]; then gh auth setup-git; fi
               until claude auth status >/dev/null 2>&1; do
                 echo "Not logged in. Run: kubectl -n claude-code exec -it claude-code-0 -c claude-code -- claude auth login"
                 sleep 30

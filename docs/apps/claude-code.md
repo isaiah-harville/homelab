@@ -23,31 +23,40 @@ are lost when the pod restarts.
 
 ## First run
 
-Remote Control needs a claude.ai login. A `claude setup-token` token or an API
-key can't start Remote Control sessions.
+The pod marks onboarding done and trusts `~/work` on every start, and logs
+`gh` and `git` in from the `claude-code-github` Secret when it exists. Two
+things are left to you.
 
-1. Log in to Claude. The command prints a URL; open it, approve, and paste the
-   code back.
+1. **Log in to Claude, once.** Remote Control needs a claude.ai login; a
+   `claude setup-token` token or an API key can't start it. The login is
+   stored on the volume and refreshes itself, so you repeat this only if it
+   expires or the volume is lost. The command prints a URL; open it, approve,
+   and paste the code back.
 
    ```bash
    kubectl -n claude-code exec -it claude-code-0 -c claude-code -- claude auth login
    ```
 
-2. Attach to the server and answer its first-run questions: trust `~/work`
-   and enable Remote Control. Then press `Ctrl-C`. The server restarts and
-   starts without asking from then on.
+   If the server then asks `Enable Remote Control? (y/n)`, answer it once with
+   `kubectl -n claude-code attach -it claude-code-0 -c claude-code`, then
+   `Ctrl-C`.
+
+2. **Give it a GitHub token, once.** Create a fine-grained personal access
+   token for the repositories it should work on, with Contents and Pull
+   requests set to read and write. Then, from the repository root:
 
    ```bash
-   kubectl -n claude-code attach -it claude-code-0 -c claude-code
+   read -rs GH_TOKEN
+   kubectl create secret generic claude-code-github -n claude-code \
+     --from-literal=token="$GH_TOKEN" --dry-run=client -o yaml \
+     > apps/claude-code/claude-code/app/github.sops.yaml
+   unset GH_TOKEN
+   sops --encrypt --in-place apps/claude-code/claude-code/app/github.sops.yaml
    ```
 
-3. Log in to GitHub so sessions can clone and push.
-
-   ```bash
-   kubectl -n claude-code exec -it claude-code-0 -c claude-code -- bash -lc 'gh auth login && gh auth setup-git'
-   ```
-
-When a login expires, sessions disconnect until you repeat its step.
+   Add `github.sops.yaml` to `apps/claude-code/claude-code/app/kustomization.yaml`
+   and merge. Reloader restarts the pod when the Secret changes, so rotate the
+   token the same way before it expires.
 
 ## MCP servers
 
@@ -60,7 +69,7 @@ logged in with your subscription. Add more with
 
 - Read every Kubernetes resource except Secrets (`view` ClusterRole). Changes
   go through Git and Flux, as from the workstation.
-- Push to GitHub as you, with what `gh auth login` granted.
+- Push to GitHub with the fine-grained token in `claude-code-github`.
 
 Sessions run in the `default` permission mode, so the app asks you to approve
 tool calls.
