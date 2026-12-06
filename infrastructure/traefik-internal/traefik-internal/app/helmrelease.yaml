@@ -75,4 +75,5 @@ spec:
         metallb.io/address-pool: lab-lb-pool
         # Pin .251 to the internal DNS record; MetalLB otherwise assigns pool IPs arbitrarily.
         metallb.io/loadBalancerIPs: 10.1.10.251
-      type: LoadBalancer
+      spec:
+        type: LoadBalancer
