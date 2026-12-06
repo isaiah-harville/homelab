@@ -108,7 +108,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: otbr
-          image: docker.io/bnutzer/otbr-tcp:sha-a04da0c@sha256:881514caacf0829ffac7edca44f538010af0c098e9f817b939612e66a21f4004
+          image: docker.io/bnutzer/otbr-tcp:sha-85c72aa@sha256:1e157be11128edabdc2f1b6f8a3f3c75caedbbbea9824735a774a97ba4c6ec11
           envFrom:
             - configMapRef:
                 name: otbr-config
