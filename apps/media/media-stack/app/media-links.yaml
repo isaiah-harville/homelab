@@ -28,7 +28,7 @@ spec:
             runAsGroup: 1000
           containers:
             - name: media-links
-              image: python:3.14-alpine
+              image: python:3.15-alpine
               imagePullPolicy: IfNotPresent
               command:
                 - python
