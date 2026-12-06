@@ -76,7 +76,7 @@ spec:
       # No upper bound; the tag filter drops prereleases. If automation is
       # paused across two release families, the next bump can skip one and
       # Authentik will refuse to migrate.
-      range: '>=2026.8.7'
+      range: '>=2026.11.0'
 ---
 apiVersion: image.toolkit.fluxcd.io/v1
 kind: ImageRepository
