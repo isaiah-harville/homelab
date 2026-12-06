@@ -8,9 +8,11 @@ data:
     # The broker is cluster-internal (no Ingress, no LoadBalancer), but an
     # anonymous MQTT broker is a bad default: anything that lands in the apps
     # namespace could publish arbitrary device commands. Credentials live in
-    # the SOPS-encrypted mosquitto-passwd secret.
+    # the SOPS-encrypted mosquitto-passwd secret. 2.1 opens that file with
+    # O_NOFOLLOW, and a Secret mount is a symlink, so an initContainer copies
+    # it to a regular file this process owns.
     allow_anonymous false
-    password_file /mosquitto/secrets/passwd
+    password_file /mosquitto/auth/passwd
     persistence true
     persistence_location /mosquitto/data/
     autosave_interval 60
@@ -65,9 +67,35 @@ spec:
           type: RuntimeDefault
         runAsUser: 1883
         runAsGroup: 1883
-        # Makes the 0440 password file and the persistence volume readable by
-        # the mosquitto user.
+        # Group-read on the 0440 secret, and write on the emptyDir and the
+        # persistence volume, for uid 1883.
         fsGroup: 1883
+      initContainers:
+        # mosquitto_fopen (libcommon/file_common.c, restrict_read) opens
+        # password_file with O_NOFOLLOW unless MOSQUITTO_UNSAFE_ALLOW_SYMLINKS
+        # is set. Secret files are root-owned symlinks into ..data/, so 2.1.4
+        # logs `password-file: Error: Unable to open pwfile` and exits 13.
+        # install dereferences the symlink and creates a regular file. This
+        # container uses the pod uid/gid, so the file is 1883:1883 mode 0600:
+        # not a symlink, S_ISREG, no world bits (S_IRWXO), owner and group
+        # match getuid() and getgid(). Those ownership checks still only warn
+        # in 2.1.4 (the refusal is compiled out). Parent mode is not checked.
+        # Same image name as the broker so the ResourceSet retags both.
+        - name: copy-passwd
+          image: docker.io/library/eclipse-mosquitto:2.1.4-alpine
+          securityContext:
+            runAsUser: 1883
+            runAsGroup: 1883
+          command:
+            - /bin/sh
+            - -ec
+            - install -m 0600 /mosquitto/secrets/passwd /mosquitto/auth/passwd
+          volumeMounts:
+            - name: secrets
+              mountPath: /mosquitto/secrets
+              readOnly: true
+            - name: auth
+              mountPath: /mosquitto/auth
       containers:
         - name: mosquitto
           image: docker.io/library/eclipse-mosquitto:2.1.4-alpine
@@ -78,8 +106,8 @@ spec:
             - name: config
               mountPath: /mosquitto/config/mosquitto.conf
               subPath: mosquitto.conf
-            - name: secrets
-              mountPath: /mosquitto/secrets
+            - name: auth
+              mountPath: /mosquitto/auth
               readOnly: true
             - name: data
               mountPath: /mosquitto/data
@@ -105,6 +133,8 @@ spec:
           secret:
             secretName: mosquitto-passwd
             defaultMode: 0440
+        - name: auth
+          emptyDir: {}
         - name: data
           persistentVolumeClaim:
             claimName: mosquitto-data
