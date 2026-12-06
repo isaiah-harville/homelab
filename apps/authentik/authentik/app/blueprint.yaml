@@ -763,7 +763,7 @@ data:
       # imported, and it is imported only when this file changes. If a worker
       # without VERUS_PREVIEWS_OIDC_CLIENT_SECRET imported it, or after
       # rotating verus-previews-oidc, change this line to import it again.
-      # Last: 2026-12-06.
+      # Last: 2026-12-06, after the client secret was set.
       - model: authentik_providers_oauth2.oauth2provider
         id: verus-previews-provider
         identifiers:
