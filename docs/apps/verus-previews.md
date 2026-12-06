@@ -1,7 +1,7 @@
 # Verus Datum previews
 
 Pull requests in `Verus-Datum/site` can be deployed as previews at
-`https://vd-pr-<n>.harville.dev`. The site repository owns the workflow, the
+`https://vd-pr-<n>.verusdatum.dev`. The site repository owns the workflow, the
 manifests and the scripts (`.github/workflows/preview.yml`, `deploy/preview/`).
 This repository owns where they run. Why a CI job applies them instead of Flux
 is in [the decision record](../decisions/verus-previews-imperative-deploys.md).
@@ -16,8 +16,12 @@ is in [the decision record](../decisions/verus-previews-imperative-deploys.md).
   `app.kubernetes.io/part-of: verus-preview` and `verus-datum.dev/pr: "<n>"`.
 - The database is a Supabase branch (`pr-<n>`) of the hosted staging project.
   Browsers and the servers call it directly; nothing about Supabase runs here.
-- TLS comes from the `default` TLSStore, like every other Ingress. The
-  `*.harville.dev` wildcard and DNS already cover the preview hosts.
+- TLS comes from the `default` TLSStore, like every other Ingress; the
+  wildcard certificate covers `*.verusdatum.dev`. Cloudflare DNS has a
+  wildcard `*.verusdatum.dev` record, so a new preview host needs no DNS change.
+- Previews run unreviewed pull request code, so they live on `verusdatum.dev`,
+  not `harville.dev`. On `harville.dev` they would be same-site with the
+  homelab's own apps and could set cookies for all of them.
 - The workflow runs on the `verus-previews` ARC runner scale set
   (`infrastructure/arc-systems/actions-runner-controller/app/`), at most one
   runner, as ServiceAccount `arc-runners/verus-previews-deployer`. That account
@@ -26,7 +30,7 @@ is in [the decision record](../decisions/verus-previews-imperative-deploys.md).
 ## Access
 
 Authentik's `Verus Previews` application uses a domain-level (`forward_domain`)
-proxy provider with cookie domain `harville.dev`, so one provider covers every
+proxy provider with cookie domain `verusdatum.dev`, so one provider covers every
 `vd-pr-<n>` host. Members of **Verus Datum** and **authentik Admins** get in.
 
 The **Verus Datum** group was created in the Authentik UI, and its members are
@@ -34,10 +38,10 @@ added there by hand, so no names or addresses are in this public repository.
 The blueprint declares the group by name only, which adopts the existing one
 instead of creating a duplicate, and binds it to this application and to Tail.
 
-Sign-in runs on `auth.harville.dev`. After it, the session cookie is set for
-`.harville.dev`, so the browser sends it to every `*.harville.dev` host. It
-only opens the previews, but treat it as visible to any service on that
-domain.
+Sign-in runs on `auth.verusdatum.dev`, a second host for authentik-server
+(`apps/authentik/authentik/app/ingress.yaml`). After it, the session cookie is
+set for `.verusdatum.dev`, so the browser also sends it to Tail and every other
+`*.verusdatum.dev` host. It only opens the previews.
 
 ## Turning the runner on
 

@@ -12,9 +12,20 @@ metadata:
 spec:
   ingressClassName: traefik-public
   tls:
-    - hosts: [auth.harville.dev]
+    - hosts: [auth.harville.dev, auth.verusdatum.dev]
   rules:
     - host: auth.harville.dev
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: authentik-server
+                port:
+                  name: http
+    # Sign-in host for the Verus Datum previews' domain-level provider.
+    - host: auth.verusdatum.dev
       http:
         paths:
           - path: /

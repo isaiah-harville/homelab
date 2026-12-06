@@ -57,12 +57,12 @@ MFA factors are enrolled later through the UI.
 ## Domain-level ForwardAuth
 
 The embedded outpost matches a request's host against each `forward_single`
-provider's external host first. Only a `harville.dev` host with no provider of
-its own falls through to the `Verus Previews` provider, a `forward_domain`
-provider with cookie domain `harville.dev` that gates the
-`vd-pr-<n>.harville.dev` previews (see
+provider's external host first. Only a `verusdatum.dev` host with no provider
+of its own falls through to the `Verus Previews` provider, a `forward_domain`
+provider with cookie domain `verusdatum.dev` that gates the
+`vd-pr-<n>.verusdatum.dev` previews (see
 [Verus Datum previews](../apps/verus-previews.md)). Its sign-in and callback
-run on `auth.harville.dev`.
+run on `auth.verusdatum.dev`. A `harville.dev` host never falls through to it.
 
 So a new app on a `harville.dev` or `int.harville.dev` host that adds the
 ForwardAuth middleware but forgets its own proxy provider is not refused: it

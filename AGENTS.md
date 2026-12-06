@@ -219,7 +219,7 @@ its `app/` holds a `GitRepository` and a `HelmRelease` instead.
   Don't put forwardauth in front of services that authenticate themselves via API
   (S3 access keys, `docker login`) — clients can't traverse it.
 - Each ForwardAuth app needs its **own** `forward_single` provider in the
-  Authentik blueprint, added to the embedded outpost. A `harville.dev` host
+  Authentik blueprint, added to the embedded outpost. A `verusdatum.dev` host
   without one falls through to the `forward_domain` provider for Verus
   previews and gets that app's policy instead of an error.
 - Headlamp is the deliberate exception: its internal Ingress has no ForwardAuth
@@ -356,7 +356,7 @@ that list**, or its requests time out. There is no cluster-wide default-deny.
   `arc-runners`: `homelab` (this repo, Terraform for Omni) and `verus-previews`
   (`Verus-Datum/site`, deploys PR previews; off until its registration secret
   is committed, see `docs/apps/verus-previews.md`).
-- **verus-previews** — Verus Datum PR previews at `vd-pr-<n>.harville.dev`. A
+- **verus-previews** — Verus Datum PR previews at `vd-pr-<n>.verusdatum.dev`. A
   CI job applies them with `kubectl`; Flux owns only the namespace, the
   `preview-deployer` Role and the runner. Don't add preview manifests here. See
   `docs/decisions/verus-previews-imperative-deploys.md`.

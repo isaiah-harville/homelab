@@ -755,12 +755,12 @@ data:
           order: 1
         attrs:
           group: !Find [authentik_core.group, [name, authentik Admins]]
-      # Verus Datum PR previews come and go at vd-pr-<n>.harville.dev, so one
-      # domain-level provider covers them all. The outpost matches a host to a
-      # forward_single provider's external_host first and falls back to this
-      # one only for harville.dev hosts that have none. Its sign-in and
-      # callback run on auth.harville.dev, which already routes to
-      # authentik-server.
+      # Verus Datum PR previews come and go at vd-pr-<n>.verusdatum.dev, so one
+      # domain-level provider covers them all. They run unreviewed pull request
+      # code, so they stay off harville.dev: its cookie is scoped to
+      # verusdatum.dev, and harville.dev hosts never fall through to it. Its
+      # sign-in and callback run on auth.verusdatum.dev, which routes to
+      # authentik-server (ingress.yaml).
       - model: authentik_providers_proxy.proxyprovider
         id: verus-previews-provider
         identifiers:
@@ -770,8 +770,8 @@ data:
           authorization_flow: !Find [authentik_flows.flow, [slug, default-provider-authorization-implicit-consent]]
           invalidation_flow: !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
           mode: forward_domain
-          external_host: https://auth.harville.dev
-          cookie_domain: harville.dev
+          external_host: https://auth.verusdatum.dev
+          cookie_domain: verusdatum.dev
       - model: authentik_core.application
         identifiers:
           slug: verus-previews

@@ -6,7 +6,7 @@ Status: accepted
 
 Verus Datum (`Verus-Datum/site`, a private repository) wants a preview of a
 pull request on demand. Someone runs a workflow with the PR number, the PR is
-served at `vd-pr-<n>.harville.dev`, and closing the PR removes it. Each
+served at `vd-pr-<n>.verusdatum.dev`, and closing the PR removes it. Each
 preview is a GUI Deployment, an API Deployment, their Services, one Secret
 with the app's settings, and one Ingress. Its database is a hosted Supabase
 branch of the staging project, created and deleted by the same workflow, so
