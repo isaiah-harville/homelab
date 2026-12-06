@@ -65,7 +65,7 @@ spec:
   imageRepositoryRef:
     name: mosquitto
   filterTags:
-    pattern: '^(?P<version>[0-9]+\.[0-9]+\.[0-9]+)$'
+    pattern: '^(?P<version>[0-9]+\.[0-9]+\.[0-9]+)-alpine$'
     extract: '$version'
   policy:
     semver:
