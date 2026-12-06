@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Run short-lived work in the agent-sandbox namespace as the scoped `agent`
-# ServiceAccount. Your own kubeconfig is used only to mint a one-hour token.
+# Run short-lived work in the agent-sandbox namespace. On a workstation it acts
+# as the scoped `agent` ServiceAccount, using your kubeconfig only to mint a
+# one-hour token. Inside the claude-code pod it uses that pod's own account.
 set -euo pipefail
 
 NS=agent-sandbox
@@ -57,7 +58,14 @@ EOF
   )
 }
 
-k() { kubeconfig; KUBECONFIG=$SANDBOX_KUBECONFIG kubectl -n "$NS" "$@"; }
+k() {
+  if [[ -n ${KUBERNETES_SERVICE_HOST:-} ]]; then
+    kubectl -n "$NS" "$@"
+  else
+    kubeconfig
+    KUBECONFIG=$SANDBOX_KUBECONFIG kubectl -n "$NS" "$@"
+  fi
+}
 
 seconds() {
   local v=$1

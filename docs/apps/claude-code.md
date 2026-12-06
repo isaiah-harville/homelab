@@ -1,19 +1,22 @@
 # Claude Code
 
 A `claude remote-control` server runs as the `claude-code` StatefulSet in the
-`agent-sandbox` namespace. Sessions on it show up in the Claude app and at
-claude.ai/code under the name `homelab`. It works on a Pro or Max plan.
+`agent-sandbox` namespace, so you can keep coding from the Claude app or
+claude.ai/code while your workstation is off. Sessions show up under the name
+`homelab`. It works on a Pro or Max plan.
 
-Its home directory, `/home/node`, is a 20Gi Longhorn volume. It holds the
-login (`~/.claude/.credentials.json`), the trust decision (`~/.claude.json`),
-the Claude Code install, and the workspace (`~/work`).
+It runs the repo's `mono` devcontainer image (`.devcontainer/`), which has
+git, gh, Node, uv, Go, Rust, Terraform, kubectl, helm, talosctl, SOPS and
+age. Its home directory, `/home/vscode`, is a 20Gi Longhorn volume holding the
+logins, MCP config and workspace (`~/work`), so they survive restarts.
 
 ## First run
 
 Remote Control needs a claude.ai login. A `claude setup-token` token or an API
 key can't start Remote Control sessions.
 
-1. Log in. The command prints a URL; open it, approve, and paste the code back.
+1. Log in to Claude. The command prints a URL; open it, approve, and paste the
+   code back.
 
    ```bash
    kubectl -n agent-sandbox exec -it claude-code-0 -- claude auth login
@@ -27,22 +30,40 @@ key can't start Remote Control sessions.
    kubectl -n agent-sandbox attach -it claude-code-0
    ```
 
-Both answers persist on the volume, so restarts need neither step. When the
-login expires, sessions disconnect until you repeat step 1.
+3. Log in to GitHub so sessions can clone and push.
 
-## What it can reach
+   ```bash
+   kubectl -n agent-sandbox exec -it claude-code-0 -- bash -lc 'gh auth login && gh auth setup-git'
+   ```
 
-The `internet-only` NetworkPolicy admits no inbound traffic and allows only DNS
-and public addresses out: no LAN, nodes, or in-cluster Services. It takes
-effect once NetworkPolicy enforcement is on (see
-`docs/decisions/network-policy-enforcement.md`). Until then the pod can reach
-everything on the network.
+When a login expires, sessions disconnect until you repeat its step.
 
-The pod has no Kubernetes API token and no GitHub credentials. Sessions run in
-the `default` permission mode, so the app asks you to approve tool calls.
+## MCP servers
+
+The pod registers the in-cluster Flux MCP (`flux`, read-only) at user scope on
+start. Connectors from your claude.ai account load too, because the pod is
+logged in with your subscription. Add more with
+`claude mcp add --scope user ...` in an exec shell; they persist on the volume.
+
+## What it can do
+
+- Read every Kubernetes resource except Secrets (`view` ClusterRole). Changes
+  go through Git and Flux, as from the workstation.
+- Start throwaway Jobs in `agent-sandbox` with `scripts/sandbox`, which uses
+  the pod's own ServiceAccount when it runs in the cluster.
+- Push to GitHub as you, with what `gh auth login` granted.
+
+Sessions run in the `default` permission mode, so the app asks you to approve
+tool calls.
+
+## Network
+
+The `internet-only` NetworkPolicy admits no inbound traffic and allows DNS
+and public addresses out. `claude-code-cluster` adds the Flux MCP and the
+Kubernetes API. Neither is enforced until NetworkPolicy enforcement is on (see
+`docs/decisions/network-policy-enforcement.md`).
 
 ## Upgrading
 
-Change `CLAUDE_CODE_VERSION` in
-`infrastructure/agent-sandbox/agent-sandbox/app/claude-code.yaml`. The pod
-installs that version into its home directory on start.
+The image tracks `mono`. Rebuilding it (a change under `.devcontainer/` on
+`main`) picks up the latest Claude Code; delete the pod to pull it.

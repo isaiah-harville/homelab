@@ -399,8 +399,10 @@ to stop within 4 hours and be deleted within an hour of finishing, and to run
 without a ServiceAccount token. A ResourceQuota caps the namespace at 6 pods,
 8 CPU and 16Gi of requests, one PVC, and no GPUs, Services, or Secrets.
 
-The same namespace runs `claude-code`, a `claude remote-control` server the
-Claude app drives. Its first-run login is in `docs/apps/claude-code.md`.
+The same namespace runs `claude-code`, an always-on `claude remote-control`
+server on the `mono` devcontainer image that the Claude app drives while the
+workstation is off. It can read the cluster (no Secrets), use the Flux MCP, and
+start sandbox Jobs. First-run logins are in `docs/apps/claude-code.md`.
 
 The `internet-only` NetworkPolicy limits every pod there to DNS and public
 addresses. Flannel alone doesn't enforce it, so until

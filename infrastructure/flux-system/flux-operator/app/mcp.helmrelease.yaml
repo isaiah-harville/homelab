@@ -32,6 +32,7 @@ spec:
       ingress:
         namespaces:
           - flux-system
+          - agent-sandbox
     resources:
       requests:
         cpu: 10m
