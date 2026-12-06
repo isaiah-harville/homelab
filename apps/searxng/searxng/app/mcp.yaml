@@ -28,7 +28,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: mcp
-          image: docker.io/isokoliuk/mcp-searxng:2.8.1
+          image: docker.io/isokoliuk/mcp-searxng:2.12.0
           env:
             - name: SEARXNG_URL
               value: http://searxng:8080
