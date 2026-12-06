@@ -1,0 +1,17 @@
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: verus-previews
+  namespace: flux-system
+spec:
+  interval: 30m
+  retryInterval: 1m
+  timeout: 10m
+  path: ./apps/verus-previews/preview-deployer/app
+  prune: true
+  wait: true
+  targetNamespace: verus-previews
+  sourceRef:
+    kind: GitRepository
+    name: flux-system

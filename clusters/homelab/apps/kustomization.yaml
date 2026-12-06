@@ -36,4 +36,5 @@ resources:
   - ../../../apps/seaweedfs
   - ../../../apps/swing-thoughts
   - ../../../apps/tail
+  - ../../../apps/verus-previews
   - ../../../apps/opendiagnostics
