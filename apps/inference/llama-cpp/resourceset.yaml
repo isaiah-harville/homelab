@@ -1,0 +1,57 @@
+# Gitless image updates for the CPU llama.cpp server.
+# server-bNNNN tags do not sort numerically. The server tag is the CPU
+# build the project moves forward, currently the same image as server-b13024.
+# server-cuda-* is a different variant and is not selected.
+---
+apiVersion: fluxcd.controlplane.io/v1
+kind: ResourceSetInputProvider
+metadata:
+  name: llama-cpp
+  namespace: flux-system
+  annotations:
+    fluxcd.controlplane.io/reconcileEvery: "6h"
+spec:
+  type: OCIArtifactTag
+  url: oci://ghcr.io/ggml-org/llama.cpp
+  filter:
+    includeTag: '^server$'
+    limit: 1
+---
+apiVersion: fluxcd.controlplane.io/v1
+kind: ResourceSet
+metadata:
+  name: llama-cpp
+  namespace: flux-system
+  annotations:
+    fluxcd.controlplane.io/reconcileTimeout: "5m"
+spec:
+  wait: true
+  inputsFrom:
+    - kind: ResourceSetInputProvider
+      name: llama-cpp
+  resources:
+    - apiVersion: kustomize.toolkit.fluxcd.io/v1
+      kind: Kustomization
+      metadata:
+        name: llama-cpp
+        namespace: flux-system
+        annotations:
+          kustomize.toolkit.fluxcd.io/reconcile: disabled
+          kustomize.toolkit.fluxcd.io/prune: disabled
+          fluxcd.controlplane.io/prune: disabled
+      spec:
+        interval: 30m
+        retryInterval: 1m
+        timeout: 5m
+        path: ./apps/inference/llama-cpp/app
+        prune: true
+        deletionPolicy: Orphan
+        wait: true
+        targetNamespace: inference
+        sourceRef:
+          kind: GitRepository
+          name: flux-system
+        images:
+          - name: ghcr.io/ggml-org/llama.cpp
+            newTag: << inputs.tag | quote >>
+            digest: << inputs.digest | quote >>

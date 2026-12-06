@@ -2,32 +2,6 @@
 apiVersion: image.toolkit.fluxcd.io/v1
 kind: ImageRepository
 metadata:
-  name: jellyfin
-  namespace: flux-system
-spec:
-  image: docker.io/jellyfin/jellyfin
-  interval: 6h
----
-apiVersion: image.toolkit.fluxcd.io/v1
-kind: ImagePolicy
-metadata:
-  name: jellyfin
-  namespace: flux-system
-spec:
-  imageRepositoryRef:
-    name: jellyfin
-  filterTags:
-    # 12.x tags are major.minor (12.4). Flux semver requires three components,
-    # so the old pattern kept selecting 10.11.x.
-    pattern: '^12\.(?P<version>[0-9]+)$'
-    extract: '$version'
-  policy:
-    numerical:
-      order: asc
----
-apiVersion: image.toolkit.fluxcd.io/v1
-kind: ImageRepository
-metadata:
   name: gluetun
   namespace: flux-system
 spec:

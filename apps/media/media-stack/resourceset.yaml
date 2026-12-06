@@ -1,0 +1,64 @@
+# Gitless image updates for Jellyfin and the Python helpers in this app.
+# The Python provider is defined with Longhorn. Jellyfin 12 tags are
+# major.minor (12.4). OCIArtifactTag semver requires three components, so
+# this keeps a single-digit minor and sorts the tags lexicographically.
+---
+apiVersion: fluxcd.controlplane.io/v1
+kind: ResourceSetInputProvider
+metadata:
+  name: jellyfin
+  namespace: flux-system
+  annotations:
+    fluxcd.controlplane.io/reconcileEvery: "6h"
+spec:
+  type: OCIArtifactTag
+  url: oci://docker.io/jellyfin/jellyfin
+  filter:
+    includeTag: '^12\.[0-9]$'
+    limit: 1
+---
+apiVersion: fluxcd.controlplane.io/v1
+kind: ResourceSet
+metadata:
+  name: media-stack
+  namespace: flux-system
+  annotations:
+    fluxcd.controlplane.io/reconcileTimeout: "5m"
+spec:
+  wait: true
+  inputStrategy:
+    name: Permute
+  inputsFrom:
+    - kind: ResourceSetInputProvider
+      name: jellyfin
+    - kind: ResourceSetInputProvider
+      name: python
+  resources:
+    - apiVersion: kustomize.toolkit.fluxcd.io/v1
+      kind: Kustomization
+      metadata:
+        name: media-stack
+        namespace: flux-system
+        annotations:
+          kustomize.toolkit.fluxcd.io/reconcile: disabled
+          kustomize.toolkit.fluxcd.io/prune: disabled
+          fluxcd.controlplane.io/prune: disabled
+      spec:
+        interval: 30m
+        retryInterval: 1m
+        timeout: 5m
+        path: ./apps/media/media-stack/app
+        prune: true
+        deletionPolicy: Orphan
+        wait: true
+        targetNamespace: media
+        sourceRef:
+          kind: GitRepository
+          name: flux-system
+        images:
+          - name: docker.io/jellyfin/jellyfin
+            newTag: << inputs.jellyfin.tag | quote >>
+            digest: << inputs.jellyfin.digest | quote >>
+          - name: python
+            newTag: << inputs.python.tag | quote >>
+            digest: << inputs.python.digest | quote >>

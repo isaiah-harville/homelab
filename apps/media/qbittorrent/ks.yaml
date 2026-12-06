@@ -4,6 +4,11 @@ kind: Kustomization
 metadata:
   name: qbittorrent
   namespace: flux-system
+  annotations:
+    # resourceset.yaml adopts this object. While these annotations are set,
+    # apps keeps the object in inventory and does not apply or prune it.
+    kustomize.toolkit.fluxcd.io/reconcile: disabled
+    kustomize.toolkit.fluxcd.io/prune: disabled
 spec:
   interval: 30m
   retryInterval: 1m

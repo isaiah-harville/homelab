@@ -5,4 +5,5 @@ resources:
   - namespace.yaml
   - vllm/ks.yaml
   - llama-cpp/ks.yaml
+  - llama-cpp/resourceset.yaml
   - vllm-router/ks.yaml
