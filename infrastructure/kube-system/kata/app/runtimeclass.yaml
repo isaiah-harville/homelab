@@ -1,0 +1,13 @@
+---
+# Kata Containers with Cloud Hypervisor, from the siderolabs/kata-containers
+# Talos extension. Only nodes with that extension can run these pods; workloads
+# select them with node affinity on extensions.talos.dev/kata-containers.
+apiVersion: node.k8s.io/v1
+kind: RuntimeClass
+metadata:
+  name: kata
+handler: kata
+overhead:
+  podFixed:
+    memory: 130Mi
+    cpu: 250m
