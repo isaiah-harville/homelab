@@ -6,6 +6,7 @@ resources:
   - primer-rabbitmq.sops.yaml
   - postgres.yaml
   - postgres.networkpolicy.yaml
+  - control.networkpolicy.yaml
   - rabbitmq.yaml
   - embeddings.yaml
   - reranker.yaml

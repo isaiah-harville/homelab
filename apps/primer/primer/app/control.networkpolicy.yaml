@@ -1,0 +1,29 @@
+---
+# The primer chart's policies admit only web to chat and lab, but control
+# calls both (PRIMER_CHAT_SERVICE_URL, PRIMER_LAB_SERVICE_URL). Remove this once
+# the chart allows it.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: primer-allow-control-to-chat-lab
+spec:
+  podSelector:
+    matchExpressions:
+      - key: app.kubernetes.io/component
+        operator: In
+        values: [chat, lab]
+    matchLabels:
+      app.kubernetes.io/instance: primer
+      app.kubernetes.io/name: primer
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/component: control
+              app.kubernetes.io/instance: primer
+              app.kubernetes.io/name: primer
+      ports:
+        - protocol: TCP
+          port: 8000

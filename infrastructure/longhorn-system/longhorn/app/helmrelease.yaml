@@ -25,6 +25,16 @@ spec:
         name: longhorn
         namespace: flux-system
   values:
+    # The chart writes these policies even with enabled: false; let
+    # Prometheus scrape longhorn-manager's metrics on 9500.
+    networkPolicies:
+      metricsScrapeSources:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: prometheus
     defaultSettings:
       createDefaultDiskLabeledNodes: true
       defaultDataPath: /var/mnt/longhorn
