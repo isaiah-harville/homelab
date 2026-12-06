@@ -1,40 +1,25 @@
 ---
-# The verus-previews runner (arc-runners/verus-previews-deployer) installs
-# each preview with Helm and kubectl. These rights stop at this namespace.
+# The verus-previews runner (arc-runners/verus-previews-deployer) applies each
+# preview's GUI and API with kubectl. These rights stop at this namespace.
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
   name: preview-deployer
 rules:
   - apiGroups: [""]
-    resources: ["configmaps", "secrets", "services", "serviceaccounts", "persistentvolumeclaims"]
+    resources: ["configmaps", "secrets", "services"]
     verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
   - apiGroups: [""]
-    resources: ["pods"]
-    verbs: ["get", "list", "watch", "delete"]
-  - apiGroups: [""]
-    resources: ["pods/log"]
-    verbs: ["get"]
-  - apiGroups: [""]
-    resources: ["pods/portforward"]
-    verbs: ["get", "create"]
-  - apiGroups: [""]
-    resources: ["events"]
+    resources: ["pods", "pods/log", "events"]
     verbs: ["get", "list", "watch"]
   - apiGroups: ["apps"]
-    resources: ["deployments", "statefulsets"]
+    resources: ["deployments"]
     verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
   - apiGroups: ["apps"]
     resources: ["replicasets"]
     verbs: ["get", "list", "watch"]
-  - apiGroups: ["batch"]
-    resources: ["jobs"]
-    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
   - apiGroups: ["networking.k8s.io"]
     resources: ["ingresses"]
-    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
-  - apiGroups: ["traefik.io"]
-    resources: ["middlewares"]
     verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
