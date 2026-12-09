@@ -52,6 +52,7 @@ nav = [
     { "Backup and recovery" = "operations/backups.md" },
     { "Secrets" = "operations/secrets.md" },
     { "Authentication" = "operations/authentication.md" },
+    { "Remote access" = "operations/remote-access.md" },
     { "Storage" = "operations/storage.md" },
     { "Monitoring" = "operations/monitoring.md" },
   ] },

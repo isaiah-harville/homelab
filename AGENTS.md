@@ -280,7 +280,8 @@ that run privileged pods are labeled `pod-security.kubernetes.io/enforce: privil
 in each folder's `namespace.yaml` (`infrastructure/<ns>/`, `apps/<ns>/`): **longhorn-system** (engine/
 manager), **metallb-system** (speaker: hostNetwork + NET_RAW), **monitoring**
 (node-exporter: hostNetwork/hostPath), **home-automation** (Home Assistant and OTBR:
-hostNetwork), **media** (gluetun VPN sidecars: NET_ADMIN). Add the label if you introduce another
+hostNetwork), **media** (gluetun VPN sidecars: NET_ADMIN), **tailscale** (Connector
+subnet router: sysctls + NET_ADMIN). Add the label if you introduce another
 privileged workload's namespace, or Talos baseline will block its pods.
 Every other namespace carries `enforce: baseline` and `warn`/`audit: restricted`,
 so a new workload that falls short of restricted shows up in API server warnings
@@ -342,6 +343,11 @@ that list**, or its requests time out. There is no cluster-wide default-deny.
 - **searxng** — self-hosted metasearch (`http://searxng:8080`). Deployed but
   currently unwired: it backed Open WebUI's web search, and Primer does not use
   it.
+- **tailscale-operator** — remote access for friends and the SRE bot: the
+  Kubernetes API through its auth-mode proxy (`homelab-k8s`, impersonating
+  `tailnet:*` groups) and a subnet route to traefik-internal only. Tailnet
+  policy lives in the Tailscale admin console, not here (it holds friends'
+  emails). See `docs/operations/remote-access.md`.
 - **kube-prometheus-stack** — monitoring (Grafana/Prometheus/Alertmanager).
 - **loki** + **alloy** — pod logs and Kubernetes events, 14-day window, queried
   from Grafana; Loki is single-replica on `longhorn-single`.

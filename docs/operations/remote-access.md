@@ -1,0 +1,163 @@
+# Remote access (Tailscale)
+
+Friends and the homelab SRE bot reach the cluster over a Tailscale tailnet. They
+get two things, and nothing else on the LAN:
+
+- **The Kubernetes API** through the Tailscale operator's API server proxy,
+  device `homelab-k8s`. The proxy runs in auth mode: it identifies each caller
+  by their tailnet identity and impersonates the Kubernetes groups that the
+  tailnet policy grants them. Nobody holds a kubeconfig token.
+- **Internal web apps** (`*.int.harville.dev`) through the `homelab-ingress`
+  subnet router, which advertises only `10.1.10.251/32`, the traefik-internal
+  LoadBalancer. Public DNS already resolves `*.int.harville.dev` to that address,
+  so no split DNS is needed. Authentik ForwardAuth still guards each app, so a
+  friend also needs an Authentik account in the right group.
+
+Omni is not involved. Its sign-in is the Dex break-glass login and it is not
+exposed on the tailnet.
+
+## Manifests
+
+| Path | What |
+| --- | --- |
+| `infrastructure/tailscale/tailscale-operator/app/helmrelease.yaml` | Operator, API server proxy on (`apiServerProxyConfig.mode: "true"`) |
+| `infrastructure/tailscale/tailscale-operator/app/operator-oauth.sops.yaml` | OAuth client the operator uses to create its devices |
+| `infrastructure/tailscale/tailscale-operator/app/rbac.yaml` | What each impersonated group may do |
+| `infrastructure/tailscale/tailscale-connector/app/connector.yaml` | Subnet router for traefik-internal |
+
+The `tailscale` namespace is `privileged`: the Connector's proxy pod sets
+sysctls and needs `NET_ADMIN` for kernel-mode routing.
+
+## Access levels
+
+| Kubernetes group | Who | Rights |
+| --- | --- | --- |
+| `tailnet:admins` | Tailnet admins | `cluster-admin` |
+| `tailnet:viewers` | `group:k8s-viewers` | `view` in every namespace, plus read on nodes, namespaces, PVs and StorageClasses |
+| `tailnet:sre` | `tag:sre-bot` | The viewer rights, plus deleting and evicting pods |
+
+`view` excludes Secrets but includes ConfigMaps, pod specs (and their plain
+environment values) and pod logs. Treat viewers as trusted with that.
+
+There is deliberately no cluster-wide edit group. The built-in `edit` role
+reads Secrets, including `flux-system/sops-age`, which decrypts every secret in
+this public repository. To let a friend change things, give them a namespace of
+their own and a `RoleBinding` to `edit` for a group such as `tailnet:<friend>`.
+
+The SRE bot can restart a workload by deleting its pods, but cannot patch
+Deployments or Flux objects: either would let it run arbitrary images or point
+Flux at other manifests. Widen `tailnet-sre` only on purpose.
+
+## One-time tailnet setup
+
+1. In the Tailscale admin console, enable **MagicDNS** and **HTTPS
+   certificates** (DNS page). The API server proxy serves TLS with a tailnet
+   certificate.
+2. Paste the policy below into **Access controls** and fill in the groups.
+   Friend email addresses belong in the tailnet policy only, never in this
+   repository: it is public.
+3. Create an OAuth client (**Settings → OAuth clients**) with the
+   **Devices Core** and **Auth Keys** write scopes, and tag `tag:k8s-operator`.
+4. Encrypt its credentials into the repository and push:
+
+    ```bash
+    export SOPS_AGE_KEY_FILE=~/Projects/homelab/.agekey
+    f=infrastructure/tailscale/tailscale-operator/app/operator-oauth.sops.yaml
+    read -r "id?client_id: "; read -rs "secret?client_secret: "; echo
+    kubectl create secret generic operator-oauth -n tailscale \
+      --from-literal=client_id="$id" --from-literal=client_secret="$secret" \
+      --dry-run=client -o yaml > "$f"
+    sops --encrypt --in-place "$f"
+    unset id secret
+    ```
+
+5. After Flux reconciles, the `autoApprovers` entry approves the subnet route
+   on its own.
+
+### Tailnet policy
+
+```hujson
+{
+  "groups": {
+    "group:k8s-viewers": ["friend@example.com"],
+  },
+
+  "tagOwners": {
+    "tag:k8s-operator": ["autogroup:admin"],
+    "tag:k8s":          ["tag:k8s-operator"],
+    "tag:sre-bot":      ["autogroup:admin"],
+  },
+
+  "autoApprovers": {
+    "routes": {"10.1.10.251/32": ["tag:k8s"]},
+  },
+
+  "grants": [
+    // Reach the Kubernetes API proxy and the internal ingress.
+    {
+      "src": ["autogroup:admin", "group:k8s-viewers", "tag:sre-bot"],
+      "dst": ["tag:k8s-operator"],
+      "ip":  ["tcp:443"],
+    },
+    {
+      "src": ["autogroup:admin", "group:k8s-viewers", "tag:sre-bot"],
+      "dst": ["10.1.10.251/32"],
+      "ip":  ["tcp:80", "tcp:443"],
+    },
+
+    // Which Kubernetes groups the API proxy impersonates.
+    {
+      "src": ["autogroup:admin"],
+      "dst": ["tag:k8s-operator"],
+      "app": {"tailscale.com/cap/kubernetes": [{"impersonate": {"groups": ["tailnet:admins"]}}]},
+    },
+    {
+      "src": ["group:k8s-viewers"],
+      "dst": ["tag:k8s-operator"],
+      "app": {"tailscale.com/cap/kubernetes": [{"impersonate": {"groups": ["tailnet:viewers"]}}]},
+    },
+    {
+      "src": ["tag:sre-bot"],
+      "dst": ["tag:k8s-operator"],
+      "app": {"tailscale.com/cap/kubernetes": [{"impersonate": {"groups": ["tailnet:sre"]}}]},
+    },
+  ],
+}
+```
+
+## Adding a friend
+
+1. Invite them to the tailnet (**Users → Invite**). The free Personal plan
+   allows six users.
+2. Add their login to `group:k8s-viewers` in the tailnet policy.
+3. For web apps, add them to the right Authentik group.
+4. They install Tailscale, sign in, and run:
+
+    ```bash
+    tailscale configure kubeconfig homelab-k8s
+    kubectl get nodes
+    ```
+
+To remove someone, remove them from the tailnet. Their kubectl access and
+their route to the ingress end at once.
+
+## The SRE bot
+
+Generate a reusable, pre-approved auth key tagged `tag:sre-bot`
+(**Settings → Keys**), and give it to the bot's host. Run Tailscale there with
+that key (or as a `tailscale/tailscale` sidecar with `TS_AUTHKEY`), then
+`tailscale configure kubeconfig homelab-k8s`. A tagged device does not expire
+with a user's login. Rotate the key by revoking it in the admin console.
+
+## Checks
+
+```bash
+kubectl -n tailscale get pods
+kubectl get connector homelab-ingress
+kubectl auth can-i --list --as=x --as-group=tailnet:viewers | head
+kubectl auth can-i get secrets -A --as=x --as-group=tailnet:sre   # no
+```
+
+From a tailnet device off the LAN: `kubectl get nodes` through the
+`homelab-k8s` context, and `curl -I https://grafana.int.harville.dev` returns a
+redirect to Authentik.
