@@ -10,8 +10,11 @@ get two things, and nothing else on the LAN:
 - **Internal web apps** (`*.int.harville.dev`) through the `homelab-ingress`
   subnet router, which advertises only `10.1.10.251/32`, the traefik-internal
   LoadBalancer. Public DNS already resolves `*.int.harville.dev` to that address,
-  so no split DNS is needed. Authentik ForwardAuth still guards each app, so a
-  friend also needs an Authentik account in the right group.
+  so no split DNS is needed. Most apps sit behind Authentik ForwardAuth, so a
+  friend also needs an Authentik account in the right group. The route is to the
+  whole ingress, though, and some hosts have no ForwardAuth: `vllm` and
+  `homepage` are open to every tailnet member, `s3` needs access keys, and
+  `mlflow` and `headlamp` sign in through their own OIDC.
 
 Omni is not involved. Its sign-in is the Dex break-glass login and it is not
 exposed on the tailnet.
@@ -32,9 +35,9 @@ sysctls and needs `NET_ADMIN` for kernel-mode routing.
 
 | Kubernetes group | Who | Rights |
 | --- | --- | --- |
-| `tailnet:admins` | Tailnet admins | `cluster-admin` |
+| `tailnet:admins` | The tailnet owner | `cluster-admin` |
 | `tailnet:viewers` | `group:k8s-viewers` | `view` in every namespace, plus read on nodes, namespaces, PVs and StorageClasses |
-| `tailnet:sre` | `tag:sre-bot` | The viewer rights, plus deleting and evicting pods |
+| `tailnet:sre` | `tag:sre-bot` | The viewer rights, plus evicting pods |
 
 `view` excludes Secrets but includes ConfigMaps, pod specs (and their plain
 environment values) and pod logs. Treat viewers as trusted with that.
@@ -44,9 +47,15 @@ reads Secrets, including `flux-system/sops-age`, which decrypts every secret in
 this public repository. To let a friend change things, give them a namespace of
 their own and a `RoleBinding` to `edit` for a group such as `tailnet:<friend>`.
 
-The SRE bot can restart a workload by deleting its pods, but cannot patch
-Deployments or Flux objects: either would let it run arbitrary images or point
-Flux at other manifests. Widen `tailnet-sre` only on purpose.
+The SRE bot can restart a pod by evicting it, which respects
+PodDisruptionBudgets. It cannot delete pods outright (that skips PDBs and could
+take down every Longhorn instance manager at once), and cannot patch Deployments
+or Flux objects: either would let it run arbitrary images or point Flux at other
+manifests. Widen `tailnet-sre` only on purpose.
+
+`cluster-admin` goes to the tailnet owner only, not `autogroup:admin`: a
+cluster admin can read `flux-system/sops-age`, so making a friend a tailnet
+Admin must not hand them the SOPS key.
 
 ## One-time tailnet setup
 
@@ -54,6 +63,9 @@ Flux at other manifests. Widen `tailnet-sre` only on purpose.
    certificates** (DNS page). The API server proxy serves TLS with a tailnet
    certificate.
 2. Paste the policy below into **Access controls** and fill in the groups.
+   It replaces the default allow-all policy. The first grant keeps each
+   person's own devices reachable from each other; anything else you relied on
+   needs its own grant.
    Friend email addresses belong in the tailnet policy only, never in this
    repository: it is public.
 3. Create an OAuth client (**Settings → OAuth clients**) with the
@@ -93,21 +105,23 @@ Flux at other manifests. Widen `tailnet-sre` only on purpose.
   },
 
   "grants": [
+    {"src": ["autogroup:member"], "dst": ["autogroup:self"], "ip": ["*"]},
+
     // Reach the Kubernetes API proxy and the internal ingress.
     {
-      "src": ["autogroup:admin", "group:k8s-viewers", "tag:sre-bot"],
+      "src": ["autogroup:owner", "group:k8s-viewers", "tag:sre-bot"],
       "dst": ["tag:k8s-operator"],
       "ip":  ["tcp:443"],
     },
     {
-      "src": ["autogroup:admin", "group:k8s-viewers", "tag:sre-bot"],
+      "src": ["autogroup:owner", "group:k8s-viewers", "tag:sre-bot"],
       "dst": ["10.1.10.251/32"],
       "ip":  ["tcp:80", "tcp:443"],
     },
 
     // Which Kubernetes groups the API proxy impersonates.
     {
-      "src": ["autogroup:admin"],
+      "src": ["autogroup:owner"],
       "dst": ["tag:k8s-operator"],
       "app": {"tailscale.com/cap/kubernetes": [{"impersonate": {"groups": ["tailnet:admins"]}}]},
     },
@@ -131,9 +145,12 @@ Flux at other manifests. Widen `tailnet-sre` only on purpose.
    allows six users.
 2. Add their login to `group:k8s-viewers` in the tailnet policy.
 3. For web apps, add them to the right Authentik group.
-4. They install Tailscale, sign in, and run:
+4. They install Tailscale, sign in, and run the commands below. Linux clients
+   need `--accept-routes` to use the ingress route; macOS, Windows and mobile
+   accept routes by default.
 
     ```bash
+    sudo tailscale set --accept-routes
     tailscale configure kubeconfig homelab-k8s
     kubectl get nodes
     ```
@@ -145,7 +162,8 @@ their route to the ingress end at once.
 
 Generate a reusable, pre-approved auth key tagged `tag:sre-bot`
 (**Settings → Keys**), and give it to the bot's host. Run Tailscale there with
-that key (or as a `tailscale/tailscale` sidecar with `TS_AUTHKEY`), then
+that key and `--accept-routes` (or as a `tailscale/tailscale` sidecar with
+`TS_AUTHKEY` and `TS_EXTRA_ARGS=--accept-routes`), then
 `tailscale configure kubeconfig homelab-k8s`. A tagged device does not expire
 with a user's login. Rotate the key by revoking it in the admin console.
 

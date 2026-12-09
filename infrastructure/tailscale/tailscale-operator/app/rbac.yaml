@@ -17,9 +17,6 @@ metadata:
   name: tailnet-sre
 rules:
   - apiGroups: [""]
-    resources: [pods]
-    verbs: [delete]
-  - apiGroups: [""]
     resources: [pods/eviction]
     verbs: [create]
 ---
