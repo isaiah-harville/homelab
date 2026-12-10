@@ -5,7 +5,7 @@ metadata:
   name: seaweedfs
 spec:
   interval: 30m
-  timeout: 20m
+  timeout: 30m
   install:
     crds: CreateReplace
     remediation:
