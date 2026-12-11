@@ -30,6 +30,9 @@ exposed on the tailnet.
 
 The `tailscale` namespace is `privileged`: the Connector's proxy pod sets
 sysctls and needs `NET_ADMIN` for kernel-mode routing.
+It has no Reloader label, because each proxy rewrites its own state Secret
+every few seconds. After rotating `operator-oauth`, restart the operator
+yourself: `kubectl -n tailscale rollout restart deploy/operator`.
 
 ## Access levels
 
