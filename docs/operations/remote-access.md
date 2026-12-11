@@ -175,9 +175,15 @@ with a user's login. Rotate the key by revoking it in the admin console.
 ```bash
 kubectl -n tailscale get pods
 kubectl get connector homelab-ingress
-kubectl auth can-i --list --as=x --as-group=tailnet:viewers | head
-kubectl auth can-i get secrets -A --as=x --as-group=tailnet:sre   # no
+kubectl create -o jsonpath='{.status.allowed}{"\n"}' -f - <<'EOF'   # false
+{"apiVersion": "authorization.k8s.io/v1", "kind": "SubjectAccessReview",
+ "spec": {"user": "x", "groups": ["tailnet:sre", "system:authenticated"],
+          "resourceAttributes": {"verb": "get", "resource": "secrets", "namespace": "flux-system"}}}
+EOF
 ```
+
+Don't check these groups with `kubectl auth can-i --as`: the Omni kubeconfig's
+proxy drops impersonation headers, so it answers for your own admin identity.
 
 From a tailnet device off the LAN: `kubectl get nodes` through the
 `homelab-k8s` context, and `curl -I https://grafana.int.harville.dev` returns a
