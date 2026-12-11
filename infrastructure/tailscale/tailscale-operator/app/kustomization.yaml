@@ -1,7 +1,9 @@
 ---
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
-namespace: tailscale
+# Resources set their own namespace. A blanket `namespace: tailscale` would
+# rewrite the monitoring Role in rbac.yaml, so it would not authorize the
+# Prometheus service proxy.
 resources:
   - operator-oauth.sops.yaml
   - helmrelease.yaml
