@@ -21,6 +21,7 @@ resources:
   - orion.helmrepository.yaml
   - nvidia.helmrepository.yaml
   - primer.helmrepository.yaml
+  - tailscale.helmrepository.yaml
   - flux-operator.ocirepository.yaml
   - flux-operator-mcp.ocirepository.yaml
   - tail.ocirepository.yaml
