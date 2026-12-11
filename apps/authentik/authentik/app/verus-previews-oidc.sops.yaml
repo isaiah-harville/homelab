@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: Secret
+metadata:
+    name: verus-previews-oidc
+type: Opaque
+stringData:
+    client-secret: ENC[AES256_GCM,data:7bUgIvvGnwDtAu7NwpeWJ0bOpcDQp4jxBlJcW64zJ06KkL+3RlEch+IIGov3NTvzsSUjn/rz5AXTaBte2rmiww==,iv:0DTBMVKPZ5rZrMNpIqbsNZ7KJER/WFQ9NFdbhMKNPi0=,tag:SJ0H7ZCfwFK3JsPVbsLTGg==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSA0ZCtySUdZU1RoRFV5WVps
+            Mjk2cUFNd3ByVS9JRjBGOGw4eENsK0E0TTNvClRoR096YUQ0aWJvU1FNU0VOVkkr
+            Z3M2cmVPM3JZemgreU9RbUdMUGhFbmsKLS0tIFBlb3BrM1VpVHpVbWpJTVZHRlNO
+            RkphTDc0RzVzUXFLQ1pjTzZUbzU0S00Kx9c5iHnhrvoezlIELeF4p34EmWDOlV5/
+            9IJKoq6j7q5OLPluFN/nCdiM7Lu83uiK7KHcgFP/X6eOcwUqSr+r8A==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age10ukgkhw204tv9u00mf57jfmxwkfhrp0f6k3vjak3caztelhgh5us9a5jj4
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-06T22:32:28Z"
+    mac: ENC[AES256_GCM,data:wGkK8f4GTASYHSh99Lw9DwTk7bO8hc5MN4e/zFHgpz6L7jGJV/7rj6UDvzC2L0e3nXd0NHi2k1SUvHFkGzBjgLDiOdqIwiUZVbfKLfhZqMNyT0vcBe0/jUTKMrVyEDyXIhAWI7hg7w4CMS74oPN/dRxWqEjjO5qN84SCqsa23EE=,iv:UTDfZpW+uSgmmbAxC5mTINXSBDjSMYmvJO6MdVIim2k=,tag:HYcQ/o+AfPKQHNHu31SjKA==,type:str]
+    version: 3.13.3

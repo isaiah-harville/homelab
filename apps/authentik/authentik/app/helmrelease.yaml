@@ -76,6 +76,12 @@ spec:
             secretKeyRef:
               name: tail-oidc
               key: client-secret
+        - name: VERUS_PREVIEWS_OIDC_CLIENT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: verus-previews-oidc
+              key: client-secret
+              optional: true
         - name: AUTHENTIK_POSTGRESQL__HOST
           value: authentik-postgres-rw.authentik.svc.cluster.local
         - name: AUTHENTIK_POSTGRESQL__NAME
