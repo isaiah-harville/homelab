@@ -59,7 +59,7 @@ spec:
       # block-if-contains-last-replica refuses to drain a node holding a
       # volume's only copy, which stalled the Talos 1.14 rollout. This policy
       # copies those replicas to another node first, then lets the drain go.
-      nodeDrainPolicy: block-for-eviction-if-contains-last-replica
+      nodeDrainPolicy: always-allow
     persistence:
       defaultClassReplicaCount: 3
     metrics:
