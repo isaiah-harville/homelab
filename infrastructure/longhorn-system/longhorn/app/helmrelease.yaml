@@ -61,6 +61,11 @@ spec:
       # copies those replicas to another node first, then lets the drain go.
       nodeDrainPolicy: block-for-eviction-if-contains-last-replica
       concurrentAutomaticEngineUpgradePerNodeLimit: 1
+      # Each instance manager reserves this percentage of its node's CPU
+      # (default 12). Longhorn recreates an instance manager pod with the new
+      # value only once it runs no engine or replica, so in practice a node
+      # picks it up at its next reboot.
+      guaranteedInstanceManagerCPU: '{"v1":"6","v2":"6"}'
     persistence:
       defaultClassReplicaCount: 3
     metrics:
