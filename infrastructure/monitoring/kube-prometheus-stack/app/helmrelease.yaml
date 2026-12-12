@@ -48,7 +48,7 @@ spec:
         retention: 30d
         resources:
           requests:
-            memory: 1Gi
+            memory: 3Gi
           limits:
             memory: 4Gi
         # Whichever limit is hit first wins; in practice the size cap, which
@@ -118,7 +118,7 @@ spec:
       defaultDashboardsEnabled: false
       resources:
         requests:
-          memory: 256Mi
+          memory: 640Mi
         limits:
           memory: 768Mi
       sidecar:

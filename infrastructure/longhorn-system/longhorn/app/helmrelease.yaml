@@ -60,6 +60,7 @@ spec:
       # volume's only copy, which stalled the Talos 1.14 rollout. This policy
       # copies those replicas to another node first, then lets the drain go.
       nodeDrainPolicy: block-for-eviction-if-contains-last-replica
+      concurrentAutomaticEngineUpgradePerNodeLimit: 1
     persistence:
       defaultClassReplicaCount: 3
     metrics:

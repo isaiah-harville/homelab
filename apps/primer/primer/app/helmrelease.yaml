@@ -196,6 +196,8 @@ spec:
         persistence:
           size: 20Gi
           storageClass: longhorn
+        resources:
+          requests: {cpu: 50m, memory: 256Mi}
 
     # Primer 1.1 runs a Neo4j for the knowledge graph by default and makes
     # its password itself. Extraction falls back to the chat model above,
@@ -207,6 +209,8 @@ spec:
         persistence:
           size: 10Gi
           storageClass: longhorn
+        resources:
+          limits: {memory: 1536Mi}
       # llama-inkling-2-mini has two request slots on CPU, shared with chat
       # and figure descriptions. The chart's four concurrent passages would
       # queue there, and the last would run out the timeout waiting.
@@ -237,7 +241,7 @@ spec:
       # request no longer steers it to a big node, so pin it to the 64GB one
       # that isn't running llama-cpp.
       resources:
-        requests: {cpu: 500m, memory: 2Gi}
+        requests: {cpu: 100m, memory: 2Gi}
         limits: {memory: 16Gi}
       nodeSelector:
         kubernetes.io/hostname: talos-h5j-x2r
@@ -260,6 +264,8 @@ spec:
 
     workers:
       parse:
+        resources:
+          requests: {cpu: 100m, memory: 768Mi}
         modelCache:
           enabled: true
           size: 4Gi
@@ -272,5 +278,5 @@ spec:
       # the values-only workaround until that lands.
       index:
         resources:
-          requests: {cpu: 100m, memory: 1Gi}
+          requests: {cpu: 100m, memory: 768Mi}
           limits: {memory: 4Gi}

@@ -110,10 +110,7 @@ spec:
             periodSeconds: 30
           resources:
             requests:
-              # Reranking is bursty - it runs once per search rather than
-              # once per chunk - so this asks for less CPU than the
-              # embedding server, which carries whole ingestion runs.
-              cpu: "1"
+              cpu: 250m
               memory: 3Gi
             limits:
               # 6Gi was set from the parameter ratio against the embedding
