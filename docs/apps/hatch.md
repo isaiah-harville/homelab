@@ -57,18 +57,13 @@ API. There's no ForwardAuth: clients send a bearer token from Authentik, and
 hatch checks it against issuer `https://auth.harville.dev/application/o/hatch/`
 and audience `hatch`.
 
-## First sign-in: fill in the subject
+## Adding a person
 
-`spec.oidc.subject` in `apps/hatch/hatch-users/app/user-isaiah.yaml` is `TODO`
-until the owner signs in once. Then:
-
-1. Add the account to the **Hatch Users** group in Authentik, or rely on
-   **authentik Admins**, which is bound too.
-2. Connect any MCP client below. The first request gets `401`, because no
-   `User` maps the token yet.
-3. In Authentik, open **Directory > Users > the account** and copy its UUID.
-   The provider uses `sub_mode: user_uuid`, so that is the token's `sub`.
-4. Put it in `subject`, commit, and let Flux reconcile `hatch-users`.
+A `User` maps an Authentik account to hatch through `spec.oidc.subject`. The
+provider uses `sub_mode: user_uuid`, so the subject is the account's UUID from
+**Directory > Users** in Authentik. The account also needs the **Hatch Users**
+group or **authentik Admins**. Commit the `User` and let Flux reconcile
+`hatch-users`.
 
 ## MCP clients
 

@@ -15,9 +15,7 @@ spec:
     - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHq+CLSjUOOMBAgbrVL1E+Ycm/kgYn1eymMgXDipQ6/P
   oidc:
     issuer: https://auth.harville.dev/application/o/hatch/
-    # TODO: the owner's Authentik user UUID (the token's sub). Read it on the
-    # user's page in Authentik after the first sign-in; docs/apps/hatch.md.
-    subject: TODO
+    subject: 567af028-7403-4905-885d-28558941f184
   quota:
     workspaces: 4
     cpu: "8"
