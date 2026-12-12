@@ -126,7 +126,6 @@ spec:
         - name: mlflow
         - name: openvitae
         - name: inquizitive
-        - name: primer-sources
         - name: tail
         - name: opendiagnostics-weights
       # Multipart uploads of ~200 MB checkpoints pushed the gateway past 256Mi and it

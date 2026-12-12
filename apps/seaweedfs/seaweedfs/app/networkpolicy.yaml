@@ -43,9 +43,6 @@ spec:
               kubernetes.io/metadata.name: openvitae
         - namespaceSelector:
             matchLabels:
-              kubernetes.io/metadata.name: primer
-        - namespaceSelector:
-            matchLabels:
               kubernetes.io/metadata.name: tail
         - namespaceSelector:
             matchLabels:

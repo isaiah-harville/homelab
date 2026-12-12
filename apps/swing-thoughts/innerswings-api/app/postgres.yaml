@@ -19,7 +19,7 @@ spec:
       method: any
       number: 1
     parameters:
-      # See primer-postgres: an unbounded slot for a down replica can fill the volume.
+      # An unbounded replication slot for a down replica can fill the volume.
       max_slot_wal_keep_size: 2GB
   bootstrap:
     initdb:

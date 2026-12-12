@@ -46,6 +46,6 @@ The assistant acts as the token's owner. Revoke the token on the same page.
 
 ## Restore
 
-Rebuild the database from its archive the same way as `primer-postgres`: switch
+Rebuild the database from its archive the same way as `mlflow-postgres`: switch
 `bootstrap` to `recovery` from `origin` and bump the archiving `serverName`.
 People can also export their own library from Settings → Backup & export.
