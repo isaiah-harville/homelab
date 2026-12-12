@@ -35,25 +35,38 @@ replica unless they need application-level availability semantics.
 ## Replica counts
 
 New volumes get three replicas from `longhorn`; `longhorn-database` and
-`longhorn-media` use fewer. Volumes that hold nothing but re-downloadable data
-run at **two** replicas, set on the Longhorn `Volume` object because a PVC
-cannot change StorageClass in place:
+`longhorn-media` use fewer. Data an app can download or rebuild again (model
+weights and caches, re-pullable datasets) is not replicated: a new claim for
+it uses `longhorn-single`. That class takes no snapshots either.
 
-- model caches: `primer-lab-models`, `primer-model-cache`,
-  `primer-reranker-model-cache`, `primer-embeddings-model-cache`,
-  `llama-*-models`;
-- `orion-frames`.
+A PVC cannot change StorageClass in place, so existing claims of this kind run
+at one replica set on the Longhorn `Volume` object instead:
 
-The setting lives in the cluster, not in Git. A volume recreated from its PVC
-comes back at three replicas, so repeat the change for it:
+- `opendiagnostics-weights-cache`: weights fetched from the
+  `opendiagnostics-weights` bucket;
+- `orion-frames`: the last 6 hours of NEXRAD radar frames.
+
+These still sit in the `default` recurring-job group, so they keep taking
+daily snapshots until they are recreated on `longhorn-single`.
+
+Primer's model caches (`primer-lab-models`, `primer-model-cache`,
+`primer-reranker-model-cache`, `primer-embeddings-model-cache`) and
+`llama-*-models` are still at two or three replicas pending a decision on
+those apps.
+
+The setting lives in the cluster, not in Git. A volume recreated from a PVC
+that names `longhorn` comes back at three replicas, so repeat the change for
+it:
 
 ```bash
 kubectl -n longhorn-system patch volumes.longhorn.io <pv-name> \
-  --type merge -p '{"spec":{"numberOfReplicas":2}}'
+  --type merge -p '{"spec":{"numberOfReplicas":1}}'
 ```
 
-Two replicas still survive the loss of any one node. Don't lower stateful data
-(Qdrant, Neo4j, Prometheus, RabbitMQ) the same way.
+A single-replica volume has no second copy. If its node is lost, the app
+waits for the node or for its PVC to be recreated and the data downloaded
+again. A drain is safe: `nodeDrainPolicy` moves the only replica first. Don't
+lower stateful data (Qdrant, Neo4j, Prometheus, RabbitMQ) the same way.
 
 ## Recovery points
 

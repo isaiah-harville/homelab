@@ -269,6 +269,10 @@ chart, so their `app/` holds a `GitRepository` and a `HelmRelease` instead.
 - `longhorn-single` is one replica, deleted with its PVC and never snapshotted
   (Longhorn `rolling` group: no snapshots, daily trim). Use it for data that is
   cheap to lose, like Loki's logs.
+- **Re-downloadable data uses `longhorn-single`**: model weights and caches,
+  re-pullable datasets, anything an app fetches again on start. Never put a
+  database or user data on it. An existing PVC can't change StorageClass, so
+  set its Longhorn volume to one replica instead (`docs/operations/storage.md`).
 - `longhorn-retain` is available for new critical PVCs that should survive an
   accidental claim deletion and uses best-effort data locality. Existing PVCs
   cannot change StorageClass in place.
