@@ -49,6 +49,9 @@ data:
           # per-connector forms.
           redirect_uris:
             - matching_mode: strict
+              url: https://hatch.harville.dev/auth/callback
+              redirect_uri_type: authorization
+            - matching_mode: strict
               url: https://claude.ai/api/mcp/auth_callback
               redirect_uri_type: authorization
             - matching_mode: strict

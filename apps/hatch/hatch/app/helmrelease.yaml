@@ -31,8 +31,16 @@ spec:
         ingress:
           className: traefik-public
           host: hatch.harville.dev
+      web:
+        enabled: true
+        clientSecret:
+          name: hatch-oidc
+          key: client-secret
     isolation:
       runtimeClassName: kata
+    logins:
+      enabled: true
+      storageClassName: longhorn
     workspaces:
       sizes:
         small: {cpu: "1", memory: 2Gi, requests: {cpu: 250m}}

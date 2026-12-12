@@ -57,6 +57,20 @@ API. There's no ForwardAuth: clients send a bearer token from Authentik, and
 hatch checks it against issuer `https://auth.harville.dev/application/o/hatch/`
 and audience `hatch`.
 
+## Web app and shared logins
+
+`https://hatch.harville.dev` serves hatch's web app. People sign in through
+Authentik's `hatch` provider, then create and manage workspaces, add SSH keys,
+set provider credentials, turn on Remote Control and sign in to Claude once for
+all their workspaces. The app signs in as the confidential `hatch` client. Its
+secret is `hatch-oidc` in `apps/authentik/authentik/app/`, which reflector
+copies into the `hatch` namespace. The provider's redirect URIs include
+`https://hatch.harville.dev/auth/callback`.
+
+Shared logins (`logins.enabled`) give each User a ReadWriteMany volume,
+`hatch-login-<user>`, on the `longhorn` StorageClass. Longhorn serves it over
+NFS through a share-manager pod.
+
 ## Adding a person
 
 A `User` maps an Authentik account to hatch through `spec.oidc.subject`. The
