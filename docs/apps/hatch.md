@@ -3,14 +3,14 @@
 [hatch](https://github.com/Harville-Labs/hatch) gives agents and people SSH
 workspaces that sleep when idle and wake on connect. Each workspace is an
 [agent-sandbox](https://github.com/kubernetes-sigs/agent-sandbox) `Sandbox`
-running in a Kata microVM. The chart isn't published yet, so Flux installs it
-from the hatch repository's `main` branch.
+running in a Kata microVM. Flux installs hatch's released chart from
+`oci://ghcr.io/harville-labs/charts/hatch`.
 
 | Piece | Where |
 | --- | --- |
 | agent-sandbox v1.0.14 with extensions | `infrastructure/agent-sandbox-system/agent-sandbox/` (vendored release manifest) |
 | Kata RuntimeClass `kata` | `infrastructure/kube-system/kata/` and the Talos extension (see `talos/README.md`) |
-| Chart source | `apps/hatch/hatch/app/gitrepository.yaml`, `Harville-Labs/hatch` at `main` |
+| Chart source | `infrastructure/sources/hatch.ocirepository.yaml`, releases `>=0.1.0-0 <0.2.0` |
 | Release and values | `apps/hatch/hatch/app/helmrelease.yaml` |
 | SSH keys | `apps/hatch/hatch/app/hatch-keys.sops.yaml` |
 | SSH route | `apps/hatch/hatch/app/ingressroutetcp.yaml`, entrypoint `ssh` on traefik-internal |
@@ -127,16 +127,13 @@ Then list it in `apps/hatch/hatch/app/kustomization.yaml`. Edit it later with
 `sops apps/hatch/hatch/app/hatch-env-isaiah.sops.yaml`. New SSH sessions see a
 change within about a minute.
 
-## Images
+## Releases
 
-The gateway, API and workspace images are `ghcr.io/harville-labs/hatch/*:latest`
-with `pullPolicy: Always`, so a restarted pod runs the newest build of `main`. The
-chart itself follows `main` too (`reconcileStrategy: Revision`).
-
-The `desktop` package is private on ghcr (anonymous pulls get 403). Desktops
-are off unless an agent asks for one with `"desktop": true`, and such a
-workspace won't start until the package is made public in the Harville-Labs
-organization's package settings.
+Flux follows hatch releases within 0.1.x, release candidates (`v0.1.0-rc.N`)
+included. Each chart release pins the gateway, API, workspace and desktop
+images to its own tag, so they always match. Moving to 0.2 means changing the
+range in `infrastructure/sources/hatch.ocirepository.yaml` after reading
+hatch's upgrade notes.
 
 ## Sizes and quota
 

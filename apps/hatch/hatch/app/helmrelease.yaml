@@ -16,24 +16,12 @@ spec:
       retries: 1
       remediateLastFailure: true
       strategy: rollback
-  chart:
-    spec:
-      chart: charts/hatch
-      reconcileStrategy: Revision
-      sourceRef:
-        kind: GitRepository
-        name: hatch
-        namespace: flux-system
-      interval: 10m
+  chartRef:
+    kind: OCIRepository
+    name: hatch
+    namespace: flux-system
   values:
-    gateway:
-      image:
-        tag: latest
-        pullPolicy: Always
     api:
-      image:
-        tag: latest
-        pullPolicy: Always
       sshHost: hatch.int.harville.dev
       sshPort: 2222
       http:
