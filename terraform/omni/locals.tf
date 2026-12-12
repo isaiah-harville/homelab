@@ -46,6 +46,7 @@ locals {
   base_extensions = [
     "siderolabs/iscsi-tools",
     "siderolabs/util-linux-tools",
+    "siderolabs/kata-containers",
   ]
   gpu_extensions = concat(local.base_extensions, [
     "siderolabs/nonfree-kmod-nvidia-production",

@@ -4,3 +4,4 @@ kind: Kustomization
 resources:
   - metrics-server/ks.yaml
   - admin/ks.yaml
+  - kata/ks.yaml
