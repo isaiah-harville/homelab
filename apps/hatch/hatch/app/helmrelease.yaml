@@ -1,0 +1,67 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: hatch
+  namespace: hatch
+spec:
+  interval: 30m
+  install:
+    crds: CreateReplace
+    remediation:
+      retries: 3
+  upgrade:
+    crds: CreateReplace
+    remediation:
+      retries: 1
+      remediateLastFailure: true
+      strategy: rollback
+  chart:
+    spec:
+      chart: charts/hatch
+      reconcileStrategy: Revision
+      sourceRef:
+        kind: GitRepository
+        name: hatch
+        namespace: flux-system
+      interval: 10m
+  values:
+    gateway:
+      image:
+        tag: main
+        pullPolicy: Always
+    api:
+      image:
+        tag: main
+        pullPolicy: Always
+      sshHost: hatch.int.harville.dev
+      sshPort: 2222
+      http:
+        enabled: true
+        issuer: https://auth.harville.dev/application/o/hatch/
+        audience: hatch
+        ingress:
+          className: traefik-public
+          host: hatch.harville.dev
+    isolation:
+      runtimeClassName: kata
+    workspaces:
+      sizes:
+        small: {cpu: "1", memory: 2Gi, requests: {cpu: 250m}}
+        medium: {cpu: "2", memory: 4Gi, requests: {cpu: 500m}}
+        large: {cpu: "4", memory: 8Gi, requests: {cpu: "1"}}
+      defaultSize: small
+      disk: 10Gi
+    logging:
+      format: json
+    metrics:
+      podMonitor:
+        enabled: true
+        labels:
+          release: kube-prometheus-stack
+      dashboard:
+        enabled: true
+      prometheusRule:
+        enabled: true
+        labels:
+          release: kube-prometheus-stack
