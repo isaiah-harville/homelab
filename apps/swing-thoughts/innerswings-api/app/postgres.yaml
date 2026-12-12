@@ -5,12 +5,13 @@ metadata:
   name: innerswings-postgres
   namespace: swing-thoughts
 spec:
-  # Accounts, friendships, and shared-round scores: one instance per node, and
-  # every commit reaches a standby before it's acknowledged.
+  # Accounts, friendships, and shared-round scores: a primary and one standby
+  # on another node, and every commit reaches the standby before it's
+  # acknowledged, so writes pause while the standby is down.
   # TODO(backups): add the barman-cloud plugin and an ObjectStore like
   # switchback-site-postgres once `config-backup-s3` is reflected into
   # swing-thoughts (its SOPS file needs the age key to edit).
-  instances: 3
+  instances: 2
   imageName: ghcr.io/cloudnative-pg/postgresql:18.4-minimal-trixie
   primaryUpdateStrategy: unsupervised
   postgresql:
