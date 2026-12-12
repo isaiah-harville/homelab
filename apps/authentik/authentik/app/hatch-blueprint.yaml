@@ -1,0 +1,100 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: authentik-blueprint-hatch
+data:
+  hatch.yaml: |
+    version: 1
+    metadata:
+      name: Hatch
+    entries:
+      - model: authentik_core.group
+        id: hatch-users
+        identifiers:
+          name: Hatch Users
+      # hatch's MCP endpoint is an OAuth resource server that accepts one
+      # issuer and one audience, so every MCP client shares this one client.
+      # Authentik's DCR needs an authenticated request and makes a provider
+      # (new client ID, new issuer) per client, which hatch would refuse.
+      # client_secret is read from the environment only when this blueprint
+      # is imported, and it is imported only when this file changes. After
+      # rotating hatch-oidc, change this line to import it again.
+      # Last: 2026-12-12.
+      - model: authentik_providers_oauth2.oauth2provider
+        id: hatch-provider
+        identifiers:
+          name: Hatch Provider
+        attrs:
+          authentication_flow: !Find [authentik_flows.flow, [slug, default-authentication-flow]]
+          authorization_flow: !Find [authentik_flows.flow, [slug, default-provider-authorization-implicit-consent]]
+          invalidation_flow: !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
+          client_type: confidential
+          client_id: hatch
+          client_secret: !Env [HATCH_OIDC_CLIENT_SECRET, ""]
+          grant_types:
+            - authorization_code
+            - refresh_token
+          include_claims_in_id_token: true
+          issuer_mode: per_provider
+          sub_mode: user_uuid
+          signing_key: !Find [authentik_crypto.certificatekeypair, [name, authentik Self-signed Certificate]]
+          property_mappings:
+            - !Find [authentik_providers_oauth2.scopemapping, [managed, goauthentik.io/providers/oauth2/scope-openid]]
+            - !Find [authentik_providers_oauth2.scopemapping, [managed, goauthentik.io/providers/oauth2/scope-email]]
+            - !Find [authentik_providers_oauth2.scopemapping, [managed, goauthentik.io/providers/oauth2/scope-profile]]
+            - !Find [authentik_providers_oauth2.scopemapping, [managed, goauthentik.io/providers/oauth2/scope-offline_access]]
+          # Callbacks of the MCP clients in docs/apps/hatch.md. Authentik
+          # doesn't send RFC 9207's iss, so ChatGPT and Codex use their
+          # per-connector forms.
+          redirect_uris:
+            - matching_mode: strict
+              url: https://claude.ai/api/mcp/auth_callback
+              redirect_uri_type: authorization
+            - matching_mode: strict
+              url: https://chatgpt.com/connector_platform_oauth_redirect
+              redirect_uri_type: authorization
+            - matching_mode: regex
+              url: ^https://chatgpt\.com/connector/oauth/[A-Za-z0-9_-]+$
+              redirect_uri_type: authorization
+            - matching_mode: strict
+              url: https://vscode.dev/redirect
+              redirect_uri_type: authorization
+            - matching_mode: strict
+              url: https://insiders.vscode.dev/redirect
+              redirect_uri_type: authorization
+            - matching_mode: strict
+              url: https://www.cursor.com/agents/mcp/oauth/callback
+              redirect_uri_type: authorization
+            - matching_mode: strict
+              url: https://antigravity.google/oauth-callback
+              redirect_uri_type: authorization
+            - matching_mode: strict
+              url: https://antigravity.google.com/oauth/callback
+              redirect_uri_type: authorization
+            - matching_mode: regex
+              url: ^http://(localhost|127\.0\.0\.1)(:[0-9]{1,5})?/callback(/[A-Za-z0-9_-]+)?$
+              redirect_uri_type: authorization
+            - matching_mode: regex
+              url: ^http://(localhost|127\.0\.0\.1)(:[0-9]{1,5})?/(oauth_callback|mcp/oauth/callback)?$
+              redirect_uri_type: authorization
+      - model: authentik_core.application
+        identifiers:
+          slug: hatch
+        attrs:
+          name: Hatch
+          provider: !KeyOf hatch-provider
+          meta_launch_url: blank://blank
+          policy_engine_mode: any
+      - model: authentik_policies.policybinding
+        identifiers:
+          target: !Find [authentik_core.application, [slug, hatch]]
+          order: 0
+        attrs:
+          group: !KeyOf hatch-users
+      - model: authentik_policies.policybinding
+        identifiers:
+          target: !Find [authentik_core.application, [slug, hatch]]
+          order: 1
+        attrs:
+          group: !Find [authentik_core.group, [name, authentik Admins]]
