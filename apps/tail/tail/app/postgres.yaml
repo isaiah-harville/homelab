@@ -13,7 +13,6 @@ spec:
     synchronous:
       method: any
       number: 1
-      dataDurability: preferred
     parameters:
       # A replication slot for a replica that is down pins WAL on the primary
       # indefinitely. Past this cap the slot is dropped and the replica
