@@ -40,6 +40,21 @@ carrying them and later Talos upgrades keep them.
 `omni/cluster-template.yaml` repeats the same list per machine for the manual
 fallback path; keep the two in step.
 
+Every node carries `siderolabs/kata-containers`, which registers the `kata`
+(Cloud Hypervisor) and `kata-qemu` containerd handlers. Its containerd part sets
+`privileged_without_host_devices = true`, so a privileged container in a Kata
+pod is root in the pod's VM and gets none of the node's devices. The `kata`
+RuntimeClass is in `../infrastructure/kube-system/kata/`. Kata needs `/dev/kvm`:
+every node's CPU reports `VMX` (Node Feature Discovery label
+`feature.node.kubernetes.io/cpu-cpuid.VMX`), and VT-x must also be on in the
+firmware. Check a node with:
+
+```bash
+talosctl -n <node> ls /dev/kvm
+talosctl -n <node> read /etc/cri/conf.d/10-kata-containers.part
+talosctl -n <node> get extensions | grep kata
+```
+
 ### 2. Boot each node → it enrolls in Omni
 
 Boot each node from the image (USB/ISO/PXE). With SideroLink configured

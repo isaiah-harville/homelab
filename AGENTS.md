@@ -62,6 +62,9 @@ configuration.
    load-bearing.
 2. **Talos image** (`talos/image/schematic.yaml`) is an Image Factory schematic
    pinning the system extensions Longhorn needs (`iscsi-tools`, `util-linux-tools`).
+   Every node also gets `siderolabs/kata-containers` through Terraform, for
+   the `kata` RuntimeClass (`infrastructure/kube-system/kata/`) that runs
+   untrusted pods in a microVM; see `talos/README.md`.
 3. **Cluster template** (`talos/omni/cluster-template.yaml`) defines the topology
    (3 laptops control-plane/etcd; thinkcentre-01 and an i5-9500T box as workers) and pins the
    Talos + k8s versions. Machine-config **patches** live in `talos/omni/patches/`:
