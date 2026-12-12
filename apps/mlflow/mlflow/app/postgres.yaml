@@ -46,7 +46,6 @@ spec:
     synchronous:
       method: any
       number: 1
-      dataDurability: preferred
     parameters:
       # A replication slot for a replica that is down pins WAL on the primary
       # indefinitely; unbounded, that filled authentik's 5Gi volume and took

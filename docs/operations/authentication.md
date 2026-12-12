@@ -36,9 +36,7 @@ one replica.
 The `authentik-postgres` CloudNativePG cluster has three instances. PostgreSQL
 uses quorum synchronous replication (`ANY 1`) and required hostname
 anti-affinity, so an acknowledged write exists on the primary and at least one
-standby while a standby is healthy. `dataDurability: preferred` lets the
-primary keep accepting writes when no standby is, rather than block every
-commit until one returns. Workloads may schedule on control-plane nodes.
+standby. Workloads may schedule on control-plane nodes.
 
 Each instance has a retained 5 GiB Longhorn volume using the
 `longhorn-database` StorageClass. That class deliberately uses one block replica:
