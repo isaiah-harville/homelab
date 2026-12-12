@@ -17,7 +17,6 @@ resources:
   - ../../../infrastructure/monitoring
   - ../../../infrastructure/kube-system
   - ../../../infrastructure/cnpg-system
-  - ../../../infrastructure/rabbitmq-system
   - ../../../infrastructure/gpu-operator
   - ../../../infrastructure/arc-systems
   - ../../../infrastructure/tailscale
