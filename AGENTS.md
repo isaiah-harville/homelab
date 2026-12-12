@@ -272,9 +272,13 @@ chart, so their `app/` holds a `GitRepository` and a `HelmRelease` instead.
 - `longhorn-retain` is available for new critical PVCs that should survive an
   accidental claim deletion and uses best-effort data locality. Existing PVCs
   cannot change StorageClass in place.
-- Longhorn has no useful disaster-recovery backup until an external S3-compatible
-  or NFS target is configured. Do not use the in-cluster, Longhorn-backed SeaweedFS
-  service as the only backup target; that is a circular dependency.
+- Off-site backup covers only volumes in the `offsite` group: a weekly
+  `weekly-backup` RecurringJob writes them to Cloudflare R2
+  (`backuptarget.yaml`). A PVC opts in with
+  `recurring-job-group.longhorn.io/offsite: enabled` and keeps its `default`
+  label. Every other volume, CloudNativePG included, has no Longhorn backup.
+  Do not use the in-cluster, Longhorn-backed SeaweedFS service as a backup
+  target; that is a circular dependency.
 - Consequence: data on Longhorn is ~3x amplified. For an app that does its **own**
   replication (e.g. SeaweedFS), run it **single-replica** and let Longhorn provide
   redundancy — don't stack app-level replication on top of Longhorn-level replication.
@@ -348,9 +352,9 @@ that list**, or its requests time out. There is no cluster-wide default-deny.
 - **authentik** — HA SSO/OIDC/ForwardAuth provider. Git-managed blueprints own
   application/provider configuration; Omni/Dex remains independent.
 - **homepage** — dashboard, auto-populated from `gethomepage.dev/*` ingress annotations.
-- **searxng** — self-hosted metasearch (`http://searxng:8080`). Deployed but
-  currently unwired: it backed Open WebUI's web search, and Primer does not use
-  it.
+- **searxng** — self-hosted metasearch (`http://searxng:8080`). Primer's tool
+  calling reaches it through `mcp-searxng` (`apps/searxng/searxng/app/mcp.yaml`),
+  which admits only Primer's Chat.
 - **tailscale-operator** — remote access for friends and the SRE bot: the
   Kubernetes API through its auth-mode proxy (`homelab-k8s`, impersonating
   `tailnet:*` groups) and a subnet route to traefik-internal only. Tailnet
@@ -387,7 +391,7 @@ needs manual labelling. Details in `talos/README.md`.
 
 Both cards are **4GB** (`0x25b8` is the 4GB A2000, not the 8GB `0x25ba`).
 `apps/inference/llama-cpp/app` runs a single model, Inkling 2 Mini (26B MoE,
-~3B active, IQ4_NL, 512k context), on CPU on `talos-6t5-q1d` (64GB), fronted by
+~3B active, IQ4_NL, 128k context), on CPU on `talos-6t5-q1d` (64GB), fronted by
 `apps/inference/vllm-router/app`. It needs llama.cpp b12600 or later; the image is pinned by digest
 because that build was published untagged. The old WSL box (`harvi-desktop`, `10.1.10.20`)
 is gone. See `docs/apps/primer.md`.
