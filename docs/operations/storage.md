@@ -41,7 +41,7 @@ cannot change StorageClass in place:
 
 - model caches: `primer-lab-models`, `primer-model-cache`,
   `primer-reranker-model-cache`, `primer-embeddings-model-cache`,
-  `llama-*-models`, `vllm-models`;
+  `llama-*-models`;
 - `orion-frames`.
 
 The setting lives in the cluster, not in Git. A volume recreated from its PVC

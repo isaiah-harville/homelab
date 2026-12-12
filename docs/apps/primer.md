@@ -111,7 +111,7 @@ Primer's Lab uses neither card: it loads Qwen3.5-4B with transformers on CPU.
 No llama-server uses one either. The only chat model, Inkling 2 Mini, is a
 26B mixture-of-experts model with about 3B parameters active per token. Its
 17.6GB IQ4_NL GGUF is far too big for a 4GB card, so it runs on CPU on
-`talos-6t5-q1d`, which has 16 cores and 64GB. vLLM remains scaled to zero.
+`talos-6t5-q1d`, which has 16 cores and 64GB.
 
 Inkling 2 Mini does every model job Primer has: chat, building the knowledge
 graph (with no extraction model named, the chart extracts with the chat
