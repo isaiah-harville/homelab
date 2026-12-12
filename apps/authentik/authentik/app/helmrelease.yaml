@@ -71,11 +71,6 @@ spec:
             secretKeyRef:
               name: mlflow-oidc
               key: OIDC_CLIENT_SECRET
-        - name: PRIMER_OIDC_CLIENT_SECRET
-          valueFrom:
-            secretKeyRef:
-              name: primer-oidc
-              key: PRIMER_OIDC_CLIENT_SECRET
         - name: TAIL_OIDC_CLIENT_SECRET
           valueFrom:
             secretKeyRef:

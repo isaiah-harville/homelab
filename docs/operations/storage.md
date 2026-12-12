@@ -49,11 +49,6 @@ at one replica set on the Longhorn `Volume` object instead:
 These still sit in the `default` recurring-job group, so they keep taking
 daily snapshots until they are recreated on `longhorn-single`.
 
-Primer's model caches (`primer-lab-models`, `primer-model-cache`,
-`primer-reranker-model-cache`, `primer-embeddings-model-cache`) and
-`llama-*-models` are still at two or three replicas pending a decision on
-those apps.
-
 The setting lives in the cluster, not in Git. A volume recreated from a PVC
 that names `longhorn` comes back at three replicas, so repeat the change for
 it:
@@ -66,7 +61,7 @@ kubectl -n longhorn-system patch volumes.longhorn.io <pv-name> \
 A single-replica volume has no second copy. If its node is lost, the app
 waits for the node or for its PVC to be recreated and the data downloaded
 again. A drain is safe: `nodeDrainPolicy` moves the only replica first. Don't
-lower stateful data (Qdrant, Neo4j, Prometheus, RabbitMQ) the same way.
+lower stateful data such as Prometheus the same way.
 
 ## Recovery points
 

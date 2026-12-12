@@ -12,8 +12,8 @@ get two things, and nothing else on the LAN:
   LoadBalancer. Public DNS already resolves `*.int.harville.dev` to that address,
   so no split DNS is needed. Most apps sit behind Authentik ForwardAuth, so a
   friend also needs an Authentik account in the right group. The route is to the
-  whole ingress, though, and some hosts have no ForwardAuth: `vllm` and
-  `homepage` are open to every tailnet member, `s3` needs access keys, and
+  whole ingress, though, and some hosts have no ForwardAuth: `homepage` is
+  open to every tailnet member, `s3` needs access keys, and
   `mlflow` and `headlamp` sign in through their own OIDC.
 
 Omni is not involved. Its sign-in is the Dex break-glass login and it is not

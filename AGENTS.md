@@ -172,7 +172,7 @@ back changes to the rest.
 
 1. Create `apps/<namespace>/<name>/app/` with:
    - `helmrelease.yaml` — `HelmRelease` with the standard `install`/`upgrade`
-     remediation block (copy from `apps/primer/primer/app/helmrelease.yaml`).
+     remediation block (copy from `apps/mlflow/mlflow/app/helmrelease.yaml`).
      Every HelmRelease sets both `install.crds` and `upgrade.crds` to
      `CreateReplace`; this lets Flux update CRDs shipped in a chart's `crds/`
      directory instead of Helm's default upgrade behavior silently skipping
@@ -228,8 +228,6 @@ chart, so their `app/` holds a `GitRepository` and a `HelmRelease` instead.
   Authentik outage. Normal access still uses Headlamp's native Authentik OIDC flow
   and per-user Kubernetes RBAC; see `docs/operations/authentication.md`.
 - **Homepage** dashboard discovery: `gethomepage.dev/*` annotations on the Ingress.
-- Primer only has the authenticated public route `primer.harville.dev`; do not
-  add an internal duplicate.
 
 ## TLS / certificates
 
@@ -356,9 +354,6 @@ that list**, or its requests time out. There is no cluster-wide default-deny.
 - **authentik** — HA SSO/OIDC/ForwardAuth provider. Git-managed blueprints own
   application/provider configuration; Omni/Dex remains independent.
 - **homepage** — dashboard, auto-populated from `gethomepage.dev/*` ingress annotations.
-- **searxng** — self-hosted metasearch (`http://searxng:8080`). Primer's tool
-  calling reaches it through `mcp-searxng` (`apps/searxng/searxng/app/mcp.yaml`),
-  which admits only Primer's Chat.
 - **tailscale-operator** — remote access for friends and the SRE bot: the
   Kubernetes API through its auth-mode proxy (`homelab-k8s`, impersonating
   `tailnet:*` groups) and a subnet route to traefik-internal only. Tailnet
@@ -373,16 +368,12 @@ that list**, or its requests time out. There is no cluster-wide default-deny.
   `opendiagnostics-weights` is publicly readable (anonymous `Read`, no `List`) at
   `diagnostics.harville.dev/opendiagnostics-weights/`, GET and HEAD only; only that path is
   routed publicly.
-- **vllm-router** — OpenAI-compatible inference at `vllm.int.harville.dev`
-  (no API key required), consumed by Primer. See "GPU / vLLM" below.
-- **primer** — cited answers over private document libraries, public at
-  `primer.harville.dev`. See `docs/apps/primer.md`.
 - **hatch** — SSH workspaces for agents in Kata microVMs on agent-sandbox; SSH
   at `hatch.int.harville.dev:2222` (a TCP entrypoint on traefik-internal), MCP
   at `hatch.harville.dev/mcp`. NetworkPolicy isn't enforced yet, so it is
   single-user. See `docs/apps/hatch.md`.
 
-## GPU / vLLM
+## GPU
 
 Two cluster nodes have a discrete NVIDIA GPU: `talos-h5j-x2r` (Quadro T1000
 Mobile) and `talos-6t5-q1d` (RTX A2000 Mobile), both control planes. Talos is
@@ -394,15 +385,6 @@ no `nvidia` RuntimeClass exists. A GPU workload needs the operator back first
 (see `talos/README.md`).
 
 Both cards are **4GB** (`0x25b8` is the 4GB A2000, not the 8GB `0x25ba`).
-`apps/inference/llama-cpp/app` runs a single model, Inkling 2 Mini (26B MoE,
-~3B active, IQ4_NL, 128k context), on CPU on `talos-6t5-q1d` (64GB), fronted by
-`apps/inference/vllm-router/app`. It needs llama.cpp b12600 or later; the image is pinned by digest
-because that build was published untagged. The old WSL box (`harvi-desktop`, `10.1.10.20`)
-is gone. See `docs/apps/primer.md`.
-
-Embeddings deliberately stay on CPU (`apps/primer/primer/app/embeddings.yaml`,
-`bge-small-en-v1.5`): the model is 33M parameters, and keeping it off the card
-leaves the whole GPU for chat.
 
 ## Ops cheatsheet
 

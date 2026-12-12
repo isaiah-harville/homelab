@@ -32,7 +32,6 @@ nav = [
   ] },
   { "Repository" = [
     { "Apps" = "apps/README.md" },
-    { "Primer" = "apps/primer.md" },
     { "Excalidraw" = "apps/excalidraw.md" },
     { "Inquizitive" = "apps/inquizitive.md" },
     { "Media" = "apps/media.md" },
