@@ -8,6 +8,7 @@ ignore: |
   # Vendored upstream release manifests; kept byte-identical for upgrades.
   infrastructure/cnpg-system/cnpg-barman-plugin/app/plugin-barman-cloud.yaml
   infrastructure/rabbitmq-system/rabbitmq-operator/app/cluster-operator.yaml
+  infrastructure/agent-sandbox-system/agent-sandbox/app/sandbox-with-extensions.yaml
 
 rules:
   line-length:
