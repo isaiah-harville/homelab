@@ -201,13 +201,15 @@ repositories**. Their `app/` holds:
 - `ingress.yaml` — the Ingress lives here, not upstream.
 
 Because `app/` spans namespaces, these `ks.yaml` files set no `targetNamespace`;
-each manifest names its own. `openvitae` is similar but ships a Helm chart, so
-its `app/` holds a `GitRepository` and a `HelmRelease` instead.
+each manifest names its own. `openvitae` and `hatch` are similar but ship a Helm
+chart, so their `app/` holds a `GitRepository` and a `HelmRelease` instead.
 
 ## Ingress conventions
 
 - **Internal** services: `ingressClassName: traefik-internal`, host `*.int.harville.dev`.
   Reaches the LAN via the traefik-internal LoadBalancer at **10.1.10.251**.
+  It also has a raw TCP entrypoint `ssh` on port **2222**, used by hatch's
+  `IngressRouteTCP`; a new TCP service gets its own entrypoint and port.
 - **Public** services: `ingressClassName: traefik-public`, host `*.harville.dev`.
   LoadBalancer at **10.1.10.252**.
 - TLS: give the Ingress `tls: [{hosts: [...]}]` and **no** `secretName`. The
@@ -282,7 +284,8 @@ in each folder's `namespace.yaml` (`infrastructure/<ns>/`, `apps/<ns>/`): **long
 manager), **metallb-system** (speaker: hostNetwork + NET_RAW), **monitoring**
 (node-exporter: hostNetwork/hostPath), **home-automation** (Home Assistant and OTBR:
 hostNetwork), **media** (gluetun VPN sidecars: NET_ADMIN), **tailscale** (Connector
-subnet router: sysctls + NET_ADMIN). Add the label if you introduce another
+subnet router: sysctls + NET_ADMIN), **hatch** (Docker workspaces' dockerd, kept
+in Kata VMs by hatch's admission policies). Add the label if you introduce another
 privileged workload's namespace, or Talos baseline will block its pods.
 Every other namespace carries `enforce: baseline` and `warn`/`audit: restricted`,
 so a new workload that falls short of restricted shows up in API server warnings
@@ -363,6 +366,10 @@ that list**, or its requests time out. There is no cluster-wide default-deny.
   (no API key required), consumed by Primer. See "GPU / vLLM" below.
 - **primer** — cited answers over private document libraries, public at
   `primer.harville.dev`. See `docs/apps/primer.md`.
+- **hatch** — SSH workspaces for agents in Kata microVMs on agent-sandbox; SSH
+  at `hatch.int.harville.dev:2222` (a TCP entrypoint on traefik-internal), MCP
+  at `hatch.harville.dev/mcp`. NetworkPolicy isn't enforced yet, so it is
+  single-user. See `docs/apps/hatch.md`.
 
 ## GPU / vLLM
 

@@ -21,3 +21,4 @@ resources:
   - ../../../infrastructure/gpu-operator
   - ../../../infrastructure/arc-systems
   - ../../../infrastructure/tailscale
+  - ../../../infrastructure/agent-sandbox-system
