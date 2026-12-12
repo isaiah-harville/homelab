@@ -1,6 +1,7 @@
 ---
+# Only the Namespace is left, so helm-controller can uninstall the operator
+# (its delete hooks run Jobs here) before the Namespace goes.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   - namespace.yaml
-  - nvidia-gpu-operator/ks.yaml

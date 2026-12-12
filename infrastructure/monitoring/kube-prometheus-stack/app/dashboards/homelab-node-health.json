@@ -1862,7 +1862,7 @@
       "id": 22,
       "gridPos": {
         "h": 6,
-        "w": 8,
+        "w": 12,
         "x": 0,
         "y": 46
       },
@@ -1930,84 +1930,8 @@
       "id": 23,
       "gridPos": {
         "h": 6,
-        "w": 8,
-        "x": 8,
-        "y": 46
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      }
-    },
-    {
-      "type": "timeseries",
-      "title": "GPU utilisation & temperature",
-      "description": "",
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "expr": "max by (hostname, modelName) (100 * DCGM_FI_DEV_GPU_UTIL_RATIO)",
-          "refId": "A",
-          "legendFormat": "{{hostname}} {{modelName}} util %"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "expr": "max by (hostname, modelName) (DCGM_FI_DEV_GPU_TEMP_CELSIUS)",
-          "refId": "B",
-          "legendFormat": "{{hostname}} {{modelName}} °C"
-        }
-      ],
-      "options": {
-        "legend": {
-          "displayMode": "table",
-          "placement": "right",
-          "calcs": [
-            "mean",
-            "max"
-          ],
-          "sortBy": "Max",
-          "sortDesc": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "none",
-          "custom": {
-            "drawStyle": "line",
-            "lineWidth": 1,
-            "fillOpacity": 10,
-            "showPoints": "never",
-            "spanNulls": false,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "thresholdsStyle": {
-              "mode": "off"
-            }
-          },
-          "color": {
-            "mode": "palette-classic"
-          },
-          "min": 0
-        },
-        "overrides": []
-      },
-      "id": 24,
-      "gridPos": {
-        "h": 6,
-        "w": 8,
-        "x": 16,
+        "w": 12,
+        "x": 12,
         "y": 46
       },
       "datasource": {
