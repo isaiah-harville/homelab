@@ -162,14 +162,15 @@ version: **upgrading Talos requires a matching extension set**, or the modules
 fail to load. The `-lts` variants are the fallback if the production driver
 branch ever drops one of these GPUs.
 
-The Kubernetes half is the NVIDIA GPU operator, reconciled by Flux from
-`../infrastructure/gpu-operator/nvidia-gpu-operator/app/` with the driver and toolkit
-containers disabled. Node Feature Discovery labels the GPU machines, so the
-operands place themselves and no node labelling is needed here.
+The cluster has no Kubernetes half today. No workload used either card, so
+the NVIDIA GPU operator was removed, and nodes advertise no `nvidia.com/gpu`.
+To schedule GPU work again, restore `infrastructure/gpu-operator/` and the
+`nvidia` HelmRepository from git history, with the driver and toolkit
+containers disabled. Its Node Feature Discovery labels the GPU machines, and
+it creates the `nvidia` RuntimeClass.
 
-Verify:
+Verify the driver:
 
 ```bash
 talosctl -n <gpu-node-ip> read /proc/driver/nvidia/version
-kubectl get nodes -o custom-columns=NAME:.metadata.name,GPU:.status.allocatable.'nvidia\.com/gpu'
 ```

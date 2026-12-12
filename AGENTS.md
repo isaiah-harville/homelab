@@ -384,10 +384,10 @@ Two cluster nodes have a discrete NVIDIA GPU: `talos-h5j-x2r` (Quadro T1000
 Mobile) and `talos-6t5-q1d` (RTX A2000 Mobile), both control planes. Talos is
 immutable, so the driver arrives as the `nonfree-kmod-nvidia-production` and
 `nvidia-container-toolkit-production` system extensions plus
-`talos/omni/patches/nvidia-gpu.yaml`; the NVIDIA GPU operator
-(`infrastructure/gpu-operator/nvidia-gpu-operator/app/`) runs with its driver and toolkit
-containers disabled. Node Feature Discovery labels the GPU nodes, so nothing
-needs manual labelling. Details in `talos/README.md`.
+`talos/omni/patches/nvidia-gpu.yaml`. No workload uses either card, so the
+cluster runs no NVIDIA GPU operator: nodes advertise no `nvidia.com/gpu` and
+no `nvidia` RuntimeClass exists. A GPU workload needs the operator back first
+(see `talos/README.md`).
 
 Both cards are **4GB** (`0x25b8` is the 4GB A2000, not the 8GB `0x25ba`).
 `apps/inference/llama-cpp/app` runs a single model, Inkling 2 Mini (26B MoE,

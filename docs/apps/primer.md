@@ -103,9 +103,10 @@ until they are rebuilt. After the release is upgraded:
 ## GPU capacity
 
 There are two GPUs in this cluster and both are 4GB laptop parts: an RTX A2000
-Laptop (Ampere, SM86) and a Quadro T1000 (Turing, SM75). The device plugin hands
-out whole cards, so **two GPU models is the hard ceiling** — a third GPU deployment
-does not run slowly, it sits `Pending` forever.
+Laptop (Ampere, SM86) and a Quadro T1000 (Turing, SM75). The cluster runs no
+NVIDIA GPU operator, so no pod can request a card until it is restored (see
+`talos/README.md`). Its device plugin hands out whole cards, so **two GPU
+models is the hard ceiling**.
 
 Primer's Lab uses neither card: it loads Qwen3.5-4B with transformers on CPU.
 No llama-server uses one either. The only chat model, Inkling 2 Mini, is a
@@ -125,7 +126,7 @@ Its chat template defaults to high reasoning effort; the server sets `low`,
 and a request can raise it with
 `chat_template_kwargs: {"reasoning_effort": "high"}`.
 
-Both cards are free for a GPU model. Primer can also
+Both cards are idle. Primer can also
 reach hosted or self-hosted providers configured from its settings page.
 
 Two consequences of the hardware are worth knowing before changing a model:
