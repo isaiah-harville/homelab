@@ -61,6 +61,11 @@ spec:
               key: CLOUDFLARE_SMTP_TOKEN
         - name: AUTHENTIK_EMAIL__FROM
           value: Sign in <no-reply@harville.dev>
+        - name: HATCH_OIDC_CLIENT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: hatch-oidc
+              key: client-secret
         - name: MLFLOW_OIDC_CLIENT_SECRET
           valueFrom:
             secretKeyRef:
@@ -111,6 +116,7 @@ spec:
       configMaps:
         - authentik-blueprint
         - authentik-customization
+        - authentik-blueprint-hatch
     server:
       replicas: 2
       volumes:

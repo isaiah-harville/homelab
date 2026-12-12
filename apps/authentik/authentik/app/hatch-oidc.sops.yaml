@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: Secret
+metadata:
+    name: hatch-oidc
+type: Opaque
+stringData:
+    client-secret: ENC[AES256_GCM,data:3Ej9gASEPyoUKLMOLtzYASLDpNeQ+Owu15TkXPN466QP5q3TI/L0Nhu5LcCbtkf0aybDWKUZPOUfekOV8PqX+g==,iv:dUx1d44mHo8dE4ynaWHF56CqrRgXT554HCgGbil5z2A=,tag:gEhLyBBS2CQg3wgANl5DiA==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBrWkdXY1lzLzBEM2JlcVhO
+            TURwMHVad3VuT0wrUmR0SnJoaGlUMjFnaDJBCm9JZ1NpUWgzNXcyQzUyc2V6ZEll
+            VUxVejlkaGt3YUlWOVdISTRkbmkrZlEKLS0tIDJub3VoZThzQVBIcUZjL0JtSDhY
+            N1M3cmpQZ0l4TzhteUJ2RUtOMjRzOWcKc1ELqZAN2qhUNGrK0395Q0fggWWLLsmD
+            w4daL4Pz1rCOyJtHfIVgExdNy2p69SpHYy4M27pmWqGxHEy4HevfAA==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age10ukgkhw204tv9u00mf57jfmxwkfhrp0f6k3vjak3caztelhgh5us9a5jj4
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-12T12:55:20Z"
+    mac: ENC[AES256_GCM,data:MUazTlSJZhkXPQ7LpMi4YCCFjN8e9ZPmweKsnaxz/HxT5z3PVCc8vdswT6k/wkrESxHbfuttlMJZEpYpBF/EnGuReEc/VWOi1464S9CSLZ3xkzONQLcR2MIpL4uUkR+dxsGYpVAwx6TR3BBNjhb38tJUWc3UoBoppfl0hdOO3JI=,iv:lkAG2mS87ZnkAI2lj/mIXCFuhQiKV0DJ47QMobzB3Xc=,tag:LYPyfHLQJxfrAvTAdheIoQ==,type:str]
+    version: 3.13.3
