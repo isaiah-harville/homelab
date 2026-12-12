@@ -20,7 +20,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: searxng
-          image: docker.io/searxng/searxng:2026.12.11-810901eb5 # {"$imagepolicy": "flux-system:searxng"}
+          image: docker.io/searxng/searxng:2026.12.12-01a122555 # {"$imagepolicy": "flux-system:searxng"}
           ports:
             - name: http
               containerPort: 8080
