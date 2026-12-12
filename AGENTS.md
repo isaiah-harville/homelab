@@ -68,6 +68,8 @@ configuration.
    - `controlplane-vip.yaml` — floating API VIP **10.1.10.9**.
    - `kubernetes-oidc.yaml` — trust Authentik ID tokens and map its groups with
      the `oidc:` prefix; Kubernetes RBAC remains the authorization boundary.
+   - `flannel-network-policies.yaml` — enforce NetworkPolicy with
+     kube-network-policies alongside Flannel.
    - `allow-scheduling.yaml` — run workloads on control-plane nodes (needed for
      Longhorn's 3-replica anti-affinity with only 2 dedicated workers).
    - `install-*.yaml` — per-machine OS disk selectors.
@@ -289,6 +291,13 @@ so a new workload that falls short of restricted shows up in API server warnings
 and audit logs. Pods set `seccompProfile: RuntimeDefault` at the pod level.
 
 ## Network policies
+
+Flannel alone doesn't enforce NetworkPolicy. Talos's kube-network-policies
+sidecar does, once `talos/omni/patches/flannel-network-policies.yaml` is
+applied (see `docs/decisions/network-policy-enforcement.md`). Until then,
+every policy below is written down but not enforced. A new policy must allow
+kubelet probes from node IPs (10.1.10.0/24), Traefik, Prometheus, and DNS if it
+restricts egress.
 
 CloudNativePG pods (`postgres.networkpolicy.yaml` beside each cluster) accept
 traffic only from their namespace, `cnpg-system` and `monitoring`. SeaweedFS
