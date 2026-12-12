@@ -134,8 +134,8 @@ change within about a minute.
 
 ## Images
 
-The gateway, API and workspace images are `ghcr.io/harville-labs/hatch/*:main`
-with `pullPolicy: Always`, so a restarted pod runs the newest `main`. The
+The gateway, API and workspace images are `ghcr.io/harville-labs/hatch/*:latest`
+with `pullPolicy: Always`, so a restarted pod runs the newest build of `main`. The
 chart itself follows `main` too (`reconcileStrategy: Revision`).
 
 The `desktop` package is private on ghcr (anonymous pulls get 403). Desktops

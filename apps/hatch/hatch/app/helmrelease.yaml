@@ -28,11 +28,11 @@ spec:
   values:
     gateway:
       image:
-        tag: main
+        tag: latest
         pullPolicy: Always
     api:
       image:
-        tag: main
+        tag: latest
         pullPolicy: Always
       sshHost: hatch.int.harville.dev
       sshPort: 2222
