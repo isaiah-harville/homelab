@@ -133,7 +133,7 @@ spec:
       resources:
         requests:
           cpu: 100m
-          memory: 512Mi
+          memory: 768Mi
         limits:
           memory: 2Gi
       # /-/health/live/ queries Postgres, so a DNS or database blip made the

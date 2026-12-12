@@ -7,3 +7,11 @@ kind: Kustomization
 # the diff for CRD or RBAC changes.
 resources:
   - cluster-operator.yaml
+patches:
+  - target:
+      kind: Deployment
+      name: rabbitmq-cluster-operator
+    patch: |
+      - op: replace
+        path: /spec/template/spec/containers/0/resources/requests/memory
+        value: 128Mi

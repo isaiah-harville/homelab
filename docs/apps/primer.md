@@ -117,9 +117,10 @@ Inkling 2 Mini does every model job Primer has: chat, building the knowledge
 graph (with no extraction model named, the chart extracts with the chat
 model, one call per passage as a document is indexed), and describing the
 figures in each document, for which its llama-server loads the vision
-projector. It has a 512k-token context shared by two request slots, so a large upload
-leaves one for chat. The model allows 1M, but that KV cache would leave the
-64GB node too little headroom.
+projector. It has a 128k-token context shared by two request slots, so a large upload
+leaves one for chat. Primer budgets each prompt to 8192 tokens, so this is
+far more than it uses. The model allows 1M, but a larger KV cache takes
+memory the node needs during a drain of `talos-h5j-x2r`.
 Its chat template defaults to high reasoning effort; the server sets `low`,
 and a request can raise it with
 `chat_template_kwargs: {"reasoning_effort": "high"}`.

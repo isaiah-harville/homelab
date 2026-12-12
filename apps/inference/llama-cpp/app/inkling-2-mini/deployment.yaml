@@ -62,20 +62,21 @@ spec:
             - "1.0"
             - -ngl
             - "0"
-            # 512k tokens of context, half the model's 1M maximum, in one pool
-            # that both request slots share (-kvu), so a single request can
-            # use all of it while a second slot keeps chat from queueing
-            # behind indexing.
+            # 128k tokens of context in one pool that both request slots
+            # share (-kvu), so a single request can use all of it while a
+            # second slot keeps chat from queueing behind indexing. Primer
+            # budgets every prompt to its 8192-token contextTokens default,
+            # and extraction and figure descriptions send one passage or
+            # image per call, so nothing it sends comes near this.
             #
             # Only 4 of the 24 layers attend to the whole context; the rest
             # use a 1,024-token sliding window. Counting the loop core's
             # three passes, 8 full-attention layer passes each keep about
-            # 2KB per token at q8_0: ~17KB a token, ~9GB at 512k. The full
-            # 1M would be ~18GB, putting the pod near 42GB on a 64GB
-            # control-plane node, too little headroom for etcd beside it.
-            # Note that on 16 CPU cores, filling 512k takes hours.
+            # 2KB per token at q8_0: ~17KB a token, ~2.2GB at 128k. 512k
+            # (~9GB) held memory the node needs to absorb a drain of
+            # talos-h5j-x2r.
             - -c
-            - "524288"
+            - "131072"
             - -np
             - "2"
             - -kvu
@@ -117,13 +118,15 @@ spec:
             periodSeconds: 30
             failureThreshold: 10
           resources:
-            # ~17.6GB weights + ~9GB KV + up to 4GB prompt cache + compute
-            # buffers.
+            # ~17.6GB memory-mapped weights + ~2.2GB KV + up to 4GB prompt
+            # cache + compute buffers. No CPU limit, so inference still
+            # bursts onto the node's idle cores; the request covers the
+            # idle server, which used under 0.1 cores at p95.
             requests:
-              cpu: "4"
-              memory: 32Gi
+              cpu: "1"
+              memory: 26Gi
             limits:
-              memory: 40Gi
+              memory: 32Gi
           volumeMounts:
             - name: models
               mountPath: /models
