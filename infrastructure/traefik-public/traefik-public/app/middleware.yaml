@@ -1,0 +1,20 @@
+# Response headers for every HTTPS router on traefik-public. Attached to the
+# websecure entrypoint (see helmrelease.yaml), so plain HTTP redirects are
+# unchanged and traefik-internal is unaffected. HSTS is 180 days, includes
+# subdomains, and is not preloaded, so dropping the header lets browsers
+# forget it. SAMEORIGIN keeps same-origin frames for Authentik, Jellyfin,
+# Home Assistant, and Excalidraw. No Content-Security-Policy: that header is
+# app-specific and would break these sites.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: security-headers
+  namespace: traefik-public
+spec:
+  headers:
+    stsSeconds: 15552000
+    stsIncludeSubdomains: true
+    stsPreload: false
+    contentTypeNosniff: true
+    referrerPolicy: strict-origin-when-cross-origin
+    customFrameOptionsValue: SAMEORIGIN

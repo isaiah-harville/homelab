@@ -74,6 +74,12 @@ spec:
     ports:
       websecure:
         asDefault: true
+        # Chart 43 maps this to --entrypoints.websecure.http.middlewares.
+        # Entrypoint middlewares are prepended to each router's own list, so
+        # ForwardAuth, rate limits, and redirects on individual routes stay.
+        http:
+          middlewares:
+            - traefik-public-security-headers@kubernetescrd
     additionalArguments:
       - "--entrypoints.web.http.redirections.entryPoint.to=:443"
       - "--entrypoints.web.http.redirections.entryPoint.scheme=https"
