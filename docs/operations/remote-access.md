@@ -40,7 +40,7 @@ yourself: `kubectl -n tailscale rollout restart deploy/operator`.
 | --- | --- | --- |
 | `tailnet:admins` | The tailnet owner | `cluster-admin` |
 | `tailnet:viewers` | `group:k8s-viewers` | `view` in every namespace, plus read on nodes, namespaces, PVs and StorageClasses |
-| `tailnet:sre` | `tag:sre-bot` | Viewer rights, pod eviction, read-only CloudNativePG, and the Prometheus proxy in `monitoring` |
+| `tailnet:sre` | `tag:sre-bot` | Viewer rights, pod eviction in workload namespaces, read-only CloudNativePG, and the Prometheus proxy in `monitoring` |
 
 `view` excludes Secrets but includes ConfigMaps, pod specs (and their plain
 environment values) and pod logs. Treat viewers as trusted with that.
@@ -51,13 +51,25 @@ this public repository. To let a friend change things, give them a namespace of
 their own and a `RoleBinding` to `edit` for a group such as `tailnet:<friend>`.
 
 The SRE bot can restart a pod by evicting it, which respects
-PodDisruptionBudgets. It can list CloudNativePG clusters, backups, scheduled
-backups and poolers, and it can proxy only
-`monitoring/kube-prometheus-stack-prometheus:9090`. It cannot delete pods
-outright (that skips PDBs and could take down every Longhorn instance manager
-at once), and cannot patch Deployments or Flux objects: either would let it
-run arbitrary images or point Flux at other manifests. Widen `tailnet-sre`
-only on purpose.
+PodDisruptionBudgets. `pods/eviction` (`create`) is a Role and RoleBinding
+named `tailnet-sre-pod-eviction` in each workload namespace: every namespace
+under `apps/`, plus `monitoring` and `arc-runners`. It is not on the
+`tailnet-sre` ClusterRole, so a ClusterRoleBinding cannot make it
+cluster-wide. Kubernetes RBAC denies eviction in `tailscale`, `kube-system`,
+`flux-system`, `longhorn-system`, `metallb-system`, `cert-manager`,
+`cnpg-system`, and the other platform namespaces (`traefik-internal`,
+`traefik-public`, `certificates`, `reflector`, `reloader`, `gpu-operator`,
+`arc-systems`, `agent-sandbox-system`). CloudNativePG database pods still run
+in app namespaces, so the bot can evict one there; it cannot evict the
+operator. A new app namespace does not inherit eviction; add the Role and
+RoleBinding with it.
+
+It can list CloudNativePG clusters, backups, scheduled backups and poolers,
+and it can proxy only `monitoring/kube-prometheus-stack-prometheus:9090`. It
+cannot delete pods outright (that skips PDBs and could take down every
+Longhorn instance manager at once), and cannot patch Deployments or Flux
+objects: either would let it run arbitrary images or point Flux at other
+manifests. Widen `tailnet-sre` only on purpose.
 
 `cluster-admin` goes to the tailnet owner only, not `autogroup:admin`: a
 cluster admin can read `flux-system/sops-age`, so making a friend a tailnet
@@ -193,6 +205,21 @@ kubectl create -o jsonpath='{.status.allowed}{"\n"}' -f - <<'EOF'   # true
  "spec": {"user": "x", "groups": ["tailnet:sre", "system:authenticated"],
           "resourceAttributes": {"verb": "get", "namespace": "monitoring", "resource": "services/proxy",
                                  "name": "kube-prometheus-stack-prometheus:9090"}}}
+EOF
+kubectl create -o jsonpath='{.status.allowed}{"\n"}' -f - <<'EOF'   # false
+{"apiVersion": "authorization.k8s.io/v1", "kind": "SubjectAccessReview",
+ "spec": {"user": "x", "groups": ["tailnet:sre", "system:authenticated"],
+          "resourceAttributes": {"verb": "create", "namespace": "tailscale", "resource": "pods/eviction"}}}
+EOF
+kubectl create -o jsonpath='{.status.allowed}{"\n"}' -f - <<'EOF'   # false
+{"apiVersion": "authorization.k8s.io/v1", "kind": "SubjectAccessReview",
+ "spec": {"user": "x", "groups": ["tailnet:sre", "system:authenticated"],
+          "resourceAttributes": {"verb": "create", "namespace": "kube-system", "resource": "pods/eviction"}}}
+EOF
+kubectl create -o jsonpath='{.status.allowed}{"\n"}' -f - <<'EOF'   # true
+{"apiVersion": "authorization.k8s.io/v1", "kind": "SubjectAccessReview",
+ "spec": {"user": "x", "groups": ["tailnet:sre", "system:authenticated"],
+          "resourceAttributes": {"verb": "create", "namespace": "homepage", "resource": "pods/eviction"}}}
 EOF
 ```
 
