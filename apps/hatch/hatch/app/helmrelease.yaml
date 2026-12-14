@@ -22,6 +22,8 @@ spec:
     namespace: flux-system
   values:
     api:
+      operators:
+        - isaiah
       sshHost: hatch.int.harville.dev
       sshPort: 2222
       http:
