@@ -358,6 +358,16 @@ def omni_topology_in_sync(documents: Documents) -> Iterator[Violation]:
         yield TEMPLATE, message
 
 
+def no_flux_bootstrap_manifests(documents: Documents) -> Iterator[Violation]:
+    for file in sorted((ROOT / "clusters").rglob("gotk-*.yaml")):
+        message = (
+            "Flux Operator owns the controllers and root sync through "
+            "clusters/homelab/flux-system/flux-instance.yaml; delete this CLI "
+            "bootstrap manifest and never run `flux bootstrap`."
+        )
+        yield file.relative_to(ROOT), message
+
+
 RULES: tuple[Callable[[Documents], Iterator[Violation]], ...] = (
     helmrelease_crds,
     helmrelease_remediation,
@@ -372,6 +382,7 @@ RULES: tuple[Callable[[Documents], Iterator[Violation]], ...] = (
     secrets_encrypted,
     terraform_machine_set_id,
     omni_topology_in_sync,
+    no_flux_bootstrap_manifests,
 )
 
 
