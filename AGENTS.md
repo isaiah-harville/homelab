@@ -181,6 +181,10 @@ back changes to the rest.
      chart's next breaking version. Avoid `*` and exact patch pins. Stateful
      systems and `0.x` charts may deliberately use a narrower minor-version
      boundary when their upstream upgrade process requires review.
+     Stateless charts whose majors are routine and often carry security
+     fixes (kube-prometheus-stack, Traefik, reflector) take an open range (`>=<current major>`);
+     rollback remediation and the `FluxHelmReleaseNotReady` alert catch a
+     bad major.
    - `kustomization.yaml` listing the resources. Leave namespaces out of the
      manifests; `targetNamespace` in `ks.yaml` sets them.
    - `ingress.yaml` (optional) — standalone Ingress (see conventions below).
