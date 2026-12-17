@@ -1,0 +1,60 @@
+"""Check repository invariants that kustomize and yamllint cannot see.
+
+uv run python scripts/check_policy.py
+"""
+
+from __future__ import annotations
+
+import sys
+from collections.abc import Callable, Iterator
+from pathlib import Path
+from typing import Any
+
+from manifests import manifests
+
+Document = dict[str, Any]
+Documents = list[tuple[Path, Document]]
+Violation = tuple[Path, str]
+
+
+def of_kind(documents: Documents, kind: str) -> Iterator[tuple[Path, Document]]:
+    return ((path, doc) for path, doc in documents if doc.get("kind") == kind)
+
+
+def name(document: Document) -> str:
+    return f"{document['kind']} {document['metadata']['name']}"
+
+
+def helmrelease_crds(documents: Documents) -> Iterator[Violation]:
+    for path, release in of_kind(documents, "HelmRelease"):
+        for phase in ("install", "upgrade"):
+            if release["spec"].get(phase, {}).get("crds") != "CreateReplace":
+                yield (
+                    path,
+                    (
+                        f"{name(release)}: set spec.{phase}.crds: CreateReplace so Flux "
+                        "updates CRDs shipped in the chart's crds/ directory."
+                    ),
+                )
+
+
+RULES: tuple[Callable[[Documents], Iterator[Violation]], ...] = (helmrelease_crds,)
+
+
+def main() -> int:
+    documents = list(manifests())
+    violations = [
+        (rule.__name__, path, message)
+        for rule in RULES
+        for path, message in rule(documents)
+    ]
+    for rule_name, path, message in violations:
+        print(f"{path}: [{rule_name}] {message}")
+    if violations:
+        print(f"{len(violations)} policy violation(s).", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
