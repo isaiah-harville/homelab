@@ -283,6 +283,17 @@ def secrets_encrypted(documents: Documents) -> Iterator[Violation]:
                     yield path, f"{key} holds plaintext; {fix}"
 
 
+def terraform_machine_set_id(documents: Documents) -> Iterator[Violation]:
+    for file in sorted((ROOT / "terraform").rglob("*.tf")):
+        for match in re.finditer(r"omni_machine_set\.\w+\.name\b", file.read_text()):
+            message = (
+                f"{match.group()}: reference .id instead. Since provider "
+                "0.1.0-beta.0 .name holds only the short name, and using it plans a "
+                "replacement of every machine set node."
+            )
+            yield file.relative_to(ROOT), message
+
+
 RULES: tuple[Callable[[Documents], Iterator[Violation]], ...] = (
     helmrelease_crds,
     helmrelease_remediation,
@@ -295,6 +306,7 @@ RULES: tuple[Callable[[Documents], Iterator[Violation]], ...] = (
     manifests_reachable,
     kustomization_decryption,
     secrets_encrypted,
+    terraform_machine_set_id,
 )
 
 
