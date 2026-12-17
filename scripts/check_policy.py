@@ -368,6 +368,35 @@ def no_flux_bootstrap_manifests(documents: Documents) -> Iterator[Violation]:
         yield file.relative_to(ROOT), message
 
 
+APP_ROOTS = ("apps", "infrastructure")
+
+
+def source_locations(documents: Documents) -> Iterator[Violation]:
+    for path, document in documents:
+        kind = document.get("kind")
+        if kind == "HelmRepository" and path.parts[:2] != ("infrastructure", "sources"):
+            message = (
+                f"{name(document)}: move it to infrastructure/sources/ and list it in "
+                "that directory's kustomization.yaml."
+            )
+            yield path, message
+        in_app = path.parts[0] in APP_ROOTS and path.parts[3:4] == ("app",)
+        if kind == "GitRepository" and not in_app:
+            message = (
+                f"{name(document)}: move it into the app/ directory of the app or "
+                "component that deploys from it."
+            )
+            yield path, message
+
+
+def yaml_not_executable(documents: Documents) -> Iterator[Violation]:
+    for file in sorted(ROOT.rglob("*.y*ml")):
+        relative = file.relative_to(ROOT)
+        hidden = any(part.startswith(".") for part in relative.parts[:-1])
+        if not hidden and file.stat().st_mode & 0o111:
+            yield relative, f"YAML must not be executable; run `chmod -x {relative}`."
+
+
 RULES: tuple[Callable[[Documents], Iterator[Violation]], ...] = (
     helmrelease_crds,
     helmrelease_remediation,
@@ -383,6 +412,8 @@ RULES: tuple[Callable[[Documents], Iterator[Violation]], ...] = (
     terraform_machine_set_id,
     omni_topology_in_sync,
     no_flux_bootstrap_manifests,
+    source_locations,
+    yaml_not_executable,
 )
 
 

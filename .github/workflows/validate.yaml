@@ -95,46 +95,6 @@ jobs:
           uv run --locked ruff check scripts
           uv run --locked ruff format --check scripts
 
-  repo-hygiene:
-    name: Repo Hygiene
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7.0.1
-
-      - name: YAML files must not be executable
-        run: |
-          bad="$(find . -type f \( -name '*.yaml' -o -name '*.yml' \) -perm /111 | sort)"
-          if [ -n "$bad" ]; then
-            echo "Executable YAML files found:"
-            echo "$bad"
-            exit 1
-          fi
-
-      - name: Helm repositories belong in infrastructure/sources
-        run: |
-          bad="$(
-            rg -l '^kind: HelmRepository$' infrastructure apps |
-            grep -v '^infrastructure/sources/' || true
-          )"
-          if [ -n "$bad" ]; then
-            echo "HelmRepository manifests found outside infrastructure/sources:"
-            echo "$bad"
-            exit 1
-          fi
-
-      - name: Git repositories belong to an app or component
-        run: |
-          bad="$(
-            rg -l '^kind: GitRepository$' apps infrastructure clusters |
-            grep -v -E '^(apps|infrastructure)/[^/]*/[^/]*/app/' || true
-          )"
-          if [ -n "$bad" ]; then
-            echo "GitRepository manifests found outside an app or component directory:"
-            echo "$bad"
-            exit 1
-          fi
-
   # Static checks of the CoreOS Omni host config: shellcheck, every
   # referenced file and ${VAR} present, pinned images exist,
   # iPXE scripts sane. Renders and builds nothing; needs no secrets.
