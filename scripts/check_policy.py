@@ -257,6 +257,32 @@ def kustomization_decryption(documents: Documents) -> Iterator[Violation]:
             yield path, message
 
 
+def plaintext_values(value: Any) -> Iterator[str]:
+    if isinstance(value, dict):
+        for child in value.values():
+            yield from plaintext_values(child)
+    elif not str(value).startswith("ENC["):
+        yield str(value)
+
+
+def secrets_encrypted(documents: Documents) -> Iterator[Violation]:
+    files = [
+        file
+        for file in ROOT.rglob("*.yaml")
+        if not any(part.startswith(".") for part in file.relative_to(ROOT).parts)
+        if encrypted(file.relative_to(ROOT))
+    ]
+    for file in sorted(files):
+        path = file.relative_to(ROOT)
+        fix = f"run `sops --encrypt --in-place {path}` from the repository root."
+        for document in yaml.safe_load_all(file.read_text()):
+            if "sops" not in document:
+                yield path, f"no sops metadata; {fix}"
+            for key in ("data", "stringData"):
+                if any(plaintext_values(document.get(key) or {})):
+                    yield path, f"{key} holds plaintext; {fix}"
+
+
 RULES: tuple[Callable[[Documents], Iterator[Violation]], ...] = (
     helmrelease_crds,
     helmrelease_remediation,
@@ -268,6 +294,7 @@ RULES: tuple[Callable[[Documents], Iterator[Violation]], ...] = (
     workload_seccomp,
     manifests_reachable,
     kustomization_decryption,
+    secrets_encrypted,
 )
 
 
