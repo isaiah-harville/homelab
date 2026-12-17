@@ -29,16 +29,34 @@ def helmrelease_crds(documents: Documents) -> Iterator[Violation]:
     for path, release in of_kind(documents, "HelmRelease"):
         for phase in ("install", "upgrade"):
             if release["spec"].get(phase, {}).get("crds") != "CreateReplace":
-                yield (
-                    path,
-                    (
-                        f"{name(release)}: set spec.{phase}.crds: CreateReplace so Flux "
-                        "updates CRDs shipped in the chart's crds/ directory."
-                    ),
+                message = (
+                    f"{name(release)}: set spec.{phase}.crds: CreateReplace so Flux "
+                    "updates CRDs shipped in the chart's crds/ directory."
                 )
+                yield path, message
 
 
-RULES: tuple[Callable[[Documents], Iterator[Violation]], ...] = (helmrelease_crds,)
+STANDARD_REMEDIATION = {
+    "install": {"retries": 3},
+    "upgrade": {"retries": 1, "remediateLastFailure": True, "strategy": "rollback"},
+}
+
+
+def helmrelease_remediation(documents: Documents) -> Iterator[Violation]:
+    for path, release in of_kind(documents, "HelmRelease"):
+        for phase, expected in STANDARD_REMEDIATION.items():
+            if release["spec"].get(phase, {}).get("remediation") != expected:
+                message = (
+                    f"{name(release)}: set spec.{phase}.remediation to {expected}, "
+                    "the standard block every HelmRelease uses."
+                )
+                yield path, message
+
+
+RULES: tuple[Callable[[Documents], Iterator[Violation]], ...] = (
+    helmrelease_crds,
+    helmrelease_remediation,
+)
 
 
 def main() -> int:
