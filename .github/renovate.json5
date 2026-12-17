@@ -1,0 +1,66 @@
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  extends: [
+    "config:recommended",
+    "helpers:pinGitHubActionDigests",
+    ":semanticCommitTypeAll(chore)",
+  ],
+  enabledManagers: ["custom.regex", "terraform", "github-actions"],
+  timezone: "America/Chicago",
+  rebaseWhen: "behind-base-branch",
+  customManagers: [
+    {
+      customType: "regex",
+      description: "Talos version in Terraform and the cluster template",
+      managerFilePatterns: [
+        "/^terraform/omni/locals\\.tf$/",
+        "/^talos/omni/cluster-template\\.yaml$/",
+      ],
+      matchStrings: [
+        'talos_version = "(?<currentValue>[^"]+)"',
+        "talos:\\n  version: v(?<currentValue>\\S+)",
+      ],
+      depNameTemplate: "siderolabs/talos",
+      datasourceTemplate: "github-releases",
+      extractVersionTemplate: "^v(?<version>.+)$",
+    },
+    {
+      customType: "regex",
+      description: "Kubernetes version in Terraform and the cluster template",
+      managerFilePatterns: [
+        "/^terraform/omni/locals\\.tf$/",
+        "/^talos/omni/cluster-template\\.yaml$/",
+      ],
+      matchStrings: [
+        'k8s_version = "(?<currentValue>[^"]+)"',
+        "kubernetes:\\n  version: v(?<currentValue>\\S+)",
+      ],
+      depNameTemplate: "kubernetes/kubernetes",
+      datasourceTemplate: "github-releases",
+      extractVersionTemplate: "^v(?<version>.+)$",
+    },
+  ],
+  packageRules: [
+    {
+      description: "Talos and Kubernetes patches merge once the upgrade gate passes; minors wait for review",
+      matchDepNames: ["siderolabs/talos", "kubernetes/kubernetes"],
+      matchUpdateTypes: ["patch"],
+      automerge: true,
+      automergeType: "pr",
+      platformAutomerge: false,
+    },
+    {
+      description: "A Talos release candidate moves to its final release automatically",
+      matchDepNames: ["siderolabs/talos"],
+      matchCurrentVersion: "/-/",
+      automerge: true,
+      automergeType: "pr",
+      platformAutomerge: false,
+    },
+    {
+      description: "The Omni provider is pre-release; review every bump",
+      matchManagers: ["terraform"],
+      automerge: false,
+    },
+  ],
+}

@@ -82,7 +82,8 @@ configuration.
    Full bring-up runbook: `talos/README.md`. When topology changes, update both
    `talos/omni/cluster-template.yaml` and `terraform/omni/locals.tf`.
 4. **Upgrades / node health / reboots** are driven from Omni (rolling, one node at
-   a time). Order matters: Omni first (its release caps the Talos minor), then
+   a time). Renovate opens Talos and Kubernetes bumps and merges patch releases
+   once the Upgrade gate passes (`docs/operations/upgrades.md`). Order matters: Omni first (its release caps the Talos minor), then
    `talos_version`, then `k8s_version`, each in its own change (Omni rejects
    Talos and Kubernetes together). See `docs/operations/upgrades.md`.
 

@@ -1,0 +1,18 @@
+---
+name: Install omnictl
+description: Install the omnictl release that matches the Omni version pinned in omni-server/coreos/versions.yaml, verified against its sha256sum.txt.
+runs:
+  using: composite
+  steps:
+    - name: Install omnictl
+      shell: bash
+      run: |
+        set -euo pipefail
+        mkdir -p "$RUNNER_TEMP/bin"
+        version=$(sed -nE 's/^[[:space:]]*omni:.*:(v[0-9]+\.[0-9]+\.[0-9]+).*/\1/p' omni-server/coreos/versions.yaml)
+        release=https://github.com/siderolabs/omni/releases/download/$version
+        sum=$(curl -fsSL "$release/sha256sum.txt" | awk '$2 == "omnictl-linux-amd64" {print $1}')
+        curl -fsSL -o "$RUNNER_TEMP/bin/omnictl" "$release/omnictl-linux-amd64"
+        echo "$sum  $RUNNER_TEMP/bin/omnictl" | sha256sum --check --quiet
+        chmod +x "$RUNNER_TEMP/bin/omnictl"
+        echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
