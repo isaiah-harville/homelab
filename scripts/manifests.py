@@ -9,8 +9,12 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 MANIFEST_ROOTS = ("apps", "clusters", "infrastructure")
 
+Document = dict[str, Any]
+Documents = list[tuple[Path, Document]]
+Violation = tuple[Path, str]
 
-def manifests() -> Iterator[tuple[Path, dict[str, Any]]]:
+
+def manifests() -> Iterator[tuple[Path, Document]]:
     for root_name in MANIFEST_ROOTS:
         for path in sorted((ROOT / root_name).rglob("*.yaml")):
             relative = path.relative_to(ROOT)
