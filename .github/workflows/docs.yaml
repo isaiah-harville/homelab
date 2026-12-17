@@ -13,6 +13,7 @@ name: Documentation
       - zensical.toml
       - pyproject.toml
       - scripts/generate_reference.py
+      - scripts/manifests.py
       - uv.lock
       - .github/workflows/docs.yaml
   push:
@@ -27,6 +28,7 @@ name: Documentation
       - zensical.toml
       - pyproject.toml
       - scripts/generate_reference.py
+      - scripts/manifests.py
       - uv.lock
       - .github/workflows/docs.yaml
 
