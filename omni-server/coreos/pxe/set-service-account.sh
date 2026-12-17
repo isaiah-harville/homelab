@@ -20,7 +20,7 @@ else
   # Admin, so pxe-menu can renew its own key. Root on the Omni host controls
   # Omni anyway (its databases and etcd key live there), so this adds no
   # real exposure.
-  out=$(omnictl serviceaccount create "$name" --use-user-role=false --role Admin --ttl "$ttl")
+  out=$(omnictl serviceaccount create "$name" --role Admin --ttl "$ttl")
 fi
 key=$(sed -nE 's/^OMNI_SERVICE_ACCOUNT_KEY=//p' <<< "$out")
 [[ -n $key ]] || { echo "omnictl printed no OMNI_SERVICE_ACCOUNT_KEY" >&2; exit 1; }
