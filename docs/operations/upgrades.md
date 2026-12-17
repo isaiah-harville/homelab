@@ -38,7 +38,7 @@ if a node drops on its own mid-rollout.
 
 ## Patch releases
 
-Flux image automation commits Omni (`~1.14`) and Dex (`~2.46`) patch releases
+Flux image automation commits Omni (`~1.15`) and Dex (`~2.46`) patch releases
 to `omni-server/coreos/versions.yaml` on
 `main` as `chore(omni): update Omni host images`. The CoreOS host applies them
 with its next `omni-sync` run. Minor versions
