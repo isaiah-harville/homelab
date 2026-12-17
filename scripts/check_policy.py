@@ -5,6 +5,7 @@ uv run python scripts/check_policy.py
 
 from __future__ import annotations
 
+import re
 import sys
 from collections.abc import Callable, Iterator
 from pathlib import Path
@@ -53,9 +54,25 @@ def helmrelease_remediation(documents: Documents) -> Iterator[Violation]:
                 yield path, message
 
 
+def helmrelease_chart_version(documents: Documents) -> Iterator[Violation]:
+    for path, release in of_kind(documents, "HelmRelease"):
+        chart = release["spec"].get("chart", {}).get("spec", {})
+        if chart.get("sourceRef", {}).get("kind") != "HelmRepository":
+            continue
+        version = str(chart.get("version", "")).strip()
+        if version in ("", "*") or not re.search(r"[<>~^]", version):
+            message = (
+                f"{name(release)}: chart version {version or '(none)'!r} must be a "
+                "semver range that admits compatible updates and stops before the "
+                'next breaking version, such as ">=1.11.0 <2.0.0".'
+            )
+            yield path, message
+
+
 RULES: tuple[Callable[[Documents], Iterator[Violation]], ...] = (
     helmrelease_crds,
     helmrelease_remediation,
+    helmrelease_chart_version,
 )
 
 
