@@ -104,12 +104,46 @@ def wildcard_secret_name(documents: Documents) -> Iterator[Violation]:
             yield path, message
 
 
+def covers(pattern: str, host: str) -> bool:
+    if pattern.startswith("*."):
+        return host.partition(".")[2] == pattern[2:]
+    return host == pattern
+
+
+def ingress_hosts(documents: Documents) -> Iterator[Violation]:
+    names = [
+        dns_name
+        for _, certificate in of_kind(documents, "Certificate")
+        if certificate["spec"].get("secretName") == WILDCARD_SECRET
+        for dns_name in certificate["spec"].get("dnsNames", [])
+    ]
+    for path, ingress in of_kind(documents, "Ingress"):
+        for rule in ingress["spec"].get("rules", []):
+            host = rule.get("host", "")
+            internal = host.partition(".")[2].startswith("int.")
+            expected = "traefik-internal" if internal else "traefik-public"
+            if ingress["spec"].get("ingressClassName") != expected:
+                message = (
+                    f"{name(ingress)}: host {host} needs ingressClassName {expected}; "
+                    "*.int.* hosts are LAN-only, every other host is public."
+                )
+                yield path, message
+            if not any(covers(pattern, host) for pattern in names):
+                message = (
+                    f"{name(ingress)}: no dnsName of the {WILDCARD_SECRET} Certificate "
+                    f"covers {host}; add its domain to the Certificate in "
+                    "infrastructure/certificates/certificates/app/."
+                )
+                yield path, message
+
+
 RULES: tuple[Callable[[Documents], Iterator[Violation]], ...] = (
     helmrelease_crds,
     helmrelease_remediation,
     helmrelease_chart_version,
     ingress_tls,
     wildcard_secret_name,
+    ingress_hosts,
 )
 
 
