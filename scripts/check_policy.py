@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-from manifests import ROOT, manifests
+from manifests import MANIFEST_ROOTS, ROOT, manifests
 
 Document = dict[str, Any]
 Documents = list[tuple[Path, Document]]
@@ -189,6 +189,56 @@ def workload_seccomp(documents: Documents) -> Iterator[Violation]:
             yield path, message
 
 
+def kustomize_files(directory: Path) -> set[Path]:
+    kustomization = directory / "kustomization.yaml"
+    if not kustomization.exists():
+        return set(directory.rglob("*.yaml"))
+    spec = yaml.safe_load(kustomization.read_text())
+    entries = [
+        *spec.get("resources", []),
+        *spec.get("components", []),
+        *spec.get("configurations", []),
+        *(patch["path"] for patch in spec.get("patches", []) if "path" in patch),
+        *(
+            file.rpartition("=")[2]
+            for generator in spec.get("configMapGenerator", [])
+            + spec.get("secretGenerator", [])
+            for file in generator.get("files", [])
+        ),
+    ]
+    files = {kustomization}
+    for entry in entries:
+        target = (directory / entry).resolve()
+        files |= kustomize_files(target) if target.is_dir() else {target}
+    return files
+
+
+def flux_roots(documents: Documents) -> Iterator[tuple[Path, Document, set[Path]]]:
+    for path, document in documents:
+        spec = document.get("spec", {})
+        if document.get("kind") == "FluxInstance":
+            yield path, document, kustomize_files(ROOT / spec["sync"]["path"])
+        elif (
+            document.get("kind") == "Kustomization"
+            and document["apiVersion"].startswith("kustomize.toolkit.fluxcd.io/")
+            and spec["sourceRef"]["name"] == "flux-system"
+        ):
+            yield path, document, kustomize_files(ROOT / spec["path"])
+
+
+def manifests_reachable(documents: Documents) -> Iterator[Violation]:
+    reached = {file for _, _, files in flux_roots(documents) for file in files}
+    for root_name in MANIFEST_ROOTS:
+        for file in sorted((ROOT / root_name).rglob("*.yaml")):
+            if file not in reached:
+                message = (
+                    "no Flux Kustomization reaches this file, so Flux never applies "
+                    "it. List it under resources in its kustomization.yaml, and list "
+                    "a new namespace folder in clusters/homelab/apps or infra."
+                )
+                yield file.relative_to(ROOT), message
+
+
 RULES: tuple[Callable[[Documents], Iterator[Violation]], ...] = (
     helmrelease_crds,
     helmrelease_remediation,
@@ -198,6 +248,7 @@ RULES: tuple[Callable[[Documents], Iterator[Violation]], ...] = (
     ingress_hosts,
     namespace_pod_security,
     workload_seccomp,
+    manifests_reachable,
 )
 
 
