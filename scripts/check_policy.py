@@ -239,6 +239,24 @@ def manifests_reachable(documents: Documents) -> Iterator[Violation]:
                 yield file.relative_to(ROOT), message
 
 
+SOPS_DECRYPTION = {"provider": "sops", "secretRef": {"name": "sops-age"}}
+
+
+def encrypted(file: Path) -> bool:
+    return file.name.endswith(".sops.yaml") or "secrets" in file.parts
+
+
+def kustomization_decryption(documents: Documents) -> Iterator[Violation]:
+    for path, document, files in flux_roots(documents):
+        decryption = document["spec"].get("decryption")
+        if decryption != SOPS_DECRYPTION and any(encrypted(file) for file in files):
+            message = (
+                f"{name(document)} applies SOPS-encrypted files; set "
+                f"spec.decryption to {SOPS_DECRYPTION}."
+            )
+            yield path, message
+
+
 RULES: tuple[Callable[[Documents], Iterator[Violation]], ...] = (
     helmrelease_crds,
     helmrelease_remediation,
@@ -249,6 +267,7 @@ RULES: tuple[Callable[[Documents], Iterator[Violation]], ...] = (
     namespace_pod_security,
     workload_seccomp,
     manifests_reachable,
+    kustomization_decryption,
 )
 
 
