@@ -69,10 +69,31 @@ def helmrelease_chart_version(documents: Documents) -> Iterator[Violation]:
             yield path, message
 
 
+def ingress_tls(documents: Documents) -> Iterator[Violation]:
+    for path, ingress in of_kind(documents, "Ingress"):
+        spec = ingress["spec"]
+        hosts = {rule["host"] for rule in spec.get("rules", []) if "host" in rule}
+        tls = spec.get("tls") or []
+        missing = hosts - {host for entry in tls for host in entry.get("hosts", [])}
+        if missing:
+            message = (
+                f"{name(ingress)}: list {sorted(missing)} under spec.tls[].hosts; "
+                "websecure is Traefik's only entrypoint."
+            )
+            yield path, message
+        if any("secretName" in entry for entry in tls):
+            message = (
+                f"{name(ingress)}: drop spec.tls[].secretName; the default TLSStore "
+                "in infrastructure/certificates serves the wildcard certificate."
+            )
+            yield path, message
+
+
 RULES: tuple[Callable[[Documents], Iterator[Violation]], ...] = (
     helmrelease_crds,
     helmrelease_remediation,
     helmrelease_chart_version,
+    ingress_tls,
 )
 
 

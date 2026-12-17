@@ -135,20 +135,6 @@ jobs:
             exit 1
           fi
 
-      # The default TLSStore serves the wildcard to every Ingress; only the
-      # Certificate and the TLSStore itself name the secret.
-      - name: Ingresses do not name the wildcard TLS secret
-        run: |
-          bad="$(
-            rg -n 'secretName: harville-wildcard-shared-tls' apps infrastructure |
-            grep -v '^infrastructure/certificates/certificates/app/' || true
-          )"
-          if [ -n "$bad" ]; then
-            echo "Drop secretName; the default TLSStore serves the wildcard certificate:"
-            echo "$bad"
-            exit 1
-          fi
-
   # Static checks of the CoreOS Omni host config: shellcheck, secrets still
   # encrypted, every referenced file and ${VAR} present, pinned images exist,
   # iPXE scripts sane. Renders and builds nothing; needs no secrets.
