@@ -162,6 +162,33 @@ def namespace_pod_security(documents: Documents) -> Iterator[Violation]:
                 yield path, message
 
 
+POD_SPEC_PATHS = {
+    "Deployment": ("spec", "template", "spec"),
+    "StatefulSet": ("spec", "template", "spec"),
+    "DaemonSet": ("spec", "template", "spec"),
+    "Job": ("spec", "template", "spec"),
+    "CronJob": ("spec", "jobTemplate", "spec", "template", "spec"),
+}
+
+
+def workload_seccomp(documents: Documents) -> Iterator[Violation]:
+    excluded = vendored()
+    for path, workload in documents:
+        keys = POD_SPEC_PATHS.get(workload.get("kind", ""))
+        if not keys or path in excluded:
+            continue
+        pod: Any = workload
+        for key in keys:
+            pod = pod[key]
+        profile = pod.get("securityContext", {}).get("seccompProfile", {})
+        if profile.get("type") != "RuntimeDefault":
+            message = (
+                f"{name(workload)}: set securityContext.seccompProfile.type: "
+                "RuntimeDefault on the pod spec, not only on containers."
+            )
+            yield path, message
+
+
 RULES: tuple[Callable[[Documents], Iterator[Violation]], ...] = (
     helmrelease_crds,
     helmrelease_remediation,
@@ -170,6 +197,7 @@ RULES: tuple[Callable[[Documents], Iterator[Violation]], ...] = (
     wildcard_secret_name,
     ingress_hosts,
     namespace_pod_security,
+    workload_seccomp,
 )
 
 
