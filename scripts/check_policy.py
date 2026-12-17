@@ -11,11 +11,14 @@ from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any
 
+import yaml
 from manifests import manifests
 
 Document = dict[str, Any]
 Documents = list[tuple[Path, Document]]
 Violation = tuple[Path, str]
+
+WILDCARD_SECRET = "harville-wildcard-shared-tls"
 
 
 def of_kind(documents: Documents, kind: str) -> Iterator[tuple[Path, Document]]:
@@ -89,11 +92,24 @@ def ingress_tls(documents: Documents) -> Iterator[Violation]:
             yield path, message
 
 
+def wildcard_secret_name(documents: Documents) -> Iterator[Violation]:
+    for path, document in documents:
+        if document.get("kind") in ("Certificate", "TLSStore"):
+            continue
+        if WILDCARD_SECRET in yaml.safe_dump(document):
+            message = (
+                f"{name(document)}: drop the reference to {WILDCARD_SECRET}; the "
+                "default TLSStore serves it to every Ingress, chart-rendered ones too."
+            )
+            yield path, message
+
+
 RULES: tuple[Callable[[Documents], Iterator[Violation]], ...] = (
     helmrelease_crds,
     helmrelease_remediation,
     helmrelease_chart_version,
     ingress_tls,
+    wildcard_secret_name,
 )
 
 
