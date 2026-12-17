@@ -1,6 +1,6 @@
 locals {
   cluster_name  = "homelab"
-  talos_version = "1.14.7"
+  talos_version = "1.15.0-rc.0"
   # Omni rejects changing Talos and Kubernetes in one update. Bump one, let
   # the rollout finish, then the other.
   k8s_version = "1.37.3"
