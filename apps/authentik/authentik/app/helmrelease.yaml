@@ -17,8 +17,9 @@ spec:
   chart:
     spec:
       chart: authentik
-      # Set with the LDAP outpost from ImagePolicy authentik, in one commit.
-      version: "2026.11.1" # {"$imagepolicy": "flux-system:authentik:tag"}
+      # Same minor as the LDAP outpost (ImagePolicy authentik). Images ship
+      # before the chart, so patches follow the range rather than the image tag.
+      version: "~2026.11.0"
       sourceRef:
         kind: HelmRepository
         name: authentik
