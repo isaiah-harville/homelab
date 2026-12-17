@@ -28,3 +28,6 @@ docs/reference/sources.md
 docs/reference/flux-kustomizations.md
 .cache/
 .devcontainer/devcontainer-lock.json
+
+# A filled-in PXE menu: its Image Factory URLs reveal Omni's join token.
+boot.ipxe
