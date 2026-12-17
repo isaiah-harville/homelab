@@ -8,9 +8,9 @@
 # appears.
 # Minor versions are a deliberate edit: Omni releases remove flags.
 images:
-  omni: ghcr.io/siderolabs/omni:v1.14.3@sha256:376f7d9de839099b59b027db60546cfd5d2f3acb235bcab6f6d408aad091de92 # {"$imagepolicy": "flux-system:omni"}
+  omni: ghcr.io/siderolabs/omni:v1.15.1@sha256:b2a2ce111a75663c37e64f2c2014f3885ce7bdcc7fce4935cb84aed03ebdf94d # {"$imagepolicy": "flux-system:omni"}
   dex: ghcr.io/dexidp/dex:v2.46.1@sha256:65b72ca0f4b0bf6d4ada84ec21da8851782563404ac7b8f926923d27ceced9ab # {"$imagepolicy": "flux-system:dex"}
-  lego: docker.io/goacme/lego:v5.9.0@sha256:25e4405a2a400f7d6a2b2802659b72972555805eb9b91a634def160cf69a47ef
+  lego: docker.io/goacme/lego:v5.10.3@sha256:0fa29493509862be957ae838f71b1694dc62f57bd39deedad339b9d62d43bbf3
   # Base of the local omni-tools image (age, gnupg) used by backups.
   tools: docker.io/library/alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
   # Builds the network-boot iPXE on the host (pxe/build-ipxe.sh).
