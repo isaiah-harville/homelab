@@ -12,13 +12,22 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-from manifests import manifests
+from manifests import ROOT, manifests
 
 Document = dict[str, Any]
 Documents = list[tuple[Path, Document]]
 Violation = tuple[Path, str]
 
 WILDCARD_SECRET = "harville-wildcard-shared-tls"
+
+
+def vendored() -> set[Path]:
+    ignore = yaml.safe_load((ROOT / ".yamllint").read_text())["ignore"]
+    return {
+        Path(line)
+        for line in ignore.splitlines()
+        if line and not line.startswith("#") and "*" not in line
+    }
 
 
 def of_kind(documents: Documents, kind: str) -> Iterator[tuple[Path, Document]]:
@@ -137,6 +146,22 @@ def ingress_hosts(documents: Documents) -> Iterator[Violation]:
                 yield path, message
 
 
+def namespace_pod_security(documents: Documents) -> Iterator[Violation]:
+    levels = ("privileged", "baseline", "restricted")
+    for path, namespace in of_kind(documents, "Namespace"):
+        if path in vendored():
+            continue
+        labels = namespace["metadata"].get("labels", {})
+        for mode in ("enforce", "warn", "audit"):
+            if labels.get(f"pod-security.kubernetes.io/{mode}") not in levels:
+                message = (
+                    f"{name(namespace)}: set pod-security.kubernetes.io/{mode}. Use "
+                    "enforce: baseline with warn and audit: restricted, or privileged "
+                    "only when a pod needs host access, which Talos blocks otherwise."
+                )
+                yield path, message
+
+
 RULES: tuple[Callable[[Documents], Iterator[Violation]], ...] = (
     helmrelease_crds,
     helmrelease_remediation,
@@ -144,6 +169,7 @@ RULES: tuple[Callable[[Documents], Iterator[Violation]], ...] = (
     ingress_tls,
     wildcard_secret_name,
     ingress_hosts,
+    namespace_pod_security,
 )
 
 
