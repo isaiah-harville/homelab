@@ -397,6 +397,22 @@ def yaml_not_executable(documents: Documents) -> Iterator[Violation]:
             yield relative, f"YAML must not be executable; run `chmod -x {relative}`."
 
 
+def target_namespace_owns_namespaces(documents: Documents) -> Iterator[Violation]:
+    for _, kustomization, files in flux_roots(documents):
+        target = kustomization["spec"].get("targetNamespace")
+        for file in sorted(files) if target else []:
+            skipped = file.name == "kustomization.yaml" or encrypted(file)
+            if file.suffix != ".yaml" or skipped:
+                continue
+            for document in yaml.safe_load_all(file.read_text()):
+                if document and "namespace" in document.get("metadata", {}):
+                    message = (
+                        f"{name(document)}: drop metadata.namespace; "
+                        f"{name(kustomization)} sets targetNamespace {target}."
+                    )
+                    yield file.relative_to(ROOT), message
+
+
 RULES: tuple[Callable[[Documents], Iterator[Violation]], ...] = (
     helmrelease_crds,
     helmrelease_remediation,
@@ -414,6 +430,7 @@ RULES: tuple[Callable[[Documents], Iterator[Violation]], ...] = (
     no_flux_bootstrap_manifests,
     source_locations,
     yaml_not_executable,
+    target_namespace_owns_namespaces,
 )
 
 
