@@ -13,8 +13,8 @@ though `seaweedfs-ingress` only admits listed namespaces.
 Options considered:
 
 - **kube-network-policies through Talos.** Talos 1.14 adds it as a sidecar in
-  the Flannel DaemonSet when `KubeFlannelCNIConfig.kubeNetworkPoliciesEnabled`
-  is true. Sidero documents and tests it. It uses nftables and NFQUEUE and only
+  the Flannel DaemonSet when `kubeNetworkPoliciesEnabled` is true in the Flannel
+  config. Sidero documents and tests it. It uses nftables and NFQUEUE and only
   inspects pods that a policy selects.
 - **kube-router in firewall-only mode.** Maintained, but Talos documents it
   only as a Flannel replacement, and it has no official Helm chart.
@@ -41,7 +41,10 @@ Enable kube-network-policies with the cluster-wide Talos patch
 - The enforcer fails open. If its sidecar is down, traffic passes unchecked.
 - It needs Talos 1.15, which ships kube-network-policies v1.1.3. v1.1.2, in
   Talos 1.14, drops node-initiated connections.
-- The patch binds the enforcer's metrics server to loopback. Talos's default
-  listens on `:9080` on every node address.
+- The patch uses the v1alpha1 field
+  `cluster.network.cni.flannel.kubeNetworkPoliciesEnabled`. Talos rejects the
+  `KubeFlannelCNIConfig` document next to the `cluster.network` that Omni
+  generates. The v1alpha1 field takes no args, so the enforcer's metrics
+  server listens on `:9080` on every node address.
 - Flannel's DaemonSet restarts on every node when the change rolls out.
 - Revisit if the cluster moves to Cilium, which would replace this enforcer.
