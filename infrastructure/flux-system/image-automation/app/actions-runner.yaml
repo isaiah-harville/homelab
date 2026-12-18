@@ -1,0 +1,58 @@
+---
+# The homelab runner holds Omni and cluster credentials, so its image is
+# pinned by digest. Flux commits new runner releases to the ARC HelmRelease.
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: actions-runner
+  namespace: flux-system
+spec:
+  image: ghcr.io/actions/actions-runner
+  interval: 6h
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: actions-runner
+  namespace: flux-system
+spec:
+  imageRepositoryRef:
+    name: actions-runner
+  filterTags:
+    pattern: '^(?P<version>[0-9]+\.[0-9]+\.[0-9]+)$'
+    extract: '$version'
+  policy:
+    semver:
+      range: '^2.339.1'
+  digestReflectionPolicy: IfNotPresent
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageUpdateAutomation
+metadata:
+  name: actions-runner
+  namespace: flux-system
+spec:
+  interval: 1h
+  sourceRef:
+    kind: GitRepository
+    name: homelab-image-automation
+  git:
+    checkout:
+      ref:
+        branch: main
+    commit:
+      author:
+        name: Flux Image Automation
+        email: flux-image-automation@users.noreply.github.com
+      messageTemplate: |
+        chore(arc): update the homelab runner image
+        {{- range $resource, $changes := .Changed.Objects }}
+        {{- range $_, $change := $changes }}
+        - {{ $change.OldValue }} -> {{ $change.NewValue }}
+        {{- end }}
+        {{- end }}
+    push:
+      branch: main
+  update:
+    path: ./infrastructure/arc-systems
+    strategy: Setters

@@ -14,10 +14,10 @@ spec:
       method: any
       number: 1
     parameters:
-      # See primer-postgres: an unbounded slot for a down replica can fill the volume.
+      # An unbounded replication slot for a down replica can fill the volume.
       max_slot_wal_keep_size: 2GB
   # Bootstrap runs only when the cluster is first created. To rebuild it from
-  # backups, switch this to `recovery` from `origin` (as primer-postgres does)
+  # backups, switch this to `recovery` from `origin` (as mlflow-postgres does)
   # and bump the archiving serverName below, so the new cluster archives into
   # an empty location instead of on top of the history it restores from.
   bootstrap:

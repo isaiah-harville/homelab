@@ -9,16 +9,22 @@
     "ghcr.io/devcontainers/features/git-lfs:1": {
       "autoPull": "false"
     },
-    "ghcr.io/devcontainers/features/docker-in-docker:4.0.0": {},
     "ghcr.io/devcontainers/features/kubectl-helm-minikube:1": {},
     "ghcr.io/devcontainers-extra/features/uv:1": {},
     "ghcr.io/devcontainers/features/rust:1": {},
     "ghcr.io/devcontainer-community/devcontainer-features/collection-c-cpp:1": {},
-    "ghcr.io/devcontainers-extra/features/talosctl:1" : {},
+    "ghcr.io/devcontainers-extra/features/talosctl:1": {},
     "ghcr.io/devcontainers/features/node:2": {
-      "version": "24",
+      "version": "lts",
       "pnpmVersion": "latest"
-    }
+    },
+    "ghcr.io/devcontainers/features/github-cli:1": {},
+    "ghcr.io/devcontainers/features/go:1": {},
+    "ghcr.io/devcontainers/features/terraform:1": {},
+    "ghcr.io/devcontainers-extra/features/sops:1": {},
+    "ghcr.io/devcontainers-extra/features/age:1": {},
+    "ghcr.io/anthropics/devcontainer-features/claude-code:1": {},
+    "ghcr.io/devcontainers/features/docker-in-docker:4": {}
   },
   "customizations": {
     "vscode": {

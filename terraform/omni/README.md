@@ -56,9 +56,6 @@ namespace, with a Lease (`lock-omni-homelab`) for locking. Both are created
 automatically. The runner reaches them via the `terraform` ServiceAccount
 (`terraform-rbac.yaml`); nothing to create by hand.
 
-The backend choice and evaluated alternatives are recorded in the
-[Terraform state decision](https://github.com/isaiah-harville/homelab/blob/main/docs/decisions/terraform-state.md).
-
 ### 2. Maintain the runner secrets
 
 The two files under
@@ -141,8 +138,7 @@ to retire it.
   `omni_machine_set_node` removes that machine from its machine set. Reference
   machine sets by `omni_machine_set.<name>.id`, not `.name`: from `0.1.0-beta.0`
   `.name` holds only the short name (`control-planes`), so `.name` plans a
-  replacement of every node. See
-  [Omni resource identity](https://github.com/isaiah-harville/homelab/blob/main/docs/decisions/omni-resource-identity.md).
+  replacement of every node. `scripts/policy_omni.py` rejects `.name`.
 
 ### If state is lost
 

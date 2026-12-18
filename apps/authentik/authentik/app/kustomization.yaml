@@ -5,6 +5,8 @@ resources:
   - authentik-postgres.sops.yaml
   - authentik-social.sops.yaml
   - authentik-core.sops.yaml
+  - verus-previews-oidc.sops.yaml
+  - hatch-oidc.sops.yaml
   - helmrelease.yaml
   - postgres.yaml
   - postgres.networkpolicy.yaml
@@ -13,6 +15,7 @@ resources:
   - middleware.yaml
   - callback-ingresses.yaml
   - blueprint.yaml
+  - hatch-blueprint.yaml
 configMapGenerator:
   - name: authentik-branding-assets
     files:

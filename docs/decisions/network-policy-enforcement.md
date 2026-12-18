@@ -39,8 +39,9 @@ Enable kube-network-policies with the cluster-wide Talos patch
 - The enforcer defaults to strict mode, so a policy change also drops
   established connections that the new policy denies.
 - The enforcer fails open. If its sidecar is down, traffic passes unchecked.
-- Talos 1.14.7 ships kube-network-policies v1.1.2. v1.1.3 fixes
-  node-initiated connections, which the next Talos patch release should pick
-  up.
+- It needs Talos 1.15, which ships kube-network-policies v1.1.3. v1.1.2, in
+  Talos 1.14, drops node-initiated connections.
+- The patch binds the enforcer's metrics server to loopback. Talos's default
+  listens on `:9080` on every node address.
 - Flannel's DaemonSet restarts on every node when the change rolls out.
 - Revisit if the cluster moves to Cilium, which would replace this enforcer.

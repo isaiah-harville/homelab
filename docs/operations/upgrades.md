@@ -36,9 +36,33 @@ replicas after it reboots. Before merging a Talos or Kubernetes change, check
 that every attached Longhorn volume is healthy; let it recover between nodes
 if a node drops on its own mid-rollout.
 
-## Patch releases
+## Talos and Kubernetes releases (Renovate)
 
-Flux image automation commits Omni (`~1.14`) and Dex (`~2.46`) patch releases
+Renovate (`.github/renovate.json5`) watches `siderolabs/talos` and
+`kubernetes/kubernetes` releases and opens one PR per bump. Each PR edits
+`terraform/omni/locals.tf` and `talos/omni/cluster-template.yaml` together.
+
+- **Patch releases, and a Talos release candidate's final release, merge
+  on their own** once every check passes. That includes the **Upgrade gate**
+  job in `terraform.yaml`, which runs `.github/scripts/upgrade-gate.sh` on
+  the in-cluster runner. It passes only when no Talos or Kubernetes upgrade
+  is in progress in Omni, Omni reports the cluster ready, and every attached
+  Longhorn volume is healthy. Run it locally with your kubeconfig and an
+  Omni service-account key to see why a PR is waiting.
+- A failed gate is re-run every hour (`upgrade-gate-retry.yaml`), so a PR
+  merges once the cluster settles. Renovate rebases a PR that falls behind
+  `main`, which re-runs its checks. That keeps a Talos and a Kubernetes bump
+  from landing in one rollout.
+- **Minor releases wait for review**: they need Omni support and a read of
+  the release notes.
+
+Renovate also pins GitHub Actions to commit SHAs and proposes Omni
+Terraform provider updates (never merged on its own). Container images and
+Helm charts stay with Flux.
+
+## Omni and Dex patch releases
+
+Flux image automation commits Omni (`~1.15`) and Dex (`~2.46`) patch releases
 to `omni-server/coreos/versions.yaml` on
 `main` as `chore(omni): update Omni host images`. The CoreOS host applies them
 with its next `omni-sync` run. Minor versions
@@ -53,9 +77,8 @@ the pin.
   (`brew upgrade siderolabs/tap/omnictl`), and `talosctl` with Talos.
 - **The Terraform provider** (`terraform/omni/versions.tf`) has to speak the
   same API. Review its release notes on a bump and read the plan for any
-  replaced resource: see
-  [Omni resource identity](../decisions/omni-resource-identity.md) for the
-  `.id` versus `.name` change in `0.1.0-beta.0`.
+  replaced resource. Since `0.1.0-beta.0`, reference machine sets by `.id`;
+  `scripts/policy_omni.py` rejects `.name`.
 
 ## Rollback
 

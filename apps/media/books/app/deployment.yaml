@@ -46,10 +46,10 @@ spec:
               value: api_token
             - name: SMTP_FROM
               value: books@harville.dev
-            # Cloudflare rejects messages over 5 MiB including base64 overhead
-            # (~4/3), so cap attachments at 3.5 MiB for a clear error in CWA.
+            # Cloudflare rejects messages over 25 MiB including base64 overhead
+            # (~4/3), so cap raw attachments at 18 MiB for a clear error in CWA.
             - name: SMTP_MAX_ATTACHMENT_BYTES
-              value: "3670016"
+              value: "18874368"
             - name: SMTP_PASSWORD_FILE
               value: /run/secrets/books-smtp/cloudflare-smtp-token
             - name: KINDLE_RECIPIENTS_FILE

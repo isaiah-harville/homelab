@@ -18,4 +18,4 @@ deployed once it is listed in `clusters/homelab/apps/kustomization.yaml`.
 Apps sourced from another Git repository (`swing-thoughts`,
 `harville-labs/website`) keep a
 `GitRepository`, an `<app>-upstream` Flux `Kustomization` and their Ingress in
-`app/`. `openvitae` is similar but installs a Helm chart from its repository.
+`app/`. `openvitae` and `hatch` are similar but install a Helm chart from their repository.

@@ -34,13 +34,13 @@ spec:
               kubernetes.io/metadata.name: harville-labs
         - namespaceSelector:
             matchLabels:
+              kubernetes.io/metadata.name: inquizitive
+        - namespaceSelector:
+            matchLabels:
               kubernetes.io/metadata.name: mlflow
         - namespaceSelector:
             matchLabels:
               kubernetes.io/metadata.name: openvitae
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: primer
         - namespaceSelector:
             matchLabels:
               kubernetes.io/metadata.name: tail

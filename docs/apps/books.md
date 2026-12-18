@@ -92,7 +92,7 @@ no address and auto-send off.
   file or a CWA upgrade that changed `app.db`'s schema. Fix the cause and
   restart the pod: `kubectl -n media rollout restart deploy/books`.
 - **The book is in the library but never arrived.** In CWA (Admin → Tasks),
-  look for the auto-send task. "too large" means the file is over the 3.5 MiB
+  look for the auto-send task. "too large" means the file is over the 18 MiB
   cap. No task at all means the book was not in a folder named after a
   recipient: check `/cwa-book-ingest/` and the username in the recipients file.
   A task that succeeded with nothing on the Kindle almost always means
@@ -123,7 +123,7 @@ decrypted the new secret. Reloader restarts the pod once the decrypted secret
 lands, so check that the newest `cwa-config` log says `configured`.
 
 Two failures are not alerted because CWA does not log them: a book larger than
-3.5 MiB, and a book with no Kindle-compatible format. CWA marks both as a failed
+18 MiB, and a book with no Kindle-compatible format. CWA marks both as a failed
 task in Admin → Tasks without sending.
 
 ### Debugging with logs
@@ -162,8 +162,8 @@ kubectl -n media logs deploy/books -c cwa-config
 ## Operational constraints
 
 Cloudflare Email Service limits the complete SMTP message, including MIME
-encoding and headers, to 5 MiB. Base64 adds about a third, so the initContainer
-caps CWA's attachment size at 3.5 MiB; larger books import but are not sent.
+encoding and headers, to 25 MiB. Base64 adds about a third, so the initContainer
+caps CWA's attachment size at 18 MiB; larger books import but are not sent.
 Check CWA's task log when an import succeeds but Kindle delivery does not.
 
 Shelfmark's download sources are IRCHighway `#ebooks` (IRC) and Prowlarr,

@@ -21,7 +21,8 @@ issue tracker with two-way GitHub and GitLab sync. It runs at
   each of them itself.
 - Sign-in is Authentik only (`AUTH_PASSWORD_ENABLED=false`, confidential OIDC
   client `tail`, secret `tail-oidc` shared with the blueprint). Members of
-  **Tail Users**, **Tail Admins**, or **authentik Admins** may sign in.
+  **Tail Users**, **Tail Admins**, **Verus Datum**, or **authentik Admins** may
+  sign in.
   **Tail Admins** and **authentik Admins** become Tail instance admins at every
   sign-in; removing someone from those groups demotes them at their next one.
 - Tail's provider uses the generic `stealth-authentication` flow: a black

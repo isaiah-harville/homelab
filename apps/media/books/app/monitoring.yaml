@@ -132,9 +132,18 @@ data:
                 Run `kubectl -n media logs deploy/books -c cwa-config` for the
                 error (usually invalid JSON in kindle-recipients.sops.yaml).
           - alert: BooksKindleEmailFailed
-            # CWA logs SMTP failures from its mail task at ERROR level.
+            # Mail-task failures log ERROR {cps.tasks.mail} (stacklevel attributes
+            # them to worker.py:258). Kindle sends fail with SMTP or socket text.
+            # Forgot-password for a delivery-only user (user.email is NULL) calls
+            # sendmail(None) and logs "'NoneType' object is not iterable"; that
+            # is not a Kindle send, so exclude that line only.
             expr: |
-              sum(count_over_time({namespace="media", container="calibre-web-automated"} |~ `ERROR \{cps\.tasks\.mail` [15m])) > 0
+              sum(count_over_time(
+                {namespace="media", container="calibre-web-automated"}
+                  |~ `ERROR \{cps\.tasks\.mail`
+                  != `'NoneType' object is not iterable`
+                [15m]
+              )) > 0
             labels:
               severity: warning
               namespace: media

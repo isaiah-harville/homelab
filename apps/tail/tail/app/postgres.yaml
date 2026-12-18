@@ -19,7 +19,7 @@ spec:
       # re-syncs from the WAL archive instead.
       max_slot_wal_keep_size: 2GB
   # Runs only when the cluster is first created. To rebuild from backups,
-  # switch to `recovery` from the archive below (see primer's postgres.yaml) and
+  # switch to `recovery` from the archive below (see mlflow's postgres.yaml) and
   # bump the archiving serverName.
   bootstrap:
     initdb:

@@ -25,6 +25,16 @@ spec:
         name: longhorn
         namespace: flux-system
   values:
+    # The chart writes these policies even with enabled: false; let
+    # Prometheus scrape longhorn-manager's metrics on 9500.
+    networkPolicies:
+      metricsScrapeSources:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: prometheus
     defaultSettings:
       createDefaultDiskLabeledNodes: true
       defaultDataPath: /var/mnt/longhorn
@@ -50,6 +60,12 @@ spec:
       # volume's only copy, which stalled the Talos 1.14 rollout. This policy
       # copies those replicas to another node first, then lets the drain go.
       nodeDrainPolicy: block-for-eviction-if-contains-last-replica
+      concurrentAutomaticEngineUpgradePerNodeLimit: 1
+      # Each instance manager reserves this percentage of its node's CPU
+      # (default 12). Longhorn recreates an instance manager pod with the new
+      # value only once it runs no engine or replica, so in practice a node
+      # picks it up at its next reboot.
+      guaranteedInstanceManagerCPU: '{"v1":"6","v2":"6"}'
     persistence:
       defaultClassReplicaCount: 3
     metrics:

@@ -1,0 +1,34 @@
+---
+name: Retry upgrade gates
+
+"on":
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+  pull-requests: read
+
+jobs:
+  retry:
+    name: Re-run failed upgrade gates on Renovate PRs
+    runs-on: ubuntu-latest
+    steps:
+      - name: Re-run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh pr list --state open --json headRefName --jq '.[].headRefName | select(startswith("renovate/"))' |
+            while read -r branch; do
+              run=$(gh run list --workflow terraform.yaml --branch "$branch" --event pull_request --limit 1 \
+                --json databaseId,conclusion --jq '.[] | select(.conclusion == "failure") | .databaseId')
+              [[ -n $run ]] || continue
+              gate=$(gh run view "$run" --json jobs --jq '.jobs[] | select(.name == "Upgrade gate" and .conclusion == "failure") | .name')
+              [[ -n $gate ]] || continue
+              echo "re-running the upgrade gate on $branch (run $run)"
+              gh run rerun "$run" --failed
+            done

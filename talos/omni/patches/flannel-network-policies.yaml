@@ -1,6 +1,12 @@
 ---
 # Flannel doesn't enforce NetworkPolicy. This adds kube-network-policies as a
-# sidecar in the Flannel DaemonSet (Talos 1.14+).
+# sidecar in the Flannel DaemonSet (Talos 1.14+). The args replace Talos's
+# defaults; the metrics server listens on every node address unless bound to
+# loopback (Talos 1.15+).
 apiVersion: v1alpha1
 kind: KubeFlannelCNIConfig
 kubeNetworkPoliciesEnabled: true
+kubeNetworkPoliciesArgs:
+  - --hostname-override=$(MY_NODE_NAME)
+  - --v=2
+  - --metrics-bind-address=127.0.0.1:9080

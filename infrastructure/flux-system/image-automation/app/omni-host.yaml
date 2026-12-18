@@ -26,7 +26,7 @@ spec:
     extract: '$version'
   policy:
     semver:
-      range: '~1.14'
+      range: '~1.15'
   # Record each tag's digest so the setter writes tag@digest, and the
   # CoreOS host's versions.yaml stays pinned by digest. IfNotPresent: a
   # tag's digest is taken once, not re-polled.

@@ -14,6 +14,10 @@ Seerr (movies.harville.dev)  request
 
 Books uses the same Prowlarr and qBittorrent (category `books`).
 
+Jellyfin is public at `watch.harville.dev`. Radarr, Prowlarr and qBittorrent
+are LAN-only at `radarr.int.harville.dev`, `prowlarr.int.harville.dev` and
+`torrent.int.harville.dev`.
+
 ## Where the wiring lives
 
 The apps store each other's addresses in their own databases, so these are

@@ -4,3 +4,4 @@ kind: Kustomization
 namespace: traefik-public
 resources:
   - helmrelease.yaml
+  - middleware.yaml

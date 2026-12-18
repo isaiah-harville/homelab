@@ -1,0 +1,20 @@
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+#   https://github.com/kubernetes-sigs/agent-sandbox/releases/download/v1.0.14/sandbox-with-extensions.yaml
+#
+# To upgrade: re-download that URL at the new tag, replace the file, and check
+# the diff for CRD or RBAC changes.
+resources:
+  - sandbox-with-extensions.yaml
+patches:
+  - target:
+      kind: Namespace
+      name: agent-sandbox-system
+    patch: |
+      - op: add
+        path: /metadata/labels
+        value:
+          pod-security.kubernetes.io/enforce: baseline
+          pod-security.kubernetes.io/warn: restricted
+          pod-security.kubernetes.io/audit: restricted

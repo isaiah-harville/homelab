@@ -27,5 +27,4 @@ spec:
     - name: longhorn
     - name: cloudnative-pg
     - name: cnpg-barman-plugin
-    - name: rabbitmq-operator
     - name: kube-prometheus-stack

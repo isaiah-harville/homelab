@@ -17,8 +17,9 @@ spec:
   chart:
     spec:
       chart: authentik
-      # Set with the LDAP outpost from ImagePolicy authentik, in one commit.
-      version: "2026.11.0" # {"$imagepolicy": "flux-system:authentik:tag"}
+      # Same minor as the LDAP outpost (ImagePolicy authentik). Images ship
+      # before the chart, so patches follow the range rather than the image tag.
+      version: "~2026.11.0"
       sourceRef:
         kind: HelmRepository
         name: authentik
@@ -61,21 +62,27 @@ spec:
               key: CLOUDFLARE_SMTP_TOKEN
         - name: AUTHENTIK_EMAIL__FROM
           value: Sign in <no-reply@harville.dev>
+        - name: HATCH_OIDC_CLIENT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: hatch-oidc
+              key: client-secret
         - name: MLFLOW_OIDC_CLIENT_SECRET
           valueFrom:
             secretKeyRef:
               name: mlflow-oidc
               key: OIDC_CLIENT_SECRET
-        - name: PRIMER_OIDC_CLIENT_SECRET
-          valueFrom:
-            secretKeyRef:
-              name: primer-oidc
-              key: PRIMER_OIDC_CLIENT_SECRET
         - name: TAIL_OIDC_CLIENT_SECRET
           valueFrom:
             secretKeyRef:
               name: tail-oidc
               key: client-secret
+        - name: VERUS_PREVIEWS_OIDC_CLIENT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: verus-previews-oidc
+              key: client-secret
+              optional: true
         - name: AUTHENTIK_POSTGRESQL__HOST
           value: authentik-postgres-rw.authentik.svc.cluster.local
         - name: AUTHENTIK_POSTGRESQL__NAME
@@ -105,6 +112,7 @@ spec:
       configMaps:
         - authentik-blueprint
         - authentik-customization
+        - authentik-blueprint-hatch
     server:
       replicas: 2
       volumes:
@@ -121,7 +129,7 @@ spec:
       resources:
         requests:
           cpu: 100m
-          memory: 512Mi
+          memory: 768Mi
         limits:
           memory: 2Gi
       # /-/health/live/ queries Postgres, so a DNS or database blip made the

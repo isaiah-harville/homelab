@@ -68,7 +68,16 @@ spec:
     api:
       replicaCount: 2
     nexrad:
+      # null drops the chart's 2-CPU limit, which throttled half of nexrad's
+      # CPU periods.
+      resources:
+        limits:
+          cpu: null
       env:
+        # The chart sizes the compute pool from the CPU limit, and from the
+        # 500m request (rounded up to 1) once there is none. Keep the two
+        # workers it had under the limit.
+        ORION_NEXRAD_COMPUTE_WORKERS: "2"
         # NEXRAD's own publish latency dominates frame age: measured against
         # the archive, the median station's newest volume is already ~9 min
         # old, and 90% of stations are within ~15 min. Holding the cutoff a

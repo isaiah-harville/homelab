@@ -22,7 +22,7 @@ spec:
   chart:
     spec:
       chart: kube-prometheus-stack
-      version: ">=94.0.0 <95.0.0"
+      version: ">=96.0.0"
       sourceRef:
         kind: HelmRepository
         name: prometheus-community
@@ -37,18 +37,12 @@ spec:
       enabled: false
     kubeProxy:
       enabled: false
-    defaultRules:
-      disabled:
-        # The nodes are 8/16/64/64 GB and llama-cpp (34Gi) plus primer-lab
-        # (21Gi) can only ever fit on a 64 GB node, so the cluster can never
-        # tolerate losing one. That's by design; the alert fired non-stop.
-        KubeMemoryOvercommit: true
     prometheus:
       prometheusSpec:
         retention: 30d
         resources:
           requests:
-            memory: 1Gi
+            memory: 3Gi
           limits:
             memory: 4Gi
         # Whichever limit is hit first wins; in practice the size cap, which
@@ -118,7 +112,7 @@ spec:
       defaultDashboardsEnabled: false
       resources:
         requests:
-          memory: 256Mi
+          memory: 640Mi
         limits:
           memory: 768Mi
       sidecar:
@@ -202,7 +196,7 @@ spec:
               options:
                 path: /var/lib/grafana/dashboards/homelab
       # The Homelab folder (generated JSON in ./dashboards) is the starting
-      # point: nodes, storage, services, inference and logs. It replaced the
+      # point: nodes, storage, services and logs. It replaced the
       # grafana.com Longhorn and Kubernetes "Nodes" dashboards, which covered
       # the same ground less usefully. Networking stays on the Traefik one.
       dashboardsConfigMaps:

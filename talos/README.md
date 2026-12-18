@@ -40,6 +40,21 @@ carrying them and later Talos upgrades keep them.
 `omni/cluster-template.yaml` repeats the same list per machine for the manual
 fallback path; keep the two in step.
 
+Every node carries `siderolabs/kata-containers`, which registers the `kata`
+(Cloud Hypervisor) and `kata-qemu` containerd handlers. Its containerd part sets
+`privileged_without_host_devices = true`, so a privileged container in a Kata
+pod is root in the pod's VM and gets none of the node's devices. The `kata`
+RuntimeClass is in `../infrastructure/kube-system/kata/`. Kata needs `/dev/kvm`:
+every node's CPU reports `VMX` (Node Feature Discovery label
+`feature.node.kubernetes.io/cpu-cpuid.VMX`), and VT-x must also be on in the
+firmware. Check a node with:
+
+```bash
+talosctl -n <node> ls /dev/kvm
+talosctl -n <node> read /etc/cri/conf.d/10-kata-containers.part
+talosctl -n <node> get extensions | grep kata
+```
+
 ### 2. Boot each node → it enrolls in Omni
 
 Boot each node from the image (USB/ISO/PXE). With SideroLink configured
@@ -147,14 +162,15 @@ version: **upgrading Talos requires a matching extension set**, or the modules
 fail to load. The `-lts` variants are the fallback if the production driver
 branch ever drops one of these GPUs.
 
-The Kubernetes half is the NVIDIA GPU operator, reconciled by Flux from
-`../infrastructure/gpu-operator/nvidia-gpu-operator/app/` with the driver and toolkit
-containers disabled. Node Feature Discovery labels the GPU machines, so the
-operands place themselves and no node labelling is needed here.
+The cluster has no Kubernetes half today. No workload used either card, so
+the NVIDIA GPU operator was removed, and nodes advertise no `nvidia.com/gpu`.
+To schedule GPU work again, restore `infrastructure/gpu-operator/` and the
+`nvidia` HelmRepository from git history, with the driver and toolkit
+containers disabled. Its Node Feature Discovery labels the GPU machines, and
+it creates the `nvidia` RuntimeClass.
 
-Verify:
+Verify the driver:
 
 ```bash
 talosctl -n <gpu-node-ip> read /proc/driver/nvidia/version
-kubectl get nodes -o custom-columns=NAME:.metadata.name,GPU:.status.allocatable.'nvidia\.com/gpu'
 ```
