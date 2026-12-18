@@ -95,9 +95,6 @@ jobs:
           uv run --locked ruff check scripts
           uv run --locked ruff format --check scripts
 
-  # Static checks of the CoreOS Omni host config: shellcheck, every
-  # referenced file and ${VAR} present, pinned images exist,
-  # iPXE scripts sane. Renders and builds nothing; needs no secrets.
   omni-coreos:
     name: Omni CoreOS host config
     runs-on: ubuntu-latest

@@ -1,8 +1,3 @@
-"""Check repository invariants that kustomize and yamllint cannot see.
-
-uv run python scripts/check_policy.py
-"""
-
 from __future__ import annotations
 
 import re
