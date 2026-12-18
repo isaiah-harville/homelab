@@ -21,6 +21,5 @@ resources:
   - orion.helmrepository.yaml
   - tailscale.helmrepository.yaml
   - flux-operator.ocirepository.yaml
-  - flux-operator-mcp.ocirepository.yaml
   - hatch.ocirepository.yaml
   - tail.ocirepository.yaml
