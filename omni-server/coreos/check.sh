@@ -20,16 +20,6 @@ scripts=(render.sh check.sh set-dex-password.sh pxe/*.sh files/bin/*)
 # ${VARS} handed to envsubst and sops on purpose.
 shellcheck -x -e SC1091,SC2016 --severity=warning "${scripts[@]}" || fail "shellcheck"
 
-echo "== secrets.sops.yaml is encrypted"
-if grep -qE '^sops:' secrets.sops.yaml; then
-  values=$(sed -n '/^stringData:/,/^[^ ]/p' secrets.sops.yaml | grep -E '^[[:space:]]+[a-z_]+:' || true)
-  [[ -n $values ]] || fail "secrets.sops.yaml has no stringData values"
-  plain=$(grep -v 'ENC\[' <<< "$values" || true)
-  [[ -z $plain ]] || fail "plaintext values in secrets.sops.yaml: $(sed -E 's/:.*//' <<< "$plain" | tr -d ' ' | tr '\n' ' ')"
-else
-  fail "secrets.sops.yaml has no sops metadata"
-fi
-
 echo "== every local: file in omni.bu exists"
 # Paths under the render output that render.sh creates rather than copies.
 generated='^(secrets/|host\.env$|authorized_keys$|pxe/boot\.ipxe$)'

@@ -74,63 +74,27 @@ jobs:
             echo "::endgroup::"
           done
 
-  repo-hygiene:
-    name: Repo Hygiene
+  policy:
+    name: Repository policy
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
 
-      - name: YAML files must not be executable
-        run: |
-          bad="$(find . -type f \( -name '*.yaml' -o -name '*.yml' \) -perm /111 | sort)"
-          if [ -n "$bad" ]; then
-            echo "Executable YAML files found:"
-            echo "$bad"
-            exit 1
-          fi
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+          python-version: "3.12"
 
-      - name: Helm repositories belong in infrastructure/sources
-        run: |
-          bad="$(
-            rg -l '^kind: HelmRepository$' infrastructure apps |
-            grep -v '^infrastructure/sources/' || true
-          )"
-          if [ -n "$bad" ]; then
-            echo "HelmRepository manifests found outside infrastructure/sources:"
-            echo "$bad"
-            exit 1
-          fi
+      - name: Check policy
+        run: uv run --locked python scripts/check_policy.py
 
-      - name: Git repositories belong to an app or component
+      - name: Lint scripts
         run: |
-          bad="$(
-            rg -l '^kind: GitRepository$' apps infrastructure clusters |
-            grep -v -E '^(apps|infrastructure)/[^/]*/[^/]*/app/' || true
-          )"
-          if [ -n "$bad" ]; then
-            echo "GitRepository manifests found outside an app or component directory:"
-            echo "$bad"
-            exit 1
-          fi
+          uv run --locked ruff check scripts
+          uv run --locked ruff format --check scripts
 
-      # The default TLSStore serves the wildcard to every Ingress; only the
-      # Certificate and the TLSStore itself name the secret.
-      - name: Ingresses do not name the wildcard TLS secret
-        run: |
-          bad="$(
-            rg -n 'secretName: harville-wildcard-shared-tls' apps infrastructure |
-            grep -v '^infrastructure/certificates/certificates/app/' || true
-          )"
-          if [ -n "$bad" ]; then
-            echo "Drop secretName; the default TLSStore serves the wildcard certificate:"
-            echo "$bad"
-            exit 1
-          fi
-
-  # Static checks of the CoreOS Omni host config: shellcheck, secrets still
-  # encrypted, every referenced file and ${VAR} present, pinned images exist,
-  # iPXE scripts sane. Renders and builds nothing; needs no secrets.
   omni-coreos:
     name: Omni CoreOS host config
     runs-on: ubuntu-latest
