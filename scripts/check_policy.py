@@ -330,6 +330,19 @@ def target_namespace_owns_namespaces(documents: Documents) -> Iterator[Violation
                     yield file.relative_to(ROOT), message
 
 
+def app_docs_list_hosts(documents: Documents) -> Iterator[Violation]:
+    for path, ingress in of_kind(documents, "Ingress"):
+        pages = [ROOT / "docs/apps" / f"{part}.md" for part in path.parts[1:3]]
+        page = next((page for page in reversed(pages) if page.exists()), None)
+        for rule in ingress["spec"].get("rules", []) if page else []:
+            if rule["host"] not in page.read_text():
+                message = (
+                    f"{name(ingress)}: mention {rule['host']} in "
+                    f"{page.relative_to(ROOT)}, the app's documentation page."
+                )
+                yield path, message
+
+
 RULES: tuple[Callable[[Documents], Iterator[Violation]], ...] = (
     helmrelease_crds,
     helmrelease_remediation,
@@ -348,6 +361,7 @@ RULES: tuple[Callable[[Documents], Iterator[Violation]], ...] = (
     source_locations,
     yaml_not_executable,
     target_namespace_owns_namespaces,
+    app_docs_list_hosts,
 )
 
 
