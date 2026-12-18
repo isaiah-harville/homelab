@@ -26,10 +26,6 @@ watch = [
 ]
 nav = [
   { "Home" = "README.md" },
-  { "Architecture" = [
-    { "Overview" = "architecture/overview.md" },
-    { "Reconciliation model" = "architecture/reconciliation.md" },
-  ] },
   { "Repository" = [
     { "Apps" = "apps/README.md" },
     { "Excalidraw" = "apps/excalidraw.md" },
@@ -57,19 +53,11 @@ nav = [
     { "Storage" = "operations/storage.md" },
     { "Monitoring" = "operations/monitoring.md" },
   ] },
-  { "Decisions" = [
-    { "Terraform state backend" = "decisions/terraform-state.md" },
-    { "Metrics Server TLS" = "decisions/metrics-server-tls.md" },
-    { "Omni resource identity" = "decisions/omni-resource-identity.md" },
-  ] },
   { "Generated reference" = [
     { "About generated docs" = "reference/index.md" },
     { "Helm releases" = "reference/helm-releases.md" },
     { "Flux sources" = "reference/sources.md" },
     { "Flux reconciliation" = "reference/flux-kustomizations.md" },
-  ] },
-  { "Contributing" = [
-    { "Documentation" = "contributing/documentation.md" },
   ] },
 ]
 

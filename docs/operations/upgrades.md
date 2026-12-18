@@ -77,9 +77,8 @@ the pin.
   (`brew upgrade siderolabs/tap/omnictl`), and `talosctl` with Talos.
 - **The Terraform provider** (`terraform/omni/versions.tf`) has to speak the
   same API. Review its release notes on a bump and read the plan for any
-  replaced resource: see
-  [Omni resource identity](../decisions/omni-resource-identity.md) for the
-  `.id` versus `.name` change in `0.1.0-beta.0`.
+  replaced resource. Since `0.1.0-beta.0`, reference machine sets by `.id`;
+  `scripts/policy_omni.py` rejects `.name`.
 
 ## Rollback
 

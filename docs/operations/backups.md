@@ -120,7 +120,6 @@ create a replacement Thread network during recovery.
 
 Terraform state uses the Kubernetes backend. If the state Secret is lost, Omni
 remains authoritative and the resources can be imported again. See the
-[state backend decision](../decisions/terraform-state.md) and the
 [Terraform runbook](../terraform/omni/README.md#if-state-is-lost).
 
 ## SOPS identity
