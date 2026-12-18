@@ -35,16 +35,24 @@ replica unless they need application-level availability semantics.
 ## Replica counts
 
 New volumes get three replicas from `longhorn`; `longhorn-database` and
-`longhorn-media` use fewer. Data an app can download or rebuild again (model
-weights and caches, re-pullable datasets) is not replicated: a new claim for
-it uses `longhorn-single`. That class takes no snapshots either.
+`longhorn-media` use fewer.
+
+Data an app can download or rebuild again (model weights and caches,
+re-pullable datasets) doesn't belong on Longhorn when one pod uses it: give
+that pod an `emptyDir` with a `sizeLimit`. Longhorn copies a volume's only
+replica to another node before that node can drain, so a single-replica cache
+adds its full size to every Talos upgrade and reboot. Use `longhorn-single`
+only for such data that several pods share (`ReadWriteMany`). That class
+takes no snapshots either.
 
 A PVC cannot change StorageClass in place, so existing claims of this kind run
 at one replica set on the Longhorn `Volume` object instead:
 
 - `opendiagnostics-weights-cache`: weights fetched from the
-  `opendiagnostics-weights` bucket;
-- `orion-frames`: the last 6 hours of NEXRAD radar frames.
+  `opendiagnostics-weights` bucket. Moving to an `emptyDir`
+  (isaiah-harville/OpenDiagnostics#4);
+- `orion-frames`: the last 6 hours of NEXRAD radar frames, shared
+  `ReadWriteMany` by the API and the ingester.
 
 These still sit in the `default` recurring-job group, so they keep taking
 daily snapshots until they are recreated on `longhorn-single`.
