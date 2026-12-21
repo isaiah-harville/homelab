@@ -6,11 +6,8 @@ metadata:
   namespace: swing-thoughts
 spec:
   # Accounts, friendships, and shared-round scores: a primary and one standby
-  # on another node, and every commit reaches the standby before it's
-  # acknowledged, so writes pause while the standby is down.
-  # TODO(backups): add the barman-cloud plugin and an ObjectStore like
-  # switchback-site-postgres once `config-backup-s3` is reflected into
-  # swing-thoughts (its SOPS file needs the age key to edit).
+  # on another node. Every commit reaches the standby before it's
+  # acknowledged, unless the standby is down.
   instances: 2
   imageName: ghcr.io/cloudnative-pg/postgresql:18.4-minimal-trixie
   primaryUpdateStrategy: unsupervised
@@ -22,10 +19,21 @@ spec:
     parameters:
       # An unbounded replication slot for a down replica can fill the volume.
       max_slot_wal_keep_size: 2GB
+  # Bootstrap runs only when the cluster is first created. To rebuild it from
+  # backups, switch this to `recovery` from `origin` (as mlflow-postgres does)
+  # and bump the archiving serverName below, so the new cluster archives into
+  # an empty location instead of on top of the history it restores from.
   bootstrap:
     initdb:
       database: innerswings
       owner: innerswings
+  externalClusters:
+    - name: origin
+      plugin:
+        name: barman-cloud.cloudnative-pg.io
+        parameters:
+          barmanObjectName: innerswings-postgres-backup
+          serverName: innerswings-postgres
   storage:
     storageClass: longhorn-database
     size: 2Gi
@@ -44,6 +52,49 @@ spec:
     podAntiAffinityType: required
   monitoring:
     disableDefaultQueries: false
+  plugins:
+    - name: barman-cloud.cloudnative-pg.io
+      isWALArchiver: true
+      parameters:
+        barmanObjectName: innerswings-postgres-backup
+        serverName: innerswings-postgres
+---
+apiVersion: barmancloud.cnpg.io/v1
+kind: ObjectStore
+metadata:
+  name: innerswings-postgres-backup
+  namespace: swing-thoughts
+spec:
+  retentionPolicy: 30d
+  configuration:
+    destinationPath: s3://backups/config/innerswings-postgres
+    endpointURL: http://seaweedfs-s3.seaweedfs.svc.cluster.local:8333
+    s3Credentials:
+      accessKeyId:
+        name: config-backup-s3
+        key: AWS_ACCESS_KEY_ID
+      secretAccessKey:
+        name: config-backup-s3
+        key: AWS_SECRET_ACCESS_KEY
+    wal:
+      compression: gzip
+    data:
+      compression: gzip
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: ScheduledBackup
+metadata:
+  name: innerswings-postgres-nightly
+  namespace: swing-thoughts
+spec:
+  # Six-field cron, seconds first. 03:00, after the other nightly backups.
+  schedule: "0 0 3 * * *"
+  backupOwnerReference: self
+  cluster:
+    name: innerswings-postgres
+  method: plugin
+  pluginConfiguration:
+    name: barman-cloud.cloudnative-pg.io
 ---
 apiVersion: monitoring.coreos.com/v1
 kind: PodMonitor
