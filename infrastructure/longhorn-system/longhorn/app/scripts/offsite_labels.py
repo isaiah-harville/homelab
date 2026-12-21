@@ -6,10 +6,10 @@ and Longhorn never copies it from the PVC. Without this, a volume marked in
 Git for weekly off-site backups would quietly never be backed up.
 
 Longhorn puts every volume it creates in the `default` group, and a group
-label on the PVC doesn't take it out again. So when a PVC names its groups
-and leaves `default` out (Prometheus and Loki use only `rolling`, which
-never snapshots), the volume's `default` label is removed. PVCs that want
-the default snapshots alongside another group list `default` themselves.
+label on the PVC doesn't take it out again. So once a PVC names any group,
+its groups are the volume's groups: any other group label on the volume,
+`default` included, is removed. A PVC that should never be snapshotted
+names `rolling`. A PVC with no group labels leaves its volume alone.
 """
 
 import json
@@ -17,7 +17,6 @@ import ssl
 import urllib.request
 
 PREFIX = "recurring-job-group.longhorn.io/"
-DEFAULT = PREFIX + "default"
 ROOT = "https://kubernetes.default.svc"
 SA = "/var/run/secrets/kubernetes.io/serviceaccount"
 
@@ -29,8 +28,7 @@ def label_patch(claim_labels, volume_labels):
         return {}
     current = volume_labels or {}
     patch = {key: value for key, value in wanted.items() if current.get(key) != value}
-    if DEFAULT not in wanted and DEFAULT in current:
-        patch[DEFAULT] = None
+    patch.update({key: None for key in current if key.startswith(PREFIX) and key not in wanted})
     return patch
 
 
