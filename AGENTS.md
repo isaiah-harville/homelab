@@ -4,6 +4,12 @@ GitOps repo for the homelab Talos cluster. Flux applies `clusters/homelab/`.
 
 Check: `scripts/check.sh`
 
+Secrets: `*.sops.yaml` and files under any `secrets/` folder are SOPS with age.
+The key is `.agekey` at the repo root, gitignored and never committed:
+`export SOPS_AGE_KEY_FILE=$PWD/.agekey`. The SOPS MAC covers unencrypted
+fields too, so change any field, annotations included, with `sops set` or
+`sops edit`, never by hand.
+
 ## Layout
 
 - `apps/<namespace>/<app>/`: `ks.yaml` (Flux Kustomization) and `app/`
