@@ -33,10 +33,12 @@ backup at 01:30, which together give point-in-time recovery rather than a
 once-a-day image. Retention is `backup.retentionPolicy` on the Cluster, set to
 30 days; CNPG prunes its own backups.
 
-Every volume gets a daily Longhorn snapshot. The volumes that cannot be
-fetched again also get a weekly Longhorn backup to Cloudflare R2 (see
-"Off-site copies"); media files, model caches, Prometheus history and Orion's
-frames are deliberately left out of that.
+Volumes get a daily Longhorn snapshot unless their PVC is in the `rolling`
+group. CloudNativePG volumes, the book library, Prometheus and Loki are: barman
+already backs up the databases, and the rest can be fetched or rebuilt. The
+volumes that cannot be fetched again also get a weekly Longhorn backup to
+Cloudflare R2 (see "Off-site copies"); media files, model caches, Prometheus
+history and Orion's frames are left out of that.
 
 `seaweedfs-backup-prune` must never delete anything under `config/`. Removing a
 WAL segment or base backup by age breaks the recovery chain that the remaining
@@ -61,7 +63,9 @@ jobs copy state to Cloudflare R2 (bucket `homelab-backups`, credentials in
 | The 13 volumes labelled `recurring-job-group.longhorn.io/offsite` | Longhorn `weekly-backup` recurring job, to `longhorn/` | Sundays, 03:00 |
 
 `sync` mirrors deletions too, so barman's 30-day retention applies off-site
-as well; R2 is a copy of the current backup set, not a second archive.
+as well. Files it deletes or overwrites move to `seaweedfs-deleted/` and are
+kept until they are 45 days old, so objects SeaweedFS loses without an error
+can still be recovered from R2.
 
 A volume opts in through its PVC labels in Git. Longhorn keeps that membership
 on the Volume and never copies it from the PVC, so the hourly `offsite-labels`
@@ -109,7 +113,7 @@ Restore them in that order: OTBR, Matter Server, Zigbee2MQTT, Mosquitto, then
 Home Assistant. Restore the Thread and Matter volumes from compatible recovery
 points; restoring only one can invalidate device commissioning state.
 
-The default recurring-job group retains seven daily Longhorn snapshots, and all
+The default recurring-job group retains three daily Longhorn snapshots, and all
 five volumes are also in the `offsite` group, so a weekly copy lives in R2.
 Snapshots are the fast local recovery points; R2 is what survives losing the
 cluster. Export and protect the Thread dataset separately before an OTBR

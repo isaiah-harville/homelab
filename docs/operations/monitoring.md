@@ -6,18 +6,17 @@ curated Kubernetes dashboards.
 
 ## Storage and retention
 
-- Prometheus retains 30 days, capped at 22 GB, on a 25 GiB
-  `longhorn-retain` claim.
+- Prometheus retains 15 days, capped at 18 GB, on a 25 GiB
+  `longhorn-single` claim: one copy, no snapshots. Losing a node loses the
+  history, which is acceptable for metrics.
 - Alertmanager retains five days of notification and silence state on a 5 GiB
-  `longhorn-retain` claim.
+  `longhorn-single` claim.
 - Grafana uses the existing 10 GiB
   `kube-prometheus-stack-grafana-longhorn` claim. Dashboards listed in Helm
   values are provisioned again on every deployment, so they do not depend only
   on the Grafana database.
 
-The Prometheus and Alertmanager claims are created by their StatefulSets. The
-`longhorn-retain` StorageClass prevents their backing Longhorn volumes from
-being deleted if a claim is accidentally removed.
+The Prometheus and Alertmanager claims are created by their StatefulSets.
 
 ## Authentication
 

@@ -39,32 +39,25 @@ spec:
       enabled: false
     prometheus:
       prometheusSpec:
-        retention: 30d
+        retention: 15d
         resources:
           requests:
             memory: 3Gi
           limits:
             memory: 4Gi
-        # Whichever limit is hit first wins; in practice the size cap, which
-        # keeps about 17 days. It counts the WAL, and sits below the volume
-        # so KubePersistentVolumeFillingUp never fires.
+        # Whichever limit is hit first wins: 18GB holds about 17 days, so
+        # the 15d limit applies. The size cap counts the WAL and sits below
+        # the volume, so KubePersistentVolumeFillingUp never fires.
         retentionSize: 18GB
         storageSpec:
           volumeClaimTemplate:
-            metadata:
-              # Longhorn `rolling` group: no snapshots, daily trim. Snapshots
-              # kept every block Prometheus had already deleted, so this 24Gi
-              # volume used 61Gi per replica. Only new PVCs get the label;
-              # the existing one is labelled by hand (see the PR).
-              labels:
-                recurring-job-group.longhorn.io/rolling: enabled
             spec:
               accessModes:
                 - ReadWriteOnce
               resources:
                 requests:
                   storage: 25Gi
-              storageClassName: longhorn-retain
+              storageClassName: longhorn-single
     kube-state-metrics:
       resources:
         requests:
@@ -105,7 +98,7 @@ spec:
               resources:
                 requests:
                   storage: 5Gi
-              storageClassName: longhorn-retain
+              storageClassName: longhorn-single
     grafana:
       # The chart's ~26 built-in dashboards (AIX/macOS node exporter, multi-
       # cluster, API server, etcd, ...) duplicate the curated set below.

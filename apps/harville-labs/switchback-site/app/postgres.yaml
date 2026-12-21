@@ -6,7 +6,8 @@ metadata:
   namespace: harville-labs
 spec:
   # Customer sites, members, policies, and device tokens: one instance per
-  # node, and every commit reaches a standby before it's acknowledged.
+  # node. Every commit reaches a standby before it's acknowledged, unless
+  # none is up.
   instances: 3
   imageName: ghcr.io/cloudnative-pg/postgresql:18.4-minimal-trixie
   primaryUpdateStrategy: unsupervised
@@ -38,7 +39,7 @@ spec:
     size: 5Gi
   inheritedMetadata:
     labels:
-      recurring-job-group.longhorn.io/default: enabled
+      recurring-job-group.longhorn.io/rolling: enabled
   resources:
     requests:
       cpu: 50m

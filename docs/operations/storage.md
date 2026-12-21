@@ -42,8 +42,9 @@ re-pullable datasets) doesn't belong on Longhorn when one pod uses it: give
 that pod an `emptyDir` with a `sizeLimit`. Longhorn copies a volume's only
 replica to another node before that node can drain, so a single-replica cache
 adds its full size to every Talos upgrade and reboot. Use `longhorn-single`
-only for such data that several pods share (`ReadWriteMany`). That class
-takes no snapshots either.
+for such data that several pods share (`ReadWriteMany`), and for Prometheus,
+Alertmanager and Loki, whose history is acceptable to lose with a node. That
+class takes no snapshots either.
 
 A PVC cannot change StorageClass in place, so existing claims of this kind run
 at one replica set on the Longhorn `Volume` object instead:
@@ -69,14 +70,14 @@ kubectl -n longhorn-system patch volumes.longhorn.io <pv-name> \
 A single-replica volume has no second copy. If its node is lost, the app
 waits for the node or for its PVC to be recreated and the data downloaded
 again. A drain is safe: `nodeDrainPolicy` moves the only replica first. Don't
-lower stateful data such as Prometheus the same way.
+lower data you can't afford to lose the same way.
 
 ## Recovery points
 
 The default recurring-job group applies these jobs to volumes that do not have
 a more specific recurring-job assignment:
 
-- daily snapshots at 02:15 UTC, retaining seven per volume;
+- daily snapshots at 02:15 UTC, retaining three per volume;
 - filesystem trim at 04:15 UTC each Sunday.
 
 Snapshots remain inside Longhorn. They help with short-term rollback but do not

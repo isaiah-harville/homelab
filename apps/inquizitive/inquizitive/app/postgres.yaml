@@ -4,8 +4,8 @@ kind: Cluster
 metadata:
   name: inquizitive-postgres
 spec:
-  # Study sets, progress and review history: one instance per node, and every
-  # commit reaches a standby before it's acknowledged.
+  # Study sets, progress and review history: one instance per node. Every
+  # commit reaches a standby before it's acknowledged, unless none is up.
   instances: 3
   imageName: ghcr.io/cloudnative-pg/postgresql:18.4-minimal-trixie
   primaryUpdateStrategy: unsupervised
@@ -37,7 +37,7 @@ spec:
     size: 5Gi
   inheritedMetadata:
     labels:
-      recurring-job-group.longhorn.io/default: enabled
+      recurring-job-group.longhorn.io/rolling: enabled
   resources:
     requests:
       cpu: 50m

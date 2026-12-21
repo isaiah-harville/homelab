@@ -11,7 +11,7 @@ spec:
   task: snapshot
   groups:
     - default
-  retain: 7
+  retain: 3
   concurrency: 2
   labels:
     schedule: daily

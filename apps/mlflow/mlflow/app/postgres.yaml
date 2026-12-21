@@ -31,7 +31,7 @@ spec:
     size: 10Gi
   inheritedMetadata:
     labels:
-      recurring-job-group.longhorn.io/default: enabled
+      recurring-job-group.longhorn.io/rolling: enabled
   resources:
     requests:
       cpu: 100m

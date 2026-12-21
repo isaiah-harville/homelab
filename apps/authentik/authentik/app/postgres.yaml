@@ -32,7 +32,7 @@ spec:
     size: 10Gi
   inheritedMetadata:
     labels:
-      recurring-job-group.longhorn.io/default: enabled
+      recurring-job-group.longhorn.io/rolling: enabled
   resources:
     requests:
       cpu: 100m
@@ -97,8 +97,7 @@ kind: ScheduledBackup
 metadata:
   name: authentik-postgres-nightly
 spec:
-  # CNPG uses six-field cron: seconds first. 01:30 daily, before the 02:15
-  # Longhorn snapshot window so the two do not contend for disk.
+  # CNPG uses six-field cron: seconds first. 01:30 daily.
   schedule: "0 30 1 * * *"
   backupOwnerReference: self
   cluster:

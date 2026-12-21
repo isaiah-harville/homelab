@@ -2,6 +2,9 @@
 # this cluster's own storage: a cluster-wide loss would take the backups with
 # it. Mirror the bucket to Cloudflare R2 every night, one way. `sync` also
 # removes what the source dropped, so barman's retention applies off-site too.
+# Whatever it removes or overwrites moves to seaweedfs-deleted/ instead, and
+# is kept until it is 45 days old: if SeaweedFS ever loses objects without an
+# error, the mirror would otherwise drop the only good copies the next night.
 apiVersion: batch/v1
 kind: CronJob
 metadata:
@@ -29,14 +32,14 @@ spec:
           containers:
             - name: sync
               image: docker.io/rclone/rclone:1.76.1 # {"$imagepolicy": "flux-system:rclone"}
+              command: [/bin/sh, -c]
               args:
-                - sync
-                - seaweedfs:backups
-                - r2:homelab-backups/seaweedfs-backups
-                - --fast-list
-                - --transfers=8
-                - --stats-one-line
-                - --stats=5m
+                - |
+                  set -e
+                  rclone sync seaweedfs:backups r2:homelab-backups/seaweedfs-backups \
+                    --backup-dir r2:homelab-backups/seaweedfs-deleted \
+                    --fast-list --transfers=8 --stats-one-line --stats=5m
+                  rclone delete r2:homelab-backups/seaweedfs-deleted --min-age 45d
               env:
                 # Source: SeaweedFS in this cluster.
                 - name: RCLONE_CONFIG_SEAWEEDFS_TYPE
