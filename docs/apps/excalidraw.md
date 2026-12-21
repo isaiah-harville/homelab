@@ -20,8 +20,9 @@ loss.
 
 The backend writes a SQLite backup daily at 04:00 UTC and keeps 14. They sit on
 the same volume, so they protect against a bad edit or deletion, not against
-losing the volume. Longhorn's three daily snapshots cover the same ground. See
-[Storage](../operations/storage.md) for the lack of an off-cluster backup target.
+losing the volume. The volume also keeps three daily Longhorn snapshots and is
+in the `offsite` group, so a weekly backup goes to Cloudflare R2. See
+[Backup and recovery](../operations/backups.md).
 
 ## Access
 

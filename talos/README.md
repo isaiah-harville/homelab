@@ -18,6 +18,8 @@ omni/patches/                Talos machine-config patches
   longhorn-root-disk.yaml      mount Longhorn path on a shared system disk
   longhorn-storage-node.yaml   label nodes eligible for Longhorn disk creation
   nvidia-gpu.yaml              load the NVIDIA kernel modules on GPU machines
+  flannel-network-policies.yaml  enforce NetworkPolicy (see docs/operations/network-policy.md)
+  otbr-host.yaml               label and configure the Thread border router node
 ```
 
 ## Bring-up
@@ -101,23 +103,27 @@ kubectl cluster-info                     # API responds
 
 ### 6. Bootstrap Flux and restore SOPS
 
-For a fresh cluster:
+Flux runs under the Flux Operator, which reconciles
+`clusters/homelab/flux-system/flux-instance.yaml`. On a fresh cluster, run this
+from the repo root:
 
 ```bash
-flux bootstrap github \
-  --owner=isaiah-harville \
-  --repository=homelab \
-  --branch=main \
-  --path=clusters/homelab \
-  --personal
-
+helm install flux-operator oci://ghcr.io/controlplaneio-fluxcd/charts/flux-operator \
+	-n flux-system --create-namespace
+flux create secret git flux-system -n flux-system \
+	--url=ssh://git@github.com/isaiah-harville/homelab
 kubectl -n flux-system create secret generic sops-age \
-  --from-file=age.agekey=/secure/path/age.agekey
+	--from-file=age.agekey=.agekey
+kubectl apply -f clusters/homelab/flux-system/flux-instance.yaml
 ```
 
-The age identity must match the recipient in `../.sops.yaml`. Restore it before
-the `infra` and `apps` Kustomizations reconcile. Keep an encrypted copy outside
-the cluster; the private identity is intentionally not stored in this repository.
+Add the public key that `flux create secret git` prints as a read-only deploy
+key on the GitHub repository.
+
+The age identity must match the recipient in `../.sops.yaml`. Its working copy is
+`.agekey` at the repo root, which is gitignored. Restore it before the `infra`
+and `apps` Kustomizations reconcile, and keep an encrypted copy outside the
+cluster.
 
 ```bash
 flux reconcile source git flux-system -n flux-system
@@ -162,12 +168,11 @@ version: **upgrading Talos requires a matching extension set**, or the modules
 fail to load. The `-lts` variants are the fallback if the production driver
 branch ever drops one of these GPUs.
 
-The cluster has no Kubernetes half today. No workload used either card, so
-the NVIDIA GPU operator was removed, and nodes advertise no `nvidia.com/gpu`.
-To schedule GPU work again, restore `infrastructure/gpu-operator/` and the
-`nvidia` HelmRepository from git history, with the driver and toolkit
-containers disabled. Its Node Feature Discovery labels the GPU machines, and
-it creates the `nvidia` RuntimeClass.
+Kubernetes doesn't schedule GPU work. The NVIDIA GPU operator isn't installed
+(`infrastructure/gpu-operator/` holds only its namespace), so nodes advertise
+no `nvidia.com/gpu`. To schedule GPU work, install the operator there with its
+driver and toolkit containers disabled. Its Node Feature Discovery labels the
+GPU machines, and it creates the `nvidia` RuntimeClass.
 
 Verify the driver:
 

@@ -1,102 +1,98 @@
 # Backup and recovery
 
-The recovery model separates management-plane state, Terraform state,
-Kubernetes secrets, and application data. They have different backup and
-restore paths.
+Omni's state, the Postgres databases, Longhorn volumes, Terraform state, and
+the SOPS key each have their own backup and restore path.
 
 ## Omni state
 
 Omni stores its embedded databases under the `data/` directory on its host.
 `omni-backup.timer` on the
 [CoreOS host](../omni-server/coreos/README.md#backups-and-restore) stops Omni and Dex
-every Sunday at 02:45 (and before any Omni upgrade), archives `data/`, the GPG
-key, TLS and `.env`, and encrypts the archive to the repo's age recipient. It
-keeps eight weeks on the host itself (`/var/lib/omni/backups/`), so copy one off
-the host before risky changes; the
+every Sunday at 02:45 and before any Omni upgrade. It archives `data/`, the GPG
+key, TLS and `.env`, and encrypts the archive to the repo's age recipient. The
+host keeps eight weeks of archives in `/var/lib/omni/backups/`, so copy one off
+the host before risky changes. The
 [CoreOS host runbook](../omni-server/coreos/README.md#backups-and-restore) has the restore
 steps.
 
-Omni also creates interval-based etcd snapshots in object storage. Snapshot
-creation is enabled in the Omni configuration and the cluster template.
+Omni also takes etcd snapshots of the cluster every 24 hours and writes them to
+the `backups` bucket in SeaweedFS. The Omni Terraform provider has no field for
+the cluster's backup configuration, so the S3 settings are applied with
+`omnictl` (see the [Omni runbook](../omni-server/README.md)).
 
-The pinned Terraform provider does not expose the cluster backup configuration.
-The S3 backup resource and interval are therefore configured with `omnictl`,
-while Terraform continues to manage the supported cluster fields.
+## Postgres databases
 
-## Authentik database
+Every CloudNativePG cluster (Authentik, Inquizitive, innerswings, MLflow,
+switchback-site, and Tail) backs up through the Barman Cloud plugin to the
+`backups` bucket in SeaweedFS, under `config/<cluster>`. Each one archives WAL
+continuously and takes a nightly base backup between 01:30 and 03:00, which
+together allow point-in-time recovery. Retention is `retentionPolicy: 30d` on
+each cluster's barman `ObjectStore`, and the plugin prunes its own backups.
 
-Authentik's Postgres is the one piece of application state that cannot be
-rebuilt from Git: users, groups, OIDC providers and flows exist only there.
-CloudNativePG backs it up to the `backups` bucket in SeaweedFS under
-`config/authentik-postgres` — continuous WAL archiving plus a nightly base
-backup at 01:30, which together give point-in-time recovery rather than a
-once-a-day image. Retention is `backup.retentionPolicy` on the Cluster, set to
-30 days; CNPG prunes its own backups.
+Authentik's database matters most: users, groups, OIDC providers and flows
+exist only there. Its backups have alerts in
+`apps/authentik/authentik/app/postgres-alerts.yaml`: `CNPGBackupFailing`,
+`CNPGNoRecentBackup` and `CNPGWALArchiveFailing`. Watch the WAL alert most
+closely. WAL archiving can break while nightly base backups keep succeeding,
+which leaves no point-in-time recovery between them.
+
+`seaweedfs-backup-prune` never deletes anything under `config/`. Deleting a WAL
+segment or base backup by age breaks the recovery chain that later backups
+depend on.
+
+## Longhorn volumes
 
 Volumes get a daily Longhorn snapshot unless their PVC is in the `rolling`
-group. CloudNativePG volumes, the book library, Prometheus and Loki are: barman
-already backs up the databases, and the rest can be fetched or rebuilt. The
-volumes that cannot be fetched again also get a weekly Longhorn backup to
-Cloudflare R2 (see "Off-site copies"); media files, model caches, Prometheus
-history and Orion's frames are left out of that.
-
-`seaweedfs-backup-prune` must never delete anything under `config/`. Removing a
-WAL segment or base backup by age breaks the recovery chain that the remaining
-backups depend on, so the CronJob explicitly ignores that prefix.
-
-Failures are alerted on rather than discovered later: `CNPGBackupFailing`,
-`CNPGNoRecentBackup` and `CNPGWALArchiveFailing` in
-`apps/authentik/authentik/app/postgres-alerts.yaml`. The WAL alert matters most — WAL
-archiving can break while nightly base backups keep succeeding, silently
-removing point-in-time recovery between them.
+group. CloudNativePG volumes, the book library, and Loki are in `rolling`, and
+`longhorn-single` volumes such as Prometheus and Alertmanager join it through
+their StorageClass. Barman already backs up the databases, and the rest can be
+fetched again or rebuilt. Volumes that can't be fetched again also get a weekly
+Longhorn backup to Cloudflare R2. Media files, model caches, Prometheus
+history and Orion's frames have no off-site copy. [Storage](storage.md)
+describes the recurring-job groups.
 
 ## Off-site copies
 
-SeaweedFS is itself backed by Longhorn volumes on these nodes, so on its own it
-covers application-level loss but not loss of the cluster or its disks. Two
-jobs copy state to Cloudflare R2 (bucket `homelab-backups`, credentials in
+SeaweedFS stores its data on Longhorn volumes on the same nodes. It covers
+application-level loss but not the loss of the cluster or its disks. Two jobs
+copy state to Cloudflare R2 (bucket `homelab-backups`, credentials in
 `infrastructure/longhorn-system/longhorn/app/longhorn-r2.sops.yaml`):
 
 | What | How | When |
 | --- | --- | --- |
 | Postgres base backups and WAL, Omni snapshots | `offsite-backup-sync` CronJob (rclone) mirrors the whole `backups` bucket to `seaweedfs-backups/` | nightly, 05:00 |
-| The 13 volumes labelled `recurring-job-group.longhorn.io/offsite` | Longhorn `weekly-backup` recurring job, to `longhorn/` | Sundays, 03:00 |
+| Volumes whose PVC has `recurring-job-group.longhorn.io/offsite: enabled` | Longhorn `weekly-backup` recurring job, to `longhorn/`, keeping four | Sundays, 03:00 |
 
 `sync` mirrors deletions too, so barman's 30-day retention applies off-site
 as well. Files it deletes or overwrites move to `seaweedfs-deleted/` and are
 kept until they are 45 days old, so objects SeaweedFS loses without an error
 can still be recovered from R2.
 
-A volume opts in through its PVC labels in Git. Longhorn keeps that membership
+A volume opts in through its PVC labels in Git. Longhorn keeps group membership
 on the Volume and never copies it from the PVC, so the hourly `offsite-labels`
-job propagates the labels; a volume labelled in Git but missing from the group
-is the failure to look for.
+job copies the PVC's groups onto its volume. Look for a volume that is labelled
+in Git but missing from the group when a backup is missing.
 
-Restoring is the reverse: a Longhorn backup restores to a new volume from the
-backup target, and a Postgres cluster restores with `bootstrap.recovery` as
-described in [Flux layout and moves](flux-layout.md).
+To restore, create a volume from the Longhorn backup on the backup target. To
+restore a Postgres cluster, use `bootstrap.recovery` as described in
+[Flux layout and moves](flux-layout.md).
 
-## Snapshot retention
+## Pruning the backups bucket
 
-Omni creates new objects but does not prune older S3 snapshots. The
-`seaweedfs-backup-prune` CronJob removes snapshots older than the configured
-retention window.
+Omni doesn't prune its S3 snapshots. The `seaweedfs-backup-prune` CronJob runs
+daily at 07:00 and deletes objects older than 76 hours everywhere in the
+`backups` bucket except `config/`.
 
-The CronJob walks the top-level prefixes of the `backups` bucket and prunes each
-one except `config/`. Omni writes its snapshots under a per-cluster UUID prefix,
-so this covers them; loose objects at the bucket root are not pruned.
+Omni's backup interval counts from the previous backup, not from a clock time.
+The prune schedule doesn't run right after a backup, so keep the age well above
+the 24-hour interval.
 
-The backup interval is relative to the previous backup rather than aligned to a
-wall-clock schedule. The pruning schedule is therefore a best-effort offset,
-not a guaranteed "run immediately after backup" time.
+To change retention:
 
-When changing retention:
-
-1. Update the age passed to `mc rm` in
+1. Change `--min-age` in
    `apps/seaweedfs/seaweedfs/app/backup-prune-cronjob.yaml`.
-2. Leave enough overlap to retain multiple usable snapshots.
-3. Verify the CronJob can authenticate to the backup bucket.
-4. Confirm recent snapshots remain after a manual job run.
+2. Leave enough overlap to keep several usable snapshots.
+3. Run the job by hand and confirm the recent snapshots remain.
 
 ## Home automation
 
@@ -110,15 +106,13 @@ The home-automation stack has five `longhorn-retain` PVCs:
   integrations, automations, scripts, scenes, and HomeKit pairing state.
 
 Restore them in that order: OTBR, Matter Server, Zigbee2MQTT, Mosquitto, then
-Home Assistant. Restore the Thread and Matter volumes from compatible recovery
-points; restoring only one can invalidate device commissioning state.
+Home Assistant. Restore the Thread and Matter volumes from matching recovery
+points. Restoring only one can invalidate device commissioning state.
 
-The default recurring-job group retains three daily Longhorn snapshots, and all
-five volumes are also in the `offsite` group, so a weekly copy lives in R2.
-Snapshots are the fast local recovery points; R2 is what survives losing the
-cluster. Export and protect the Thread dataset separately before an OTBR
-migration, and do not
-create a replacement Thread network during recovery.
+All five keep three daily Longhorn snapshots and are in the `offsite` group, so
+a weekly copy lives in R2. Snapshots are the fast local recovery points. R2 is
+what survives losing the cluster. Export the Thread dataset before an OTBR
+upgrade, and don't create a replacement Thread network during recovery.
 
 ## Terraform state
 
@@ -128,17 +122,18 @@ remains authoritative and the resources can be imported again. See the
 
 ## SOPS identity
 
-The age private key is not stored in Git. Keep an encrypted external copy and
-restore the `flux-system/sops-age` Secret before encrypted Flux
-Kustomizations reconcile.
+The age private key is not in Git. The working copy is `.agekey` at the repo
+root, which is gitignored. Keep an encrypted copy outside the cluster, and
+restore the `flux-system/sops-age` Secret before encrypted Flux Kustomizations
+reconcile.
 
 ## Recovery order
 
 1. Restore or start Omni: install the
    [CoreOS host](../omni-server/coreos/README.md) and `omni-restore` a host
    backup into it.
-2. Recreate the Talos cluster and obtain a kubeconfig.
+2. Recreate the Talos cluster and get a kubeconfig.
 3. Restore the SOPS age identity.
 4. Bootstrap or reconcile Flux.
-5. Restore application data where reconciliation alone is insufficient.
-6. Re-import Terraform resources if its Kubernetes state was lost.
+5. Restore application data that reconciliation can't rebuild.
+6. Import the Terraform resources again if their Kubernetes state was lost.

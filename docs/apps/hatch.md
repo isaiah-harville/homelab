@@ -22,12 +22,11 @@ workspaces run a privileged `dockerd` and image builds run unconfined. The
 chart's admission policies decide which pods there may do that, and Kata keeps
 that privilege inside the pod's VM.
 
-## Open gap: no NetworkPolicy enforcement
+## Network policy
 
-flannel doesn't enforce NetworkPolicy, so the chart's `hatch-workspaces` policy
-does nothing yet. Until Cilium lands (#150, waiting on Talos 1.15.0), a
-workspace can reach the Kubernetes API, every Service and pod, the nodes, and
-the LAN. Treat hatch as single-user until then: only the owner gets a `User`.
+kube-network-policies enforces the chart's `hatch-workspaces` NetworkPolicy.
+The enforcer fails open when its sidecar is down on a node. See
+[Network policy](../operations/network-policy.md).
 
 ## Reaching it
 
@@ -35,9 +34,8 @@ the LAN. Treat hatch as single-user until then: only the owner gets a `User`.
 traefik-internal's LoadBalancer `10.1.10.251` carries a TCP entrypoint on 2222
 that passes connections to the gateway Service. The tailnet's subnet route to
 `10.1.10.251/32` covers it. LAN DNS answers `*.int.harville.dev` with
-`10.1.10.251`. Public DNS doesn't (NXDOMAIN on 2026-12-12), so a tailnet device
-off the LAN needs an `A` record `hatch.int.harville.dev` (or
-`*.int.harville.dev`) to `10.1.10.251`, DNS only, in Cloudflare.
+`10.1.10.251`. Public DNS doesn't, so a tailnet device off the LAN needs the
+DNS setup in [Remote access](../operations/remote-access.md).
 
 Pin the gateway's host key once:
 
@@ -120,25 +118,26 @@ client for CLIs would need hatch to accept more than one audience.
 
 Agents in a workspace read credentials from the Secret `hatch-env-<user>`, one
 environment variable per key, if it exists. None is committed. To add the
-owner's, write it beside the chart and encrypt it before committing:
+user's, write it beside the chart and encrypt it before committing:
 
 ```bash
-cat > apps/hatch/hatch/app/hatch-env-isaiah.sops.yaml <<'YAML'
+user=<hatch user name>
+cat > apps/hatch/hatch/app/hatch-env-$user.sops.yaml <<YAML
 apiVersion: v1
 kind: Secret
 metadata:
-  name: hatch-env-isaiah
+  name: hatch-env-$user
   namespace: hatch
 type: Opaque
 stringData:
   ANTHROPIC_API_KEY: <key>
   GH_TOKEN: <token>
 YAML
-sops --encrypt --in-place apps/hatch/hatch/app/hatch-env-isaiah.sops.yaml
+sops --encrypt --in-place apps/hatch/hatch/app/hatch-env-$user.sops.yaml
 ```
 
 Then list it in `apps/hatch/hatch/app/kustomization.yaml`. Edit it later with
-`sops apps/hatch/hatch/app/hatch-env-isaiah.sops.yaml`. New SSH sessions see a
+`sops apps/hatch/hatch/app/hatch-env-<user>.sops.yaml`. New SSH sessions see a
 change within about a minute.
 
 ## Releases

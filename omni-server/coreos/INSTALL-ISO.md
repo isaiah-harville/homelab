@@ -40,7 +40,7 @@ cd omni-server/coreos
 Then confirm:
 
 - `host.env`: `INSTALL_DEVICE` is the disk to install to (`/dev/nvme0n1` on
-  the current Latitude). `OMNI_LAN_IP` is the address machines reach Omni
+  the current laptop). `OMNI_LAN_IP` is the address machines reach Omni
   on; UniFi must hand the host that address (a fixed IP for its MAC).
 - `versions.yaml`: the Omni version. When restoring a backup, it must match
   the version the backup came from.
@@ -110,7 +110,7 @@ diskutil eject /dev/diskN
    ssh core@10.1.10.88 sudo omni-health
    ```
 
-For the cutover or a recovery, restore Omni's state now
+For a recovery, restore Omni's state now
 ([README → Backups and restore](README.md#backups-and-restore)):
 
 ```bash

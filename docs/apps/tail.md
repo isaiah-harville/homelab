@@ -47,8 +47,7 @@ The wildcard certificate covers `verusdatum.dev` and `*.verusdatum.dev`.
   makes every saved integration token unreadable, so rotate it only with a plan
   to re-enter them.
 - Email is on: alerts, daily digests, and invites go out through Cloudflare's
-  SMTP (`smtp.mx.cloudflare.net`, the shared `cloudflare-smtp` token) from
-  `tail@harville.dev`. Sign-in is Authentik only, so Tail sends no password
+  SMTP (`smtp.mx.cloudflare.net`, the shared `cloudflare-smtp` token). Sign-in is Authentik only, so Tail sends no password
   resets; Authentik does.
 
 ## Checks

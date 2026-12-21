@@ -19,8 +19,8 @@ Mirror the Talos and Kubernetes pins in `talos/omni/cluster-template.yaml`.
    `omni-server/coreos/versions.yaml` and merge. On the Omni host
    `omni-sync` backs up, starts the new version and waits for Omni's and
    Dex's `/healthz`, daily or on `sudo systemctl start omni-sync`.
-   Read the release notes first: Omni refuses to start with a removed flag
-   (v1.14 removed `--auth-oidc-client-secret`, for example).
+   Read the release notes first: Omni refuses to start with a flag a release
+   removed.
 2. **Then Talos.** Change only `talos_version`. Omni rejects an update that
    changes Talos and Kubernetes together ("the Talos and Kubernetes versions
    cannot be updated at the same time"), and the apply fails without changing
@@ -72,13 +72,13 @@ the pin.
 
 ## Clients and the Terraform provider
 
-- **`omnictl` must match Omni's API.** Omni v1.11 moved its API to v3; an older
-  client fails with `client API version mismatch`. Upgrade `omnictl` with Omni
+- **`omnictl` must match Omni's API.** An older client fails with
+  `client API version mismatch`. Upgrade `omnictl` with Omni
   (`brew upgrade siderolabs/tap/omnictl`), and `talosctl` with Talos.
 - **The Terraform provider** (`terraform/omni/versions.tf`) has to speak the
   same API. Review its release notes on a bump and read the plan for any
-  replaced resource. Since `0.1.0-beta.0`, reference machine sets by `.id`;
-  `scripts/policy_omni.py` rejects `.name`.
+  replaced resource. Reference machine sets by `.id`: `.name` holds only the
+  short name, and `scripts/policy_omni.py` rejects it.
 
 ## Rollback
 

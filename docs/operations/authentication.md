@@ -2,12 +2,11 @@
 
 ## Headlamp access
 
-Headlamp is exposed only by the internal Traefik instance. It deliberately has
-no ForwardAuth middleware so an Authentik outage does not prevent the Headlamp
-login page from loading.
+Headlamp is exposed only by the internal Traefik instance. It has no
+ForwardAuth middleware, so its login page still loads when Authentik is down.
 
-Normal access uses Headlamp's native Authorization Code + PKCE flow with
-Authentik. Both Headlamp and Kubernetes use issuer
+Headlamp signs people in with Authentik through the Authorization Code flow
+with PKCE. Both Headlamp and Kubernetes use issuer
 `https://auth.harville.dev/application/o/headlamp/` and audience `headlamp`.
 Kubernetes maps the `groups` claim with an `oidc:` prefix; only
 `oidc:authentik Admins` is bound to `cluster-admin`.
@@ -16,51 +15,50 @@ If Authentik is unavailable, mint a short-lived break-glass token from an
 existing administrative kubeconfig and paste it into Headlamp:
 
 ```bash
-kubectl create token headlamp-break-glass -n apps --duration=15m
+kubectl create token headlamp-break-glass -n headlamp --duration=15m
 ```
 
 The break-glass ServiceAccount does not automount its token and no long-lived
 token Secret is stored. Do not enable Headlamp's
-`unsafeUseServiceAccountToken`: that would silently give every client able to
-reach the internal URL shared cluster-admin access.
+`unsafeUseServiceAccountToken`. It gives every client that reaches the internal
+URL cluster-admin access.
 
 ## Authentik availability
 
-Two stateless Authentik server replicas handle UI, API, OIDC, and the embedded
-proxy outpost. Two stateless worker replicas reconcile blueprints and process
-background tasks. Sessions, cache, configuration, and task coordination all
-live in PostgreSQL; Authentik does not use Redis. Both deployments use hard
-hostname anti-affinity, topology spreading, and a disruption budget retaining
-one replica.
+Two stateless Authentik server replicas handle the UI, API, OIDC, and the
+embedded proxy outpost. Two stateless worker replicas apply blueprints and run
+background tasks. Sessions, cache, configuration, and task coordination live in
+PostgreSQL. Authentik doesn't use Redis. Both deployments use required hostname
+anti-affinity, topology spreading, and a disruption budget that keeps one
+replica up.
 
-The `authentik-postgres` CloudNativePG cluster has three instances. PostgreSQL
-uses quorum synchronous replication (`ANY 1`) and required hostname
-anti-affinity, so an acknowledged write exists on the primary and at least one
-standby. Workloads may schedule on control-plane nodes.
+The `authentik-postgres` CloudNativePG cluster has three instances on separate
+nodes. It uses quorum synchronous replication (`ANY 1`) with
+`dataDurability: preferred`: a commit waits for one standby while a standby is
+up, and the primary keeps accepting writes when none is.
 
-Each instance has a retained 5 GiB Longhorn volume using the
-`longhorn-database` StorageClass. That class deliberately uses one block replica:
-PostgreSQL already maintains three independent copies, so Longhorn replication
-would otherwise amplify them to nine. The PVCs inherit Longhorn's default daily
-snapshot job. Those snapshots are local recovery points, not off-cluster disaster
-recovery backups.
+Each instance has a retained 10 GiB volume on the `longhorn-database`
+StorageClass, which keeps one Longhorn replica. PostgreSQL already keeps three
+copies, so Longhorn replicas would turn them into nine. The volumes are in the
+Longhorn `rolling` group, so they keep no snapshots. Barman backs the database
+up instead (see [Backup and recovery](backups.md)).
 
 ## Bootstrap and configuration ownership
 
 The `authentik-core` SOPS Secret bootstraps the built-in `akadmin` account with a
-Django password hash, an API token, and `admin@int.harville.dev`. Bootstrap
-values are consumed only when the database is first initialized. The mounted
-`Homelab` blueprint owns six proxy applications/providers, the Headlamp OIDC
-provider, its groups claim, and embedded-outpost assignments. Users and optional
-MFA factors are enrolled later through the UI.
+Django password hash, an API token, and an email address. Authentik reads these
+values only when it first initializes the database. The mounted `Homelab`
+blueprint owns the groups, the proxy applications and providers, the OIDC
+providers, the groups claim, and the embedded-outpost assignments. Users and
+MFA factors are enrolled through the UI.
 
 ## Recovery checks
 
 ```bash
-kubectl -n apps get pods -l app.kubernetes.io/instance=authentik -o wide
-kubectl -n apps get cluster.postgresql.cnpg.io authentik-postgres
+kubectl -n authentik get pods -l app.kubernetes.io/instance=authentik -o wide
+kubectl -n authentik get cluster.postgresql.cnpg.io authentik-postgres
 curl -fsS -o /dev/null -w '%{http_code}\n' \
-  https://webui.harville.dev/outpost.goauthentik.io/ping
+  https://grafana.harville.dev/outpost.goauthentik.io/ping
 curl -fsS https://auth.harville.dev/application/o/headlamp/.well-known/openid-configuration \
   | jq -e '.issuer == "https://auth.harville.dev/application/o/headlamp/"'
 ```
@@ -91,8 +89,7 @@ password", sets the new password, and signs them in. Five requests per five
 minutes are allowed per account.
 
 Mail goes out through Cloudflare's SMTP (`smtp.mx.cloudflare.net`, the shared
-`cloudflare-smtp` token) from `no-reply@harville.dev`, like Books and
-Alertmanager. The flow is `default-recovery-flow` in
+`cloudflare-smtp` token), like Books and Alertmanager. The flow is `default-recovery-flow` in
 `customization-blueprint.yaml.tpl`, built like authentik's
 `flows-recovery-email-verification` example.
 

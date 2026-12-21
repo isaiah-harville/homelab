@@ -1,21 +1,14 @@
 # Omni host on Fedora CoreOS
 
-An image-based replacement for the Ubuntu + Docker Compose Omni host
-([`omni-server/`](../README.md)). The whole host is
-one Butane file in git, rendered to Ignition with secrets from SOPS and
-installed from an ISO. Nothing is converged in place. To change the host,
-change git and reinstall. Omni's state lives on its own partition, which
-the reinstall keeps.
+The Omni host ([`omni-server/`](../README.md)) is one Butane file in git,
+rendered to Ignition with secrets from SOPS and installed from an ISO. Nothing
+is converged in place. To change the host, change git and reinstall. Omni's
+state lives on its own partition, which the reinstall keeps.
 
-Omni and Dex run as Docker containers from plain systemd units, with the
-same flags as the Docker Compose stack they replaced. That is Sidero's supported
-container-on-Linux path. Docker is FCOS's `moby-engine`, which ships in
-the OS; nothing is layered.
-
-**Status:** in production on 10.1.10.88 since 2026-11-25, replacing the
-Ubuntu Docker Compose host (see [the migration](#migration-from-the-compose-host-done-2026-11-25)).
-To install or change the host, follow
-[Build the install ISO](INSTALL-ISO.md).
+Omni and Dex run as Docker containers from plain systemd units, which is
+Sidero's supported container-on-Linux path. Docker is FCOS's `moby-engine`,
+which ships in the OS, so nothing is layered. To install or change the host,
+follow [Build the install ISO](INSTALL-ISO.md).
 
 ## Layout
 
@@ -47,17 +40,16 @@ build/                rendered output: contains secrets, gitignored
 | Omni | `omni.service`: `docker run --network host --cap-add NET_ADMIN --device /dev/net/tun`, image pinned by digest, `OMNI_AUTH_OIDC_CLIENT_SECRET` from root-only `/etc/omni/omni.env`, metrics on `127.0.0.1:2122` |
 | Dex | `dex.service` on 5556 (host network), `dex.yaml` uses `secretEnv`/`hashFromEnv`; started before Omni |
 | TLS | lego (Cloudflare DNS-01) in a container, `omni-cert-renew.timer` weekly; `omni-cert-deploy` installs a changed cert (key `root:1001 0640`, readable by Dex's uid) and restarts Omni and Dex |
-| Backups | `omni-backup.timer` weekly, plus one before every upgrade; same age-encrypted archive as the Compose host |
+| Backups | `omni-backup.timer` weekly, plus one before every upgrade, as an age-encrypted archive |
 | Day 2 | `omni-sync.timer` daily: reads `versions.yaml` from main, backs up, swaps images, checks `/healthz` |
 | Network boot | TFTP only (dnsmasq, no DHCP or DNS) serving an iPXE build with an embedded script and a menu that chains Talos from the Image Factory into Omni ([Network boot](#network-boot)) |
 | Firewall | nftables (FCOS has no firewalld): 10.1.0.0/16 to 22, 443, 5556, 8090, 8100, 50180/udp and 69/udp; anything on `siderolink`; everything else dropped (closes 2122 and 10000) |
 | SSH | keys only, `core` only; FCOS already disables passwords |
 | SELinux | Off (`selinux=0`); see [findings](#findings) |
 
-State on `omni-data` (`/var/lib/omni`) has the same layout as the Compose
-host's `omni-server/` directory: `data/` (etcd + SQLite), `secrets/omni.asc`
-and `omni-public.asc` (the GPG key that seals etcd), `certs/`, `.lego/` and
-`backups/`. That keeps backups interchangeable between the two hosts.
+State on `omni-data` (`/var/lib/omni`) holds `data/` (etcd and SQLite),
+`secrets/omni.asc` and `omni-public.asc` (the GPG key that seals etcd),
+`certs/`, `.lego/` and `backups/`.
 
 ## Network boot
 
@@ -99,11 +91,11 @@ UEFI PXE ──DHCP (UniFi: next-server = Omni host, file ipxe.efi)
   presets in its own Omni: `homelab-talos` with `PXE_EXTENSIONS`, and
   `homelab-talos-nvidia` adding `PXE_GPU_EXTENSIONS` (`host.env`; mirror
   `terraform/omni/locals.tf`). It then fills their Image Factory PXE URLs
-  into the template and installs the menu in the TFTP root. Since Omni 1.14
-  the join configuration is embedded in the schematic. The presets follow
+  into the template and installs the menu in the TFTP root. The join
+  configuration is embedded in the schematic. The presets follow
   Omni's default Talos version, so the network image stays current with no
   manual step. Machines that join the cluster get the cluster's Talos
-  version installed anyway. `omnictl` comes from Sidero's release matching
+  version installed. `omnictl` comes from Sidero's release matching
   the running Omni, checked against its `sha256sum.txt`.
 
   **The filled-in menu never goes into git:** anyone can read a schematic at
@@ -163,14 +155,11 @@ Docker for coreos-installer.
    Set the Dex break-glass password with
    `SOPS_AGE_KEY_FILE=~/Projects/homelab/.agekey ./set-dex-password.sh`
    (prompts; stores the bcrypt hash and the plaintext).
-   For a migration, copy `DEX_OMNI_CLIENT_SECRET` and the
-   `DEX_ADMIN_PASSWORD_HASH` from the old host's `.env`. This keeps the
-   break-glass password. The client secret could just as well be new.
    `omni_data_luks_key` must never change once a host uses it.
 
 2. Check `host.env`. `INSTALL_DEVICE` must be the target disk as the live ISO
    sees it (`lsblk`). `OMNI_LAN_IP` is the address machines' WireGuard
-   endpoint uses; keep 10.1.10.88 when replacing the current host.
+   endpoint uses; keep 10.1.10.88 when you replace the host.
 
 3. Build the install ISO and boot the machine from it, following
    [Build the install ISO](INSTALL-ISO.md):
@@ -209,9 +198,8 @@ own. A reinstall takes about as long as a reboot plus a minute.
 
 ## Upgrade Omni or Dex
 
-Patch releases arrive in `versions.yaml` via Flux image automation (the
-existing `omni-host` ImageUpdateAutomation already covers
-`./omni-server`). Minor releases are a deliberate edit there, after
+Patch releases arrive in `versions.yaml` through Flux image automation (the
+`omni-host` ImageUpdateAutomation covers `./omni-server`). Minor releases are a deliberate edit there, after
 reading Omni's release notes for removed flags. Either way nothing touches
 the host until `omni-sync` runs:
 
@@ -229,28 +217,23 @@ the host until `omni-sync` runs:
   databases on start. To go back, copy `images.env.prev` over `images.env`
   and `omni-restore` the `pre-upgrade` archive.
 
-Order still matters for Talos and Kubernetes:
+For Talos and Kubernetes, follow the order in
 [Upgrades](https://github.com/isaiah-harville/homelab/blob/main/docs/operations/upgrades.md). Upgrade `omnictl` alongside.
 
-**Sync vs. reinstall-on-change.** Both work. A reinstall for every image
-bump would mean a new ISO, console access and a reboot for each patch
-release. That is a lot of ceremony for a two-line change, and it couldn't
-be triggered from git without PXE. The sync timer keeps Flux's existing
-flow (bot commits a bump, the host applies it with a backup and a health
-check) and touches only `images.env`. **Recommendation: sync for image
-versions, reinstall for everything else.** Re-rendering the whole host
-from git on a timer would need the SOPS identity on the host, which is
-what this design avoids.
+Image versions sync, and everything else needs a reinstall. A reinstall for
+every image bump would mean a new ISO, console access and a reboot for each
+patch release. Re-rendering the whole host from git on a timer would need the
+SOPS identity on the host, which this design keeps off it.
 
 ## Backups and restore
 
 `omni-backup` stops Omni and Dex, tars `data secrets certs .lego` plus `.env`
-and `.lego-cf.env` (rebuilt from `/etc/omni` in the Compose format), and
+and `.lego-cf.env` (rebuilt from `/etc/omni`), and
 encrypts the archive to `BACKUP_AGE_RECIPIENT` (the repo's age recipient).
 Archives go to `/var/lib/omni/backups`, and those older than 56 days are
 pruned. It runs Sundays 02:45 UTC and before every upgrade.
-`sudo systemctl start omni-backup` takes one now. As before, copy archives
-off the host too.
+`sudo systemctl start omni-backup` takes one now. Copy archives off the host
+too.
 
 Restore keeps the age identity off the host by decrypting on your machine:
 
@@ -266,87 +249,9 @@ health. Secrets in the archive's `.env` aren't applied: `/etc/omni` comes
 from `secrets.sops.yaml`. Start the Omni version the backup came from,
 then upgrade.
 
-## Migration from the Compose host (done 2026-11-25)
-
-Kept as a record, and for restoring an old Compose-era archive.
-
-
-1. Pin `versions.yaml` to the version the old host runs (they share Flux's
-   bumps, so normally nothing to do).
-2. Create `secrets.sops.yaml` (above), reusing the old `.env` values if you
-   want the same admin password.
-3. On the old host: `sudo systemctl start omni-backup`, then copy the newest
-   archive off it. `backups/` is root-only, so stage it in your home first
-   (the names sort by time):
-
-   ```bash
-   ssh -t isaiah@10.1.10.88 'sudo install -m 0600 -o isaiah "$(sudo find /home/isaiah/homelab/omni-server/backups -name "omni-*.tar.gz.age" | sort | tail -1)" ~/'
-   scp 'isaiah@10.1.10.88:omni-*.tar.gz.age' ~/Projects/homelab/
-   ```
-
-   Then stop the stack (`docker compose down`). From here, management is
-   down until step 5; the cluster keeps running.
-4. Install the new host on the same IP (10.1.10.88) and hostnames, so
-   machines' SideroLink endpoint and DNS stay valid. On the same hardware
-   the install wipes the Ubuntu disk, so check you have the archive first.
-5. Restore: `age -d -i <identity> omni-<stamp>.tar.gz.age | ssh core@<host>
-   sudo omni-restore -`. Machines reconnect over SideroLink within a minute
-   or two; check `omnictl get links`.
-6. Retire the Compose files (done: `compose.yaml`, `dex.yaml` and
-   `.env.example` are gone; Flux's setters now only touch `versions.yaml`).
-
-## Validation
-
-Done in QEMU on an Apple Silicon Mac (aarch64 FCOS and Talos, HVF,
-swtpm vTPM). Nothing touched the production host or cluster. The QEMU
-harness has since been removed from the repo; it is in git history as
-`omni-server/coreos/test/` (commit 819c1aa) if a change to storage,
-encryption or Ignition needs testing again before a production reinstall.
-
-Each step ran against the real `omni.bu`, with test-only differences:
-- a `.test` domain with a throwaway CA and pre-seeded certificate;
-- the machine API over plain `grpc://`, since Talos in maintenance mode
-  can't trust a private CA;
-- an initial service account for `omnictl`;
-- Zincati held until its own step;
-- throwaway age-encrypted secrets.
-
-"Marker" means an Omni user created before the step, and a joined Talos VM
-whose SideroLink `Link` had to come back as `connected: true`.
-
-| Step | Result |
-|------|--------|
-| Install from the auto-installing ISO (FCOS 44.20261023.3.1) | Root and `omni-data` encrypted. `/var/lib/omni` mounted. GPG key and tools image created. Dex, then Omni, healthy |
-| Talos VM joins over SideroLink (Talos 1.13.12) | `Link` connected, machine in maintenance mode |
-| Reboot | New boot ID, healthy, marker user and Talos link intact |
-| Reinstall from the ISO, keeping `omni-data` | Installer saved partition 5. Ignition reused partition, LUKS and XFS. Same GPG key, marker user present, Talos reconnected |
-| Zincati update 44.20261023.3.1 to 45.20261030.3.1 (latest stable) | Staged, rebooted, healthy, state intact. The production window then parsed as "next window at 4:30 on Sun (UTC)" |
-| `omni-sync` patch upgrade, Omni v1.13.2 to v1.13.3 | Tag-only ref resolved and pinned by digest, `pre-upgrade` backup written, Omni restarted, both `/healthz` OK; second run "up to date" |
-| `omni-sync` minor upgrade to v1.14.0 (the repo's real `versions.yaml`) | Same, Omni reports `backendversion: v1.14.0`, state intact |
-| Restore an archive made by the Compose host's backup script (the former playbook's `omni-backup.sh.j2`, rendered unchanged, run against a Compose stack of Omni 1.14.0) | `omni-restore -` brought up the old instance on FCOS. Its users and GPG key, Omni 1.14.0 healthy on the restored etcd |
-| FCOS `omni-backup` + `omni-restore -i` round trip | Same top-level layout and `.env` format as the Compose host's archive. A user created after the backup was gone after the restore |
-| Talos 1.14.7 (latest) joins the restored instance | Connected |
-| lego against a local Pebble ACME server (in place of Let's Encrypt + Cloudflare) | Certificate issued into `.lego/`. `omni-cert-deploy` installed it (key `root:1001 0640`) and restarted Dex and Omni |
-| Firewall | 5556 and 8090 reachable from the allowed CIDR; 10000 and 2122 dropped (time out). Omni 1.14 binds metrics to loopback and nothing on 10000 |
-| Network boot: host side (reinstall on FCOS 45) | `pxe-setup` built `ipxe.efi` on first boot from the pinned iPXE commit. `pxe-tftp` (dnsmasq, DNS off, single port) served `ipxe.efi` and `boot.ipxe` to a TFTP client through the firewall. a script created both presets and generated the menu (now `pxe-menu` on the host does this) |
-| Network boot: blank UEFI VM, empty disk | Firmware PXE → `ipxe.efi` → embedded `dhcp` → `tftp://<server>/boot.ipxe` → menu (default entry) → HTTPS Image Factory → Talos 1.14.7 with `iscsi-tools` + `util-linux-tools` in Omni, connected, maintenance mode. The NVIDIA entry's URL was generated but not booted (no GPU in the lab) |
-
-The Mac can't bind 69/udp without root, so in the boot test QEMU's own
-DHCP/TFTP handed the VM the `ipxe.efi` and `boot.ipxe` just fetched from
-the host's TFTP server (byte-identical). The host's TFTP serving was
-checked separately with a real TFTP client. In production the machines
-talk to the host directly; UniFi's DHCP is the only piece the lab didn't
-exercise.
-
-Not tested: a real Let's Encrypt + Cloudflare issuance (no token in the
-test, and it would have touched the production DNS zone), a browser login
-through Dex (Omni does fetch Dex's discovery document at startup, so TLS and
-names work), and x86_64 hardware (the VMs were aarch64; all images are
-multi-arch).
-
 ## Findings
 
-Things that didn't work at first, and are now handled in the config:
+Constraints the config works around:
 
 - **Ignition matches partitions by number, not label.** Without
   `number: 5`, a reinstall created a second `omni-data` partition in a 1 MiB
@@ -361,34 +266,28 @@ Things that didn't work at first, and are now handled in the config:
   Ignition stopped the boot on the size mismatch. `resize: true` lets it grow
   the partition; it can never shrink it.
 - **SELinux blocks Omni.** Under enforcing, a container may not
-  inotify-watch Omni's userspace WireGuard socket. The host now boots with
+  inotify-watch Omni's userspace WireGuard socket. The host boots with
   `selinux=0`. Exempting only Omni (`--security-opt label=disable`) also
-  works (tested as Podman's `SecurityLabelDisable`), if you'd rather keep
-  SELinux for the rest.
-- **Fedora 44 dropped `/etc/pki/tls/certs/ca-bundle.crt`.** The bundle is
-  `/etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem`. That replaces the
-  Compose host's hand-copied `certs/ca.pem` and follows OS updates.
+  works, if you'd rather keep SELinux for the rest.
+- **Fedora 44 has no `/etc/pki/tls/certs/ca-bundle.crt`.** The config uses
+  `/etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem`, which follows OS
+  updates.
 - **Docker won't create missing bind-mount sources** under the data
   partition: `tmpfiles.d` creates them each boot.
 - **The production host is a laptop run with its lid closed.** CoreOS's
-  logind would suspend it on boot. Found on the real host, not in the VMs:
-  the lid handling there was a hand edit the playbook never recorded.
+  logind would suspend it on boot, so the config ignores the lid switch.
 - **Certificate issuance needs public DNS for its checks.** On the real
   host, lego created its Cloudflare challenge record but waited for it
   through the LAN's split-horizon DNS, which answers `int.harville.dev`
-  itself, and timed out. `--dns.resolvers 1.1.1.1:53` fixes it (tested
-  against Let's Encrypt staging on the host). The VM tests used a local CA,
-  so they couldn't catch this.
-- **FCOS has no firewalld** (the task asked for it). The rules are plain
-  nftables, loaded by FCOS's `nftables.service`, without layering a
+  itself, and timed out. `--dns.resolvers 1.1.1.1:53` fixes it.
+- **FCOS has no firewalld.** The rules are plain nftables, loaded by FCOS's `nftables.service`, without layering a
   package.
 - **FCOS has no age, and only Docker's deprecated legacy builder.** The
   `omni-tools` image (Alpine + age + gnupg) is made with `docker run` +
   `docker commit` on first boot instead of a Dockerfile.
-- **Docker vs Podman.** Podman quadlets also worked (an earlier iteration).
-  Podman is FCOS's first-class engine, and Fedora has discussed dropping
-  `moby-engine` from FCOS before. If that happens, the units convert back
-  to quadlets almost line for line.
+- **Docker, not Podman.** Podman is FCOS's first-class engine, and Fedora
+  has discussed dropping `moby-engine`. If that happens, the units convert
+  to Podman quadlets almost line for line.
 
 - **The ISO's embedded Ignition is capped at 256 KiB (compressed).** A
   1.1 MB `ipxe.efi` can't ride along, and even the 300 KB `snponly.efi`
@@ -396,23 +295,8 @@ Things that didn't work at first, and are now handled in the config:
   inputs, once, onto `omni-data`.
 - **iPXE's default HTTPS trust rejected the Image Factory** (see Network
   boot): the build embeds the Mozilla roots instead.
-- **A failing `iseq` ends an iPXE script** unless followed by `||`. The
-  menu's first version aborted on "Result too large" (ipxe.org/46022085).
-
-Test-environment only (no change to the host config):
-
-- Omni needs SNI: clients must use its hostname, not an IP.
-- Talos in maintenance mode can't trust a private CA. For a plaintext
-  machine API, the SideroLink URL must be `grpc://`: Talos still tries TLS
-  with the `http://` URL Omni advertises when it has no machine-API cert.
-  Production uses Let's Encrypt, so it is unaffected.
-- QEMU's user network offers IPv6, so iPXE preferred the factory's AAAA
-  record, and the Mac had no IPv6 route out ("Network unreachable"). The
-  PXE VM runs with `ipv6=off`. On the LAN this only matters if machines get
-  IPv6 addresses without IPv6 connectivity.
-- On Apple Silicon (HVF) QEMU's TPM needs `ppi=off`. A UEFI-booted Talos VM
-  needs `virtio-rng-pci`, or it blocks on entropy. Direct kernel boot has
-  no SMBIOS, so Talos never registers.
+- **A failing `iseq` ends an iPXE script** unless followed by `||`
+  ("Result too large", ipxe.org/46022085).
 
 ## The production host
 

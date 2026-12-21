@@ -9,19 +9,16 @@ cluster lifecycle; Talos provides the control-plane VIP.
 file in [`coreos/`](coreos/README.md). That README covers how the host works,
 upgrades, backups and restore, network boot and the findings behind it.
 [Build the install ISO](coreos/INSTALL-ISO.md) is the step-by-step for
-installing or changing it. Omni and Dex run there as Docker containers. A Docker
-Compose stack on Ubuntu, configured by an Ansible playbook, ran Omni until
-the cutover on 2026-11-25; both are gone from the repo.
+installing or changing it. Omni and Dex run there as Docker containers.
 
-Authentik deliberately does not front Omni or Dex: logging in must keep working
-when the cluster is down. Dex's static `admin@int.harville.dev` account is the
-break-glass login; its password is in `coreos/secrets.sops.yaml`
-(`dex_admin_password`).
+Authentik doesn't front Omni or Dex, because signing in must keep working when
+the cluster is down. Dex's static account is the break-glass login. Its
+password is `dex_admin_password` in `coreos/secrets.sops.yaml`.
 
 ## Ports
 
-All allowed from 10.1.0.0/16 only (nftables on the host); everything else,
-including Omni's metrics on 2122, is closed to the LAN.
+nftables on the host allows these from 10.1.0.0/16 only, plus SSH on 22.
+Everything else, including Omni's metrics on 2122, is closed to the LAN.
 
 | Port  | Purpose                        |
 |-------|--------------------------------|
@@ -74,9 +71,9 @@ There are two kinds, and they cover different things:
 ### etcd → S3 (SeaweedFS)
 
 Omni runs with `--etcd-backup-s3`. The bucket and credentials come from an
-`EtcdBackupS3Configs` resource, and the schedule from the cluster's
-`backupConfiguration` (set in `terraform/omni/cluster.tf`, mirrored in
-`talos/omni/cluster-template.yaml`):
+`EtcdBackupS3Configs` resource, and the 24-hour interval from the cluster's
+`backupConfiguration` in `talos/omni/cluster-template.yaml`. The Terraform
+provider has no field for it. Apply the S3 settings with `omnictl`:
 
 ```bash
 cat <<EOF | omnictl apply -f -
@@ -96,9 +93,11 @@ EOF
 
 The `omni-backup` SeaweedFS identity (scoped to `Read/Write/List/Tagging` on
 the `backups` bucket only) lives in
-`apps/seaweedfs/seaweedfs/app/seaweedfs-s3-config.sops.yaml`. Backups land
-under `s3://backups/omni/...`; list them with
-`omnictl etcd-backup list --cluster homelab` (or the Omni UI's Backups tab).
+`apps/seaweedfs/seaweedfs/app/seaweedfs-s3-config.sops.yaml`. Omni writes the
+snapshots under its own prefix in the `backups` bucket. List them with
+`omnictl etcd-backup list --cluster homelab` or in the Omni UI's Backups tab.
+`seaweedfs-backup-prune` deletes them after 76 hours (see
+[Backup and recovery](https://github.com/isaiah-harville/homelab/blob/main/docs/operations/backups.md)).
 
 **Restore:** `omnictl cluster template sync` a template with the target
 cluster's `id` sourced from the backup, or use the Omni UI's "Restore from

@@ -14,7 +14,7 @@ infrastructure/<namespace>/
 
 The root `infra` Kustomization (`clusters/homelab/infra`) applies only the
 namespaces and the per-component Kustomizations, so one unhealthy component
-no longer holds up changes to the rest. Ordering that matters is expressed with
+doesn't hold up changes to the rest. Ordering that matters is expressed with
 `dependsOn` in each `ks.yaml` (for example `issuers` waits for `cert-manager`,
 `metallb-config` for `metallb`).
 

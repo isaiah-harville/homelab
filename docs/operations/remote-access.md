@@ -9,11 +9,13 @@ get two things, and nothing else on the LAN:
   tailnet policy grants them. Nobody holds a kubeconfig token.
 - **Internal web apps** (`*.int.harville.dev`) through the `homelab-ingress`
   subnet router, which advertises only `10.1.10.251/32`, the traefik-internal
-  LoadBalancer. Public DNS already resolves `*.int.harville.dev` to that address,
-  so no split DNS is needed. Most apps sit behind Authentik ForwardAuth, so a
-  friend also needs an Authentik account in the right group. The route is to the
-  whole ingress, though, and some hosts have no ForwardAuth: `homepage` is
-  open to every tailnet member, `s3` needs access keys, and
+  LoadBalancer. LAN DNS resolves `*.int.harville.dev` to that address, but
+  public DNS doesn't, so a device off the LAN needs a resolver that does: a
+  Tailscale split-DNS entry for `int.harville.dev`, or a DNS-only Cloudflare
+  record. Most apps sit behind Authentik ForwardAuth, so a friend also needs an
+  Authentik account in the right group. The route is to the whole ingress,
+  though, and some hosts have no ForwardAuth: `homepage` and `grafana` are
+  open to every tailnet member (Grafana read-only), `s3` needs access keys, and
   `mlflow` and `headlamp` sign in through their own OIDC.
 
 Omni is not involved. Its sign-in is the Dex break-glass login and it is not
@@ -45,7 +47,7 @@ yourself: `kubectl -n tailscale rollout restart deploy/operator`.
 `view` excludes Secrets but includes ConfigMaps, pod specs (and their plain
 environment values) and pod logs. Treat viewers as trusted with that.
 
-There is deliberately no cluster-wide edit group. The built-in `edit` role
+There is no cluster-wide edit group. The built-in `edit` role
 reads Secrets, including `flux-system/sops-age`, which decrypts every secret in
 this public repository. To let a friend change things, give them a namespace of
 their own and a `RoleBinding` to `edit` for a group such as `tailnet:<friend>`.
@@ -226,6 +228,6 @@ EOF
 Don't check these groups with `kubectl auth can-i --as`: the Omni kubeconfig's
 proxy drops impersonation headers, so it answers for your own admin identity.
 
-From a tailnet device off the LAN: `kubectl get nodes` through the
-`homelab-k8s` context, and `curl -I https://grafana.int.harville.dev` returns a
+From a tailnet device off the LAN, `kubectl get nodes` works through the
+`homelab-k8s` context, and `curl -I https://longhorn.int.harville.dev` returns a
 redirect to Authentik.

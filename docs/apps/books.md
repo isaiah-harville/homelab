@@ -18,7 +18,7 @@ before CWA starts, on every pod start. Git wins: changes made in CWA's admin UI
 to the mail server or to eReader addresses are reset on the next restart.
 
 - **Mail server:** the `SMTP_*` env on the initContainer in
-  `app/deployment.yaml` (Cloudflare Email, `books@harville.dev`). The password
+  `app/deployment.yaml` (Cloudflare Email, sender `SMTP_FROM`). The password
   is the SOPS-encrypted `cloudflare-smtp` token, encrypted into `app.db` with
   CWA's own key.
 - **Recipients:** `app/kindle-recipients.sops.yaml`, a JSON map from Shelfmark
@@ -43,13 +43,14 @@ CWA's or Shelfmark's admin pages.
    address under the same page.
 5. **Approve the sender.** In *their* Amazon account: Content & Devices →
    Preferences → Personal Document Settings → Approved Personal Document E-mail
-   List → add `books@harville.dev`. Amazon silently drops mail from any sender
-   not on that list, so skipping this looks exactly like a delivery bug.
+   List → add the sender address, `SMTP_FROM` in `app/deployment.yaml`. Amazon
+   drops mail from any sender not on that list without telling anyone, so
+   skipping this step looks like a delivery bug.
 6. **Add them to the recipients secret** from the main checkout (worktrees have
    no `.agekey`):
 
    ```bash
-   export SOPS_AGE_KEY_FILE=~/Projects/homelab/.agekey
+   export SOPS_AGE_KEY_FILE=$PWD/.agekey
    sops apps/media/books/app/kindle-recipients.sops.yaml
    ```
 
@@ -58,7 +59,7 @@ CWA's or Shelfmark's admin pages.
    list (for example a Kindle and the Kindle app):
 
    ```json
-   {"anna": "anna_xyz@kindle.com", "sam": ["sam_1@kindle.com", "sam_2@kindle.com"]}
+   {"reader1": "reader1_xyz@kindle.com", "reader2": ["reader2_a@kindle.com", "reader2_b@kindle.com"]}
    ```
 
    The value must stay valid JSON. Before committing, check it still decrypts
@@ -95,8 +96,8 @@ no address and auto-send off.
   look for the auto-send task. "too large" means the file is over the 18 MiB
   cap. No task at all means the book was not in a folder named after a
   recipient: check `/cwa-book-ingest/` and the username in the recipients file.
-  A task that succeeded with nothing on the Kindle almost always means
-  `books@harville.dev` is not an approved sender in that Amazon account.
+  A task that succeeded with nothing on the Kindle almost always means the
+  `SMTP_FROM` address is not an approved sender in that Amazon account.
 - **A setting changed in CWA's UI went back.** Expected: mail settings and
   eReader addresses are owned by Git and re-applied on every restart.
 
@@ -104,7 +105,7 @@ no address and auto-send off.
 
 Everything below emails the homelab alert address through Alertmanager, again
 when it clears. Rules are in `app/monitoring.yaml`; the Grafana dashboard is
-**Homelab / Books** (`grafana.int.harville.dev`).
+**Homelab / Books** in Grafana.
 
 | Alert | Fires when | First thing to check |
 | --- | --- | --- |
@@ -180,7 +181,7 @@ IRC transfers only download (they never upload), unlike torrents, which seed.
 Shelfmark runs in Universal search mode with Hardcover as the metadata
 provider, pinned by the `SEARCH_MODE` and `METADATA_PROVIDER` environment
 variables. Searches query Hardcover first and look for releases only when a
-user opens a book, so a slow or blocked release source no longer stalls the
+user opens a book, so a slow or blocked release source doesn't stall the
 search page. `RELEASE_SEARCH_TIMEOUT` caps one release search at 90 seconds
 instead of the default 300. Environment values override the admin UI.
 

@@ -40,43 +40,37 @@ The load balancer keeps its own session. Removing someone from the group stops
 new sign-ins, but an open session lasts until the listener rule's session
 timeout.
 
-## Setting the client secret
+## Rotating the client secret
 
 The client secret is one random value stored in two places: the SOPS Secret
 `verus-previews-oidc` here, which Authentik reads as
 `VERUS_PREVIEWS_OIDC_CLIENT_SECRET`, and the GitHub secret
 `AUTHENTIK_PREVIEW_CLIENT_SECRET` in both the `preview` and `staging`
-environments of `Verus-Datum/site`. The HelmRelease marks the variable optional, so Authentik
-runs without it; until it is set, the provider's secret is empty and sign-in
-from a preview or staging fails.
+environments of `Verus-Datum/site`. Authentik reads the variable only when it
+imports the blueprint.
 
-1. From the repository root, run this. It generates the value, writes the
-   encrypted Secret without ever writing it in plain text, and prints the next
-   command. It never prints the value.
+1. From the repository root, run this. It generates a new value and writes the
+   encrypted Secret without writing the value in plain text or printing it:
 
    ```bash
-   f=apps/authentik/authentik/app/verus-previews-oidc.sops.yaml; s=$(openssl rand -hex 32) && printf 'apiVersion: v1\nkind: Secret\nmetadata:\n  name: verus-previews-oidc\ntype: Opaque\nstringData:\n  client-secret: "%s"\n' "$s" | sops --encrypt --input-type yaml --output-type yaml --filename-override "$f" /dev/stdin > "$f"; unset s; grep -q 'client-secret: ENC\[' "$f" && echo "Encrypted $f. Add it to the kustomization, then copy the value to GitHub without printing it:" && for e in preview staging; do echo "  sops --decrypt --extract '[\"stringData\"][\"client-secret\"]' $f | gh secret set AUTHENTIK_PREVIEW_CLIENT_SECRET --env $e --repo Verus-Datum/site"; done
+   export SOPS_AGE_KEY_FILE=$PWD/.agekey
+   f=apps/authentik/authentik/app/verus-previews-oidc.sops.yaml; s=$(openssl rand -hex 32) && printf 'apiVersion: v1\nkind: Secret\nmetadata:\n  name: verus-previews-oidc\ntype: Opaque\nstringData:\n  client-secret: "%s"\n' "$s" | sops --encrypt --input-type yaml --output-type yaml --filename-override "$f" /dev/stdin > "$f"; unset s
    ```
 
-2. In `apps/authentik/authentik/app/kustomization.yaml`, replace the comment
-   about `verus-previews-oidc.sops.yaml` with this entry:
+2. Copy the value to both GitHub environments without printing it. `gh` must be
+   signed in as an admin of `Verus-Datum/site`:
 
-   ```yaml
-     - verus-previews-oidc.sops.yaml
+   ```bash
+   for e in preview staging; do
+   	sops --decrypt --extract '["stringData"]["client-secret"]' "$f" \
+   		| gh secret set AUTHENTIK_PREVIEW_CLIENT_SECRET --env "$e" --repo Verus-Datum/site
+   done
    ```
 
-3. Run the two `sops --decrypt ... | gh secret set ...` commands it printed,
-   one for `preview` and one for `staging`. The
-   decrypt needs the age key
-   (`export SOPS_AGE_KEY_FILE=~/Projects/homelab/.agekey`), and `gh` must be
-   signed in as an admin of `Verus-Datum/site`.
-4. Change the `Last:` date in the comment above `verus-previews-provider` in
+3. Change the `Last:` date in the comment above `verus-previews-provider` in
    `blueprint.yaml`. Reloader restarts Authentik when that ConfigMap changes,
-   so it starts with the new variable and imports the blueprint again.
-   Creating the Secret alone restarts nothing. Commit the three files and open
-   a PR.
-
-To rotate the secret, run the same steps again.
+   so Authentik starts with the new variable and imports the blueprint again.
+   Changing the Secret alone restarts nothing. Commit both files and open a PR.
 
 ## Checks
 
@@ -84,6 +78,6 @@ To rotate the secret, run the same steps again.
 # The provider answers for the previews' issuer
 curl -s https://auth.harville.dev/application/o/verus-previews/.well-known/openid-configuration | jq .issuer
 
-# Authentik's server has the variable once the Secret exists
+# The Secret Authentik reads
 kubectl -n authentik get secret verus-previews-oidc
 ```

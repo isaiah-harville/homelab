@@ -1,7 +1,7 @@
 # Homelab
 
-GitOps repo for managing the homelab cluster: a **Talos Linux** cluster managed by
-a self-hosted **Omni**, with **Flux** reconciling the k8s layer.
+GitOps repo for the homelab cluster. A self-hosted Omni manages the Talos Linux
+machines, and Flux reconciles the Kubernetes layer.
 
 ## Layout
 
@@ -34,8 +34,8 @@ plane) then [`talos/README.md`](talos/README.md) (cluster).
 
 ## Documentation
 
-The project documentation is built with [Zensical](https://zensical.org) and
-includes the repository READMEs as its runbooks and component guides:
+The documentation site is built with [Zensical](https://zensical.org). It
+includes the repository READMEs as runbooks:
 
 ```bash
 uv sync
@@ -43,42 +43,26 @@ uv run python scripts/generate_reference.py
 uv run zensical serve
 ```
 
-## Storage (Longhorn)
+## Storage
 
-Distributed block storage across the nodes, configured via Helm values in
-`infrastructure/longhorn-system/longhorn/app/helmrelease.yaml`:
-
-- `defaultDataPath: /var/mnt/longhorn` + `storageReservedPercentageForDefaultDisk: 30`
-  — dedicated disks use a Talos `UserVolumeConfig`; intentionally selected
-  single-disk nodes use the root-disk mount patch. Every storage node also needs
-  `longhorn-storage-node.yaml`.
-- `defaultReplicaCount: 3` with strict anti-affinity puts one replica on each
-  node, so **any single node can fail with no data loss** and volumes stay
-  redundant during the outage.
-- The default recurring-job group keeps seven daily snapshots and runs a weekly
-  filesystem trim.
-- `longhorn-retain` is available for new critical PVCs that should survive
-  accidental claim deletion.
+Longhorn provides block storage on the nodes. Volumes keep three replicas by
+default, one per node, so any single node can fail without data loss. Daily
+snapshots and weekly off-site backups to Cloudflare R2 are described in
+[Storage](docs/operations/storage.md) and [Backup and recovery](docs/operations/backups.md).
 
 ## Monitoring
 
-The kube-prometheus-stack deployment keeps Prometheus data for 30 days on a
-25 GiB `longhorn-retain` volume and Alertmanager state on a 5 GiB retained
-volume. Grafana retains its database on the existing 10 GiB Longhorn claim,
-uses Authentik proxy identity instead of a separate password, and declaratively
-provisions Kubernetes, node, pod, Longhorn, and Traefik dashboards. Operational
-details are in the monitoring runbook under `docs/operations/`.
+kube-prometheus-stack runs Prometheus, Alertmanager and Grafana. Prometheus
+keeps 15 days of metrics. Alertmanager emails warnings and critical alerts.
+See [Monitoring](docs/operations/monitoring.md).
 
 ## Validation
 
-Run the same repository checks used locally before committing:
+Run the repository check before committing. CI runs the same checks:
 
 ```bash
-uvx pre-commit run --all-files
-terraform -chdir=terraform/omni fmt -check -recursive
+scripts/check.sh
 ```
-
-GitHub Actions also lints YAML and renders the cluster Kustomizations.
 
 ## Devcontainer
 

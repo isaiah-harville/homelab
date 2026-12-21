@@ -1,57 +1,63 @@
 # Monitoring
 
 `kube-prometheus-stack` supplies Prometheus, Alertmanager, Grafana,
-kube-state-metrics, node-exporter, Kubernetes recording rules, alerts, and its
-curated Kubernetes dashboards.
+kube-state-metrics, node-exporter, and the Kubernetes recording and alerting
+rules. Loki stores logs, which Alloy ships.
 
 ## Storage and retention
 
-- Prometheus retains 15 days, capped at 18 GB, on a 25 GiB
+- Prometheus keeps 15 days, capped at 18 GB, on a 25 GiB
   `longhorn-single` claim: one copy, no snapshots. Losing a node loses the
-  history, which is acceptable for metrics.
-- Alertmanager retains five days of notification and silence state on a 5 GiB
+  history, which is fine for metrics.
+- Alertmanager keeps five days of notification and silence state on a 5 GiB
   `longhorn-single` claim.
-- Grafana uses the existing 10 GiB
-  `kube-prometheus-stack-grafana-longhorn` claim. Dashboards listed in Helm
-  values are provisioned again on every deployment, so they do not depend only
+- Loki keeps 14 days of logs on a 10 GiB `longhorn-single` claim.
+- Grafana uses the 10 GiB `kube-prometheus-stack-grafana-longhorn` claim.
+  Provisioned dashboards load again on every deployment, so they don't depend
   on the Grafana database.
 
 The Prometheus and Alertmanager claims are created by their StatefulSets.
 
-## Authentication
+## Access
 
-`grafana.int.harville.dev` is protected by the Authentik ForwardAuth middleware.
-Authentik returns `X-authentik-email`, `X-authentik-name`, and
-`X-authentik-groups`; Grafana's auth-proxy mode uses `X-authentik-email` as the
-user identity and creates the user on first access. Grafana's login form is
-disabled. The chart-generated admin
-credential remains internal because the dashboard sidecar uses it to call
-Grafana's provisioning API; it is no longer hard-coded or presented as a
-second user login.
+Grafana has two routes:
 
-Authenticated homelab users receive the Grafana organization Admin role. The
-Grafana pod also has an ingress NetworkPolicy allowing port 3000 only from the
-internal Traefik and monitoring namespaces. Do not expose its ClusterIP through
-an ingress that omits Authentik.
+- `grafana.int.harville.dev`, on the internal Traefik, gives anonymous
+  read-only (Viewer) access. Its middleware strips the `X-authentik-*`
+  headers, so a LAN client can't pose as an Authentik user, and sends
+  `/login` to the dashboard list.
+- `grafana.harville.dev`, on the public Traefik, sits behind the Authentik
+  ForwardAuth middleware. Grafana's auth-proxy mode takes the user from
+  `X-authentik-email` and creates the account on first visit. Every signed-in
+  user gets the organization Admin role.
 
-## Dashboard coverage
+Grafana's login form is off. The chart-generated admin credential stays
+internal: the dashboard sidecar uses it to call Grafana's provisioning API.
+A NetworkPolicy admits port 3000 only from the two Traefik namespaces and
+`monitoring`. Don't add a route to Grafana that skips Authentik and keeps the
+identity headers.
 
-The chart's default dashboards cover Kubernetes control-plane health, resource
-usage, workloads, namespaces, nodes, and system components. Additional pinned
-dashboards are provisioned for:
+## Dashboards
 
-- Kubernetes global, namespace, node, and pod views: Grafana IDs 15757–15760.
-- Longhorn capacity, volume, node, replica, and engine health: Grafana ID 16888.
-- Traefik entrypoint, router, service, request, response-code, and latency
-  metrics: Grafana ID 17346.
+The chart's default dashboards are off. The Helm values add pinned
+Grafana.com dashboards for what the Homelab set doesn't cover:
+
+- Kubernetes global, namespace, and pod views: IDs 15757, 15758, and 15760.
+- Traefik entrypoints, routers, services, response codes, and latency: ID 17346.
+
+The **Homelab** folder holds the repository's own dashboards, from the JSON
+files in `infrastructure/monitoring/kube-prometheus-stack/app/dashboards/`:
+books, logs, node health, services, and storage health. An app can ship its
+own dashboard as a ConfigMap labelled `grafana_dashboard: "1"` in any
+namespace.
 
 Both Traefik releases enable Prometheus ServiceMonitors and router labels.
 Longhorn's HelmRelease supplies its ServiceMonitor.
 
 Dashboard IDs and revisions are pinned in
-`infrastructure/monitoring/kube-prometheus-stack/app/helmrelease.yaml`. Review a dashboard before
-changing its revision; a newer Grafana.com revision is external code and may
-change queries or required metrics.
+`infrastructure/monitoring/kube-prometheus-stack/app/helmrelease.yaml`. Review a
+dashboard before changing its revision. A newer Grafana.com revision is
+external code and may change queries or required metrics.
 
 ## Alerts
 
