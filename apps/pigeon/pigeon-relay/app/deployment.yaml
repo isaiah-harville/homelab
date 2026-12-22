@@ -52,6 +52,30 @@ spec:
           env:
             - name: PIGEON_RELAY_ADDR
               value: 0.0.0.0:8080
+            # traefik-public's pods. networkpolicy.yaml keeps every other pod
+            # in this range out, since each could claim any client address.
+            - name: PIGEON_TRUSTED_PROXY_IP
+              value: 10.244.0.0/16
+            # Sized with the memory limit below; change them together.
+            - name: PIGEON_RELAY_MAX_CONNECTIONS
+              value: "1024"
+            - name: PIGEON_RELAY_MAX_INBOUND_BYTES
+              value: "33554432"
+            - name: PIGEON_RELAY_MAX_OUTBOUND_BYTES
+              value: "33554432"
+            - name: PIGEON_RELAY_MAX_TOTAL_BYTES
+              value: "134217728"
+            - name: PIGEON_GROUP_MAX_TOTAL_BYTES
+              value: "67108864"
+            - name: PIGEON_COORDINATOR_MAX_TOTAL_BYTES
+              value: "33554432"
+            # Sized with the 2Gi volume: a full one stops the relay.
+            - name: PIGEON_RELAY_BLOB_TOTAL_BYTES
+              value: "805306368"
+            - name: PIGEON_RELAY_BLOB_SCOPE_BYTES
+              value: "268435456"
+            - name: PIGEON_WELCOME_DROP_MAX_TOTAL_BYTES
+              value: "268435456"
             - name: PIGEON_COORDINATOR_MLDSA65_SEED_HEX
               valueFrom:
                 secretKeyRef:
@@ -88,7 +112,7 @@ spec:
               memory: 32Mi
             limits:
               cpu: 100m
-              memory: 128Mi
+              memory: 512Mi
       volumes:
         - name: relay-state
           persistentVolumeClaim:
