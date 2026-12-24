@@ -1,4 +1,4 @@
-required-version = "0.5.1"
+required-version = "0.6.0"
 exclude = [
   "/.sops.yaml",
   "*.sops.yaml",

@@ -15,7 +15,6 @@ import json
 import os
 import secrets
 import sqlite3
-import sys
 from base64 import urlsafe_b64decode
 from pathlib import Path
 
@@ -58,14 +57,16 @@ def load_recipients() -> dict[str, str]:
     """Map lowercase username to a comma-separated list of eReader addresses."""
     raw = json.loads(RECIPIENTS_FILE.read_text() or "{}")
     if not isinstance(raw, dict):
-        sys.exit("[cwa-config] recipients must be a JSON object of user -> address(es)")
+        raise ValueError("recipients must be a JSON object of user -> address(es)")
     recipients = {}
     for user, addresses in raw.items():
         if isinstance(addresses, str):
             addresses = [addresses]
-        cleaned = [a.strip() for a in addresses if a and a.strip()]
+        if not isinstance(addresses, list) or not all(isinstance(a, str) for a in addresses):
+            raise ValueError(f"recipient {user!r} needs an address or a list of addresses")
+        cleaned = [a.strip() for a in addresses if a.strip()]
         if not cleaned or not all("@" in a for a in cleaned):
-            sys.exit(f"[cwa-config] recipient {user!r} needs at least one email address")
+            raise ValueError(f"recipient {user!r} needs at least one email address")
         recipients[user.strip().lower()] = ",".join(cleaned)
     return recipients
 
@@ -141,7 +142,6 @@ def main() -> None:
 if __name__ == "__main__":
     try:
         main()
-    except BaseException as error:
+    except (KeyError, OSError, ValueError, sqlite3.Error) as error:
         log(f"ERROR: settings NOT applied, CWA keeps its previous ones: {error!r}")
         log("ERROR: Kindle delivery may be wrong until this is fixed; see docs/apps/books.md")
-    sys.exit(0)
