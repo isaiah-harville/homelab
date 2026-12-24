@@ -35,7 +35,7 @@ jobs:
           version: v1.38.0
 
       - name: Check
-        uses: Harville-Labs/xfmt@0000000000000000000000000000000000000000  # v0.5.1
+        uses: Harville-Labs/xfmt@5444fb1de48b755bf379d62e58d2c31fb635fa96  # v0.5.1
 
   omni-coreos:
     name: Omni CoreOS host config
