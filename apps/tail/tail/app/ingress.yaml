@@ -1,6 +1,4 @@
 ---
-# Standalone rather than the chart's (ingress.enabled=false), like every other
-# public app, so the shared TLS store and websecure entrypoint apply.
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:

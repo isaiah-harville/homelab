@@ -89,15 +89,8 @@ spec:
               value: 480h
             - name: FIREWALL_INPUT_PORTS
               value: "8080"
-            # The default health check resolves a hostname, so it fails when DNS
-            # itself is the problem — which is exactly what stalled Prowlarr for
-            # 22 hours. Check a literal address instead.
             - name: HEALTH_TARGET_ADDRESSES
               value: 1.1.1.1:443
-            # Leave gluetun's DNS alone: pointing DNS_ADDRESS at a public
-            # resolver replaces the pod's resolver and cluster names
-            # (radarr, qbittorrent) stop resolving. The liveness probe below
-            # is what recovers a tunnel whose DNS has died.
             - name: TZ
               value: America/Chicago
             - name: OPENVPN_USER
@@ -124,9 +117,6 @@ spec:
                 - healthcheck
             periodSeconds: 10
             failureThreshold: 3
-          # Last resort: if the tunnel is still unhealthy after ~10 minutes of
-          # gluetun's own reconnects, restart the container so it starts over
-          # with a freshly chosen server.
           livenessProbe:
             exec:
               command:

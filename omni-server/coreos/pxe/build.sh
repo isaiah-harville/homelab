@@ -1,8 +1,4 @@
 #!/usr/bin/env bash
-# Build ipxe.efi on a workstation, the same way the Omni host does, to test
-# or inspect it.
-#
-#   pxe/build.sh <x86_64|arm64> <default-server-ip> <output.efi>
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 image=$(sed -nE 's/^[[:space:]]*ipxe-build:[[:space:]]*([^[:space:]#]+).*/\1/p' "$here/../versions.yaml")

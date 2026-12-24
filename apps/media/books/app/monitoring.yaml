@@ -1,13 +1,4 @@
 ---
-# Monitoring for books.harville.dev (Shelfmark + Calibre-Web-Automated).
-# Every alert here is emailed by Alertmanager; see docs/apps/books.md
-# "Monitoring and alerts" for what each one means and how to debug it.
-#
-# Uptime: blackbox-exporter fetches each URL every minute.
-# - public: the full path a reader uses (DNS, traefik-public, TLS, Shelfmark).
-#   /api/health is exempt from Shelfmark's OIDC login.
-# - shelfmark / calibre: the Services directly, so an alert says which side
-#   broke (ingress vs app).
 apiVersion: monitoring.coreos.com/v1
 kind: Probe
 metadata:
@@ -38,7 +29,6 @@ spec:
     - name: books
       rules:
         - alert: BooksSiteDown
-          # Five consecutive failed probes; a pod restart takes ~1-2 minutes.
           expr: probe_success{job="books"} == 0
           for: 5m
           labels:
@@ -53,7 +43,6 @@ spec:
               and the Homelab / Books dashboard.
 
         - alert: BooksProbesMissing
-          # Without this, a broken blackbox-exporter would silence BooksSiteDown.
           expr: absent(probe_success{job="books"})
           for: 15m
           labels:
@@ -91,7 +80,6 @@ spec:
               shows the last crash.
 
         - alert: BooksDownloaderUnavailable
-          # Shelfmark's torrent path needs both; IRC keeps working without them.
           expr: |
             kube_deployment_status_replicas_available{namespace="media", deployment=~"prowlarr|qbittorrent"} < 1
           for: 15m
@@ -103,8 +91,6 @@ spec:
               {{ $labels.deployment }} has had no available pod for 15 minutes.
               Shelfmark's Prowlarr tab will fail; the IRC tab still works.
 ---
-# Log-based alerts, evaluated by Loki's ruler (see
-# infrastructure/monitoring/loki). These cover failures no metric shows.
 apiVersion: v1
 kind: ConfigMap
 metadata:

@@ -16,97 +16,39 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  yaml-lint:
-    name: YAML Lint
+  xfmt:
+    name: xfmt
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Lint YAML
-        uses: ibiqlik/action-yamllint@2576378a8e339169678f9939646ee3ee325e845c # v3
-        with:
-          file_or_dir: .
-          config_file: .yamllint
-
-  render:
-    name: Render (${{ matrix.path }})
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        path:
-          - clusters/homelab/apps
-          - clusters/homelab/infra
-          - clusters/homelab/flux-system
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Setup kubectl
-        uses: azure/setup-kubectl@bda439f5f36b99b262ebdcd3613869bddb064c8e # v5.2.0
-        with:
-          version: v1.38.0
-
-      - name: Render manifests
-        run: kubectl kustomize "${{ matrix.path }}" >/dev/null
-
-  render-components:
-    name: Render apps and infrastructure
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Setup kubectl
-        uses: azure/setup-kubectl@bda439f5f36b99b262ebdcd3613869bddb064c8e # v5.2.0
-        with:
-          version: v1.38.0
-
-      # clusters/homelab/{apps,infra} only render the per-component Flux
-      # Kustomizations, so render each component's own directory too.
-      - name: Render every app and infrastructure component
-        run: |
-          set -e
-          for ks in $(find apps infrastructure -name ks.yaml | sort); do
-            echo "::group::$(dirname "$ks")"
-            kubectl kustomize "$(dirname "$ks")/app" >/dev/null
-            echo "::endgroup::"
-          done
-
-  policy:
-    name: Repository policy
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
 
       - name: Install uv
-        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
         with:
           enable-cache: true
           python-version: "3.12"
 
-      - name: Check policy
-        run: uv run --locked python scripts/check_policy.py
+      - name: Setup kubectl
+        uses: azure/setup-kubectl@bda439f5f36b99b262ebdcd3613869bddb064c8e  # v5.2.0
+        with:
+          version: v1.38.0
 
-      - name: Lint scripts
-        run: |
-          uv run --locked ruff check scripts
-          uv run --locked ruff format --check scripts
+      - name: Check
+        uses: Harville-Labs/xfmt@5444fb1de48b755bf379d62e58d2c31fb635fa96  # v0.5.1
 
   omni-coreos:
     name: Omni CoreOS host config
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
 
-      - name: Install shellcheck and skopeo
+      - name: Install skopeo
         run: |
-          if ! command -v shellcheck >/dev/null || ! command -v skopeo >/dev/null; then
+          if ! command -v skopeo >/dev/null; then
             sudo apt-get update -qq
-            sudo apt-get install -y -qq shellcheck skopeo
+            sudo apt-get install -y -qq skopeo
           fi
 
       - name: Check

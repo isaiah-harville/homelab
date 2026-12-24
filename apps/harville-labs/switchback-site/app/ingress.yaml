@@ -5,8 +5,6 @@ metadata:
   name: switchback-site-limits
   namespace: harville-labs
 spec:
-  # Every signed-in Switchback polls for policy every few minutes; this is far
-  # above that and still stops scraping and brute force.
   rateLimit:
     average: 240
     period: 1m
@@ -21,8 +19,6 @@ metadata:
   name: switchback-site-sign-in-limits
   namespace: harville-labs
 spec:
-  # Sign-in emails, link redemption, and SSO callbacks: a person needs a
-  # handful per hour.
   rateLimit:
     average: 10
     period: 1m
@@ -82,7 +78,6 @@ spec:
                 name: switchback-site
                 port:
                   name: http
-          # Sign-in link redemption and single sign-on callbacks (Better Auth).
           - path: /api/auth
             pathType: Prefix
             backend:
@@ -97,8 +92,6 @@ metadata:
   name: switchback-site-moved
   namespace: harville-labs
 spec:
-  # The console moved from switchback.harville.ai to app.switchback.sh. Keep old
-  # bookmarks and links working; the path and query carry over.
   redirectRegex:
     regex: '^https?://switchback\.harville\.ai/(.*)$'
     replacement: https://app.switchback.sh/${1}

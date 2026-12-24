@@ -1,9 +1,6 @@
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  # The demo's own manifests (inference API and frontend), from its repo. The
-  # `opendiagnostics` Kustomization that applies this file also owns the GitRepository
-  # and the Ingress.
   name: opendiagnostics-upstream
   namespace: flux-system
 spec:
@@ -12,14 +9,10 @@ spec:
   prune: true
   targetNamespace: opendiagnostics
   wait: true
-  # The inference API downloads every published checkpoint (about 2.3 GB on the first start)
-  # and loads the models on CPU before it reports ready; its startup probe allows 30 minutes.
   timeout: 30m
   sourceRef:
     kind: GitRepository
     name: opendiagnostics
-  # Pinned by Flux image automation (infrastructure/flux-system/image-automation/app/
-  # opendiagnostics.yaml) to the newest build of the app repo's main.
   images:
     - name: ghcr.io/isaiah-harville/opendiagnostics-serve
       newTag: 20261129055611-b48d83f # {"$imagepolicy": "flux-system:opendiagnostics-serve:tag"}

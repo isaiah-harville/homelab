@@ -1,5 +1,3 @@
-# Gitless image updates for the Python helper in qBittorrent.
-# The provider is the one defined with Longhorn.
 ---
 apiVersion: fluxcd.controlplane.io/v1
 kind: ResourceSet

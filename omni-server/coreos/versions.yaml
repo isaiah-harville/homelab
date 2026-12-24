@@ -1,17 +1,6 @@
-# Images the CoreOS Omni host runs. render.sh pins them into the Ignition
-# config; on a running host, omni-sync.timer reads this file from main and
-# applies changes (backup first, then health checks).
-#
-# Flux image automation (infrastructure/flux-system/image-automation) bumps
-# omni and dex patch releases here as tag@digest (digestReflectionPolicy on
-# their ImagePolicies). omni-sync still resolves a tag-only ref if one
-# appears.
-# Minor versions are a deliberate edit: Omni releases remove flags.
 images:
   omni: ghcr.io/siderolabs/omni:v1.15.1@sha256:b2a2ce111a75663c37e64f2c2014f3885ce7bdcc7fce4935cb84aed03ebdf94d # {"$imagepolicy": "flux-system:omni"}
   dex: ghcr.io/dexidp/dex:v2.46.1@sha256:65b72ca0f4b0bf6d4ada84ec21da8851782563404ac7b8f926923d27ceced9ab # {"$imagepolicy": "flux-system:dex"}
   lego: docker.io/goacme/lego:v5.10.3@sha256:0fa29493509862be957ae838f71b1694dc62f57bd39deedad339b9d62d43bbf3
-  # Base of the local omni-tools image (age, gnupg) used by backups.
   tools: docker.io/library/alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
-  # Builds the network-boot iPXE on the host (pxe/build-ipxe.sh).
   ipxe-build: docker.io/library/debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0

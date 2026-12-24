@@ -10,8 +10,5 @@ spec:
   layerSelector:
     mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
     operation: copy
-  # 0.x: a minor bump may need migration review, so stay within one minor.
-  # The -0 lower bound also takes release candidates (v0.1.0-rc.N); the final
-  # 0.1.0 supersedes them.
   ref:
     semver: ">=0.1.0-0 <0.2.0"

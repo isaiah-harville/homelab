@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import re
 import sys
+import tomllib
 from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any
@@ -14,12 +15,9 @@ WILDCARD_SECRET = "harville-wildcard-shared-tls"
 
 
 def vendored() -> set[Path]:
-    ignore = yaml.safe_load((ROOT / ".yamllint").read_text())["ignore"]
-    return {
-        Path(line)
-        for line in ignore.splitlines()
-        if line and not line.startswith("#") and "*" not in line
-    }
+    excluded = tomllib.loads((ROOT / "xfmt.toml").read_text())["exclude"]
+    paths = {Path(entry.removeprefix("/")) for entry in excluded if entry.startswith("/")}
+    return {path for path in paths if path.parts[0] in MANIFEST_ROOTS}
 
 
 def of_kind(documents: Documents, kind: str) -> Iterator[tuple[Path, Document]]:
@@ -193,8 +191,7 @@ def kustomize_files(directory: Path) -> set[Path]:
         *(patch["path"] for patch in spec.get("patches", []) if "path" in patch),
         *(
             file.rpartition("=")[2]
-            for generator in spec.get("configMapGenerator", [])
-            + spec.get("secretGenerator", [])
+            for generator in spec.get("configMapGenerator", []) + spec.get("secretGenerator", [])
             for file in generator.get("files", [])
         ),
     ]
@@ -368,9 +365,7 @@ RULES: tuple[Callable[[Documents], Iterator[Violation]], ...] = (
 def main() -> int:
     documents = list(manifests())
     violations = [
-        (rule.__name__, path, message)
-        for rule in RULES
-        for path, message in rule(documents)
+        (rule.__name__, path, message) for rule in RULES for path, message in rule(documents)
     ]
     for rule_name, path, message in violations:
         print(f"{path}: [{rule_name}] {message}")

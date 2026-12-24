@@ -1,6 +1,3 @@
-# Gitless image updates for the Python helper on the Longhorn Kustomization.
-# The provider is shared with media-stack and qbittorrent, which apply after
-# this component. OCIArtifactTag re-reads the tag digest every reconcile.
 ---
 apiVersion: fluxcd.controlplane.io/v1
 kind: ResourceSetInputProvider
@@ -12,8 +9,6 @@ metadata:
 spec:
   type: OCIArtifactTag
   url: oci://docker.io/library/python
-  # 3.15.x-alpine only. The -alpine suffix is a semver prerelease, so the
-  # range has to include prereleases or every tag is dropped.
   filter:
     semver: ">=3.15.0-0 <3.16.0-0"
     includeTag: '^3\.15\.[0-9]+-alpine$'

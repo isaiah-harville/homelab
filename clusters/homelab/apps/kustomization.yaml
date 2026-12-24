@@ -1,8 +1,4 @@
 ---
-# Each namespace folder holds its Namespace and one Flux Kustomization per
-# app (ks.yaml); those apply the app itself, with their own health checks.
-# Secrets shared by apps in different namespaces live in ./secrets and are
-# copied where they're needed by reflector.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:

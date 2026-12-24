@@ -1,0 +1,32 @@
+required-version = "0.5.1"
+exclude = [
+  "/.sops.yaml",
+  "*.sops.yaml",
+  "secrets/",
+  "sops/",
+  "/infrastructure/cnpg-system/cnpg-barman-plugin/app/plugin-barman-cloud.yaml",
+  "/infrastructure/agent-sandbox-system/agent-sandbox/app/sandbox-with-extensions.yaml",
+  "/omni-server/coreos/files/etc/zincati.toml",
+]
+provided-packages = ["cryptography", "werkzeug"]
+
+[[check]]
+name = "kustomizations-build"
+message = "`kubectl kustomize` can't build this folder, so Flux can't apply it."
+paths = ["/apps/", "/clusters/", "/infrastructure/", "/scripts/build-kustomizations.sh"]
+timeout = 120
+run = "scripts/build-kustomizations.sh"
+
+[[check]]
+name = "policy"
+paths = [
+  "/apps/",
+  "/clusters/",
+  "/docs/",
+  "/infrastructure/",
+  "/omni-server/",
+  "/scripts/",
+  "/terraform/",
+  "/xfmt.toml",
+]
+run = "uv run --locked python scripts/check_policy.py"

@@ -43,9 +43,7 @@ class QBittorrentClient:
         self.password = password
         self.timeout = timeout
         cookie_jar = http.cookiejar.CookieJar()
-        self.opener = urllib.request.build_opener(
-            urllib.request.HTTPCookieProcessor(cookie_jar)
-        )
+        self.opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cookie_jar))
 
     def _url(self, path):
         return f"{self.base_url}{path}"
@@ -66,9 +64,7 @@ class QBittorrentClient:
 
     def list_torrents(self, category):
         query = urllib.parse.urlencode({"category": category})
-        request = urllib.request.Request(
-            self._url(f"/api/v2/torrents/info?{query}"), method="GET"
-        )
+        request = urllib.request.Request(self._url(f"/api/v2/torrents/info?{query}"), method="GET")
         with self.opener.open(request, timeout=self.timeout) as response:
             return json.load(response)
 
@@ -112,9 +108,6 @@ if __name__ == "__main__":
     try:
         sys.exit(main())
     except (URLError, TimeoutError, ConnectionError) as exc:
-        # qBittorrent being down (its VPN sidecar restarting, say) is not this
-        # job's failure: it alerts on its own, and cleanup retries tomorrow.
-        # Failing here just raised a KubeJobFailed alert, and an email.
         print(f"qBittorrent is unreachable ({exc}); skipping this run")
         sys.exit(0)
     except Exception as exc:

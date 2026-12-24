@@ -1,8 +1,4 @@
 ---
-# Ships logs to Loki: every container's stdout/stderr and the cluster's
-# Kubernetes Events. It reads both through the Kubernetes API rather than
-# from /var/log/pods on each node, so it runs as one ordinary Deployment with
-# no hostPath mounts or privileges.
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:

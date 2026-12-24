@@ -21,9 +21,6 @@ spec:
         fsGroup: 1000
         fsGroupChangePolicy: OnRootMismatch
       initContainers:
-        # Writes CWA's mail server and per-user Kindle addresses into app.db
-        # from Git and SOPS secrets before CWA starts (CWA has no env support
-        # for them). See scripts/cwa_config.py and docs/apps/books.md.
         - name: cwa-config
           image: ghcr.io/crocodilestick/calibre-web-automated:v4.0.8 # {"$imagepolicy": "flux-system:calibre-web-automated"}
           imagePullPolicy: IfNotPresent
@@ -46,8 +43,6 @@ spec:
               value: api_token
             - name: SMTP_FROM
               value: books@harville.dev
-            # Cloudflare rejects messages over 25 MiB including base64 overhead
-            # (~4/3), so cap raw attachments at 18 MiB for a clear error in CWA.
             - name: SMTP_MAX_ATTACHMENT_BYTES
               value: "18874368"
             - name: SMTP_PASSWORD_FILE
@@ -166,15 +161,10 @@ spec:
               value: hardcover
             - name: RELEASE_SEARCH_TIMEOUT
               value: "90"
-            # Anna's Archive gates search behind a DDoS-Guard challenge the
-            # built-in bypasser can't solve, so the Direct Download tab only
-            # times out and delays Prowlarr results. Torrents via Prowlarr only.
             - name: DIRECT_DOWNLOAD_ENABLED
               value: "false"
             - name: BOOKS_OUTPUT_MODE
               value: folder
-            # One folder per Shelfmark user. CWA auto-sends a book from
-            # /cwa-book-ingest/<user>/ only to the CWA user of that name.
             - name: INGEST_DIR
               value: /books/{User}
             - name: CALIBRE_WEB_URL
@@ -188,16 +178,10 @@ spec:
                 secretKeyRef:
                   name: media-auth
                   key: PROWLARR_API_KEY
-            # Prowlarr indexer IDs 1 (The Pirate Bay) and 4 (Knaben), the only
-            # ones that return ebooks. Searching every indexer waits on the
-            # movie/TV ones (LimeTorrents hangs), so cap each search at 30s.
             - name: PROWLARR_INDEXERS
               value: "1,4"
             - name: PROWLARR_INDEXER_TIMEOUT
               value: "30"
-            # IRCHighway #ebooks: the largest ebook-focused source reachable
-            # without an invite. Shelfmark asks its search bot, then fetches
-            # the file over outbound DCC. The nick must be unique on the network.
             - name: IRC_SERVER
               value: irc.irchighway.net
             - name: IRC_PORT

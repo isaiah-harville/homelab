@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Runs after every lego run (omni-cert-renew ExecStartPost). Installs the
-# certificate where Omni and Dex read it if it changed, then restarts them.
 set -euo pipefail
 . /usr/local/lib/omni/omni-lib.sh
 
@@ -12,8 +10,6 @@ if cmp -s "$src.crt" "$dst/server-chain.pem" && cmp -s "$src.key" "$dst/server-k
 fi
 install -d -m 0750 -o root -g "$DEX_GID" "$dst"
 install -m 0644 -o root -g root "$src.crt" "$dst/server-chain.pem"
-# Readable by Dex (gid 1001), not by everyone.
 install -m 0640 -o root -g "$DEX_GID" "$src.key" "$dst/server-key.pem"
 log "installed a new certificate"
-# --no-block: on first boot Omni and Dex are still waiting for this unit.
 systemctl --no-block try-restart dex.service omni.service

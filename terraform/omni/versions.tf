@@ -8,7 +8,6 @@ terraform {
     }
   }
 
-  # Rationale and recovery: ../../docs/decisions/terraform-state.md.
   backend "kubernetes" {
     secret_suffix = "omni-homelab"
     namespace     = "arc-runners"

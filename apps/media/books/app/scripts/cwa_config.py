@@ -25,12 +25,13 @@ from werkzeug.security import generate_password_hash
 CONFIG_DIR = Path(os.environ.get("CWA_CONFIG_DIR", "/config"))
 APP_DB = CONFIG_DIR / "app.db"
 KEY_FILE = CONFIG_DIR / ".key"
-RECIPIENTS_FILE = Path(os.environ.get("KINDLE_RECIPIENTS_FILE", "/run/secrets/kindle/recipients.json"))
+RECIPIENTS_FILE = Path(
+    os.environ.get("KINDLE_RECIPIENTS_FILE", "/run/secrets/kindle/recipients.json")
+)
 SMTP_PASSWORD_FILE = Path(
     os.environ.get("SMTP_PASSWORD_FILE", "/run/secrets/books-smtp/cloudflare-smtp-token")
 )
 
-# CWA's mail_use_ssl values: 0 none, 1 STARTTLS, 2 SSL/TLS.
 SSL_MODES = {"none": 0, "starttls": 1, "ssl": 2}
 
 
@@ -104,8 +105,6 @@ def apply_recipients(db: sqlite3.Connection, recipients: dict[str, str]) -> None
             )
             log(f"auto-send on for existing user {name}")
             continue
-        # A delivery-only account: nobody knows its password, and it has no
-        # roles, so it exists only so CWA has a name to route auto-send to.
         db.execute(
             """
             INSERT INTO user (
@@ -130,12 +129,9 @@ def apply_recipients(db: sqlite3.Connection, recipients: dict[str, str]) -> None
 
 def main() -> None:
     if not APP_DB.exists():
-        # CWA creates app.db on its first start; the next restart configures it.
         log(f"{APP_DB} does not exist yet; skipping until CWA has initialised it")
         return
     recipients = load_recipients()
-    # One transaction: either every setting lands or none does, so a failure
-    # never leaves CWA half-configured.
     with sqlite3.connect(APP_DB, timeout=30) as db:
         apply_mail_settings(db)
         apply_recipients(db, recipients)
@@ -143,15 +139,9 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    # Fail soft. This container shares a pod with CWA and Shelfmark, so a
-    # non-zero exit would keep the whole books site down (for example after a
-    # CWA upgrade changes app.db's schema, or a typo in the recipients file).
-    # Instead, log loudly and let CWA start with its last good settings;
-    # only Kindle delivery is affected. Check with:
-    #   kubectl -n media logs deploy/books -c cwa-config
     try:
         main()
-    except BaseException as error:  # noqa: BLE001 - includes sys.exit from validation
+    except BaseException as error:
         log(f"ERROR: settings NOT applied, CWA keeps its previous ones: {error!r}")
         log("ERROR: Kindle delivery may be wrong until this is fixed; see docs/apps/books.md")
     sys.exit(0)

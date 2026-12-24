@@ -5,7 +5,6 @@ metadata:
   name: tail
 spec:
   interval: 30m
-  # The migrations hook waits for the CloudNativePG cluster on a first install.
   timeout: 15m
   install:
     crds: CreateReplace
@@ -27,14 +26,12 @@ spec:
     secretKey:
       existingSecret: tail-secret-key
 
-    # CloudNativePG writes the app user's connection URL to tail-postgres-app.
     postgresql:
       enabled: false
     database:
       existingSecret: tail-postgres-app
       urlKey: uri
 
-    # Attachments in SeaweedFS, so more than one web pod can serve them.
     storage:
       driver: s3
       s3:
@@ -48,9 +45,6 @@ spec:
     worker:
       replicas: 2
 
-    # Public traffic arrives through the Cloudflare proxy, so the connection
-    # address is a Cloudflare edge. Cloudflare puts the visitor's address in
-    # CF-Connecting-IP; the intake rate limit keys on it.
     trustedProxyHeader: cf-connecting-ip
     networkPolicy:
       webFrom:
@@ -58,10 +52,6 @@ spec:
             matchLabels:
               kubernetes.io/metadata.name: traefik-public
 
-    # Sign-in is Authentik only (blueprint: Tail Provider). Members of
-    # Tail Admins or authentik Admins become instance admins at each sign-in.
-    # The Tail Slack app (api.slack.com, app A0CP5SFGQAX): /tail, the message
-    # shortcut, and feedback notifications. See Tail's docs/integrations/slack.md.
     extraEnvFrom:
       - secretRef:
           name: tail-slack
@@ -77,9 +67,6 @@ spec:
         value: https://auth.harville.dev/application/o/tail/
       - name: OIDC_AUTHENTIK_CLIENT_ID
         value: tail
-      # The groups claim (and with it the admin mapping below) comes only with
-      # the blueprint's "groups" scope; Tail asks for openid email profile
-      # by default.
       - name: OIDC_AUTHENTIK_SCOPES
         value: openid email profile groups
       - name: OIDC_AUTHENTIK_CLIENT_SECRET
@@ -89,14 +76,9 @@ spec:
             key: client-secret
       - name: OIDC_AUTHENTIK_ADMIN_VALUES
         value: Tail Admins,authentik Admins
-      # Authentik doesn't send email_verified, and every address in it is one
-      # an admin created or approved.
       - name: OIDC_AUTHENTIK_TRUST_EMAIL
         value: "true"
 
-      # Email (alerts, digests, invites) through Cloudflare's SMTP with the
-      # shared token, like authentik and Books. Cloudflare sends for
-      # harville.dev; verusdatum.dev's mail is on Google.
       - name: SMTP_HOST
         value: smtp.mx.cloudflare.net
       - name: SMTP_PORT

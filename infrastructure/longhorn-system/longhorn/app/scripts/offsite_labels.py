@@ -42,8 +42,11 @@ def client():
             ROOT + path,
             method=method,
             data=None if body is None else json.dumps(body).encode(),
-            headers={"Authorization": f"Bearer {token}", "Accept": "application/json",
-                     **({"Content-Type": content_type} if body is not None else {})},
+            headers={
+                "Authorization": f"Bearer {token}",
+                "Accept": "application/json",
+                **({"Content-Type": content_type} if body is not None else {}),
+            },
         )
         with urllib.request.urlopen(request, timeout=60, context=context) as response:
             return json.loads(response.read())
@@ -55,7 +58,9 @@ def main():
     call = client()
     volumes = {
         volume["metadata"]["name"]: volume["metadata"].get("labels") or {}
-        for volume in call("GET", "/apis/longhorn.io/v1beta2/namespaces/longhorn-system/volumes")["items"]
+        for volume in call("GET", "/apis/longhorn.io/v1beta2/namespaces/longhorn-system/volumes")[
+            "items"
+        ]
     }
     changed = 0
     for claim in call("GET", "/api/v1/persistentvolumeclaims")["items"]:
@@ -65,12 +70,16 @@ def main():
         patch = label_patch(claim["metadata"].get("labels"), volumes[volume_name])
         if not patch:
             continue
-        call("PATCH",
-             f"/apis/longhorn.io/v1beta2/namespaces/longhorn-system/volumes/{volume_name}",
-             {"metadata": {"labels": patch}},
-             "application/merge-patch+json")
-        print(f"{claim['metadata']['namespace']}/{claim['metadata']['name']} -> {volume_name}: "
-              + ", ".join(f"-{key}" if value is None else key for key, value in sorted(patch.items())))
+        call(
+            "PATCH",
+            f"/apis/longhorn.io/v1beta2/namespaces/longhorn-system/volumes/{volume_name}",
+            {"metadata": {"labels": patch}},
+            "application/merge-patch+json",
+        )
+        print(
+            f"{claim['metadata']['namespace']}/{claim['metadata']['name']} -> {volume_name}: "
+            + ", ".join(f"-{key}" if value is None else key for key, value in sorted(patch.items()))
+        )
         changed += 1
     print(f"volumes updated: {changed}")
 

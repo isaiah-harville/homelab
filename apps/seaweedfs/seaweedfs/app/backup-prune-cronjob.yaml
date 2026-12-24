@@ -28,8 +28,6 @@ spec:
                   drop:
                     - ALL
               env:
-                # Configure the remote entirely from env; there is no config file
-                # and the non-root user has no writable home.
                 - name: HOME
                   value: /tmp
                 - name: RCLONE_CONFIG
@@ -53,9 +51,6 @@ spec:
               command:
                 - rclone
                 - delete
-                # Never touch backups/config/: CNPG's base backups and WAL segments
-                # live there and deleting any of them by age breaks the WAL chain
-                # that point-in-time recovery depends on.
                 - backup:backups/
                 - --exclude=/config/**
                 - --min-age=76h

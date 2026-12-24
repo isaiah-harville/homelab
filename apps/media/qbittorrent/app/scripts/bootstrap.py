@@ -96,13 +96,11 @@ def preference_values(username, password_hash):
     }
 
 
-LEGACY_DOWNLOAD_KEYS = frozenset(
-    {
-        "Downloads\\SavePath",
-        "Downloads\\TempPath",
-        "Downloads\\TempPathEnabled",
-    }
-)
+LEGACY_DOWNLOAD_KEYS = frozenset({
+    "Downloads\\SavePath",
+    "Downloads\\TempPath",
+    "Downloads\\TempPathEnabled",
+})
 
 
 def session_values():

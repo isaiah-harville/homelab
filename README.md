@@ -61,7 +61,7 @@ See [Monitoring](docs/operations/monitoring.md).
 Run the repository check before committing. CI runs the same checks:
 
 ```bash
-scripts/check.sh
+xfmt .
 ```
 
 ## Devcontainer

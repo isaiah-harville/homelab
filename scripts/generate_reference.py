@@ -48,45 +48,37 @@ for path, document in documents:
     api_version = value(document, "apiVersion")
 
     if kind == "HelmRelease":
-        helm_releases.append(
-            [
-                value(document, "metadata", "name"),
-                value(document, "metadata", "namespace"),
-                value(document, "spec", "chart", "spec", "chart"),
-                value(document, "spec", "chart", "spec", "version"),
-                value(document, "spec", "chart", "spec", "sourceRef", "name"),
-                source_link(path),
-            ]
-        )
+        helm_releases.append([
+            value(document, "metadata", "name"),
+            value(document, "metadata", "namespace"),
+            value(document, "spec", "chart", "spec", "chart"),
+            value(document, "spec", "chart", "spec", "version"),
+            value(document, "spec", "chart", "spec", "sourceRef", "name"),
+            source_link(path),
+        ])
 
     if kind in {"GitRepository", "HelmRepository", "OCIRepository"}:
-        sources.append(
-            [
-                kind,
-                value(document, "metadata", "name"),
-                value(document, "metadata", "namespace"),
-                value(document, "spec", "interval"),
-                source_link(path),
-            ]
-        )
+        sources.append([
+            kind,
+            value(document, "metadata", "name"),
+            value(document, "metadata", "namespace"),
+            value(document, "spec", "interval"),
+            source_link(path),
+        ])
 
-    if kind == "Kustomization" and str(api_version).startswith(
-        "kustomize.toolkit.fluxcd.io/"
-    ):
+    if kind == "Kustomization" and str(api_version).startswith("kustomize.toolkit.fluxcd.io/"):
         dependencies = [
             dependency.get("name", "—")
             for dependency in value(document, "spec", "dependsOn", default=[])
             if isinstance(dependency, dict)
         ]
-        flux_kustomizations.append(
-            [
-                value(document, "metadata", "name"),
-                value(document, "metadata", "namespace"),
-                value(document, "spec", "path"),
-                dependencies,
-                source_link(path),
-            ]
-        )
+        flux_kustomizations.append([
+            value(document, "metadata", "name"),
+            value(document, "metadata", "namespace"),
+            value(document, "spec", "path"),
+            dependencies,
+            source_link(path),
+        ])
 
 
 def write_table(

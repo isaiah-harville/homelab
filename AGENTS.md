@@ -2,7 +2,8 @@
 
 GitOps repo for the homelab Talos cluster. Flux applies `clusters/homelab/`.
 
-Check: `scripts/check.sh`
+Check: `xfmt .` formats, lints, builds every kustomization and checks the policy.
+`xfmt.toml` lists the checks. Install: `cargo install xfmt --locked`
 
 Secrets: `*.sops.yaml` and files under any `secrets/` folder are SOPS with age.
 The key is `.agekey` at the repo root, gitignored and never committed:

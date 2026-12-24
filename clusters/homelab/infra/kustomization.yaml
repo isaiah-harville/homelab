@@ -1,7 +1,4 @@
 ---
-# Each namespace folder holds its Namespace and one Flux Kustomization per
-# component (ks.yaml); those apply the component itself, with their own
-# health checks and dependsOn ordering.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:

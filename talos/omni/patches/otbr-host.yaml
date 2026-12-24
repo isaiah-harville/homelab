@@ -1,5 +1,3 @@
-# OTBR needs host routing and a scheduling capability label. Talos already
-# exposes /dev/net/tun; the pod maps that character device explicitly.
 ---
 machine:
   nodeLabels:

@@ -1,7 +1,3 @@
-# Gitless image updates for Jellyfin and the Python helpers in this app.
-# The Python provider is defined with Longhorn. Jellyfin 12 tags are
-# major.minor (12.4). OCIArtifactTag semver requires three components, so
-# this keeps a single-digit minor and sorts the tags lexicographically.
 ---
 apiVersion: fluxcd.controlplane.io/v1
 kind: ResourceSetInputProvider

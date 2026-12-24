@@ -5,17 +5,10 @@ metadata:
 data:
   RCP_USE_TCP: "1"
   RCP_HOST: slzb.int.harville.dev
-  # EFR32MG26 socket (identified on 2026-09-15; the CC2674P10 is on 7638).
   RCP_PORT: "6638"
   RCP_TTY: /tmp/ttyOTBR
   RCP_BAUDRATE: "460800"
-  # Network RCP mode normally does not use UART hardware flow control. Keep
-  # this configurable if the installed firmware requires it.
   OTBR_RCP_ADDITIONAL_ARGS: ""
-  # thinkcentre-01's physical LAN interface, verified with
-  #   talosctl -n 10.1.10.149 get links
-  # It carries both 10.1.10.149/24 and the LAN's global IPv6 /64, which is what
-  # Thread border routing needs to advertise on-mesh prefixes to the LAN.
   OTBR_BACKBONE_IF: eno1
   OTBR_THREAD_IF: wpan0
   OTBR_REST_LISTEN_ADDRESS: 0.0.0.0
@@ -28,7 +21,6 @@ kind: PersistentVolumeClaim
 metadata:
   name: otbr-data
   labels:
-    # Daily snapshots plus a weekly backup off-site (Cloudflare R2).
     recurring-job-group.longhorn.io/default: enabled
     recurring-job-group.longhorn.io/offsite: enabled
 spec:
@@ -121,9 +113,6 @@ spec:
             allowPrivilegeEscalation: false
             capabilities:
               drop: [ALL]
-              # NET_RAW: raw ICMPv6/MLD sockets for border routing.
-              # SETUID/SETGID/SETPCAP: the bundled dbus-daemon drops to its own
-              # user at startup and exits without them.
               add: [IPC_LOCK, NET_ADMIN, NET_RAW, SETUID, SETGID, SETPCAP]
             seccompProfile:
               type: RuntimeDefault

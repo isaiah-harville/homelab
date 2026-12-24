@@ -16,7 +16,6 @@ kind: PersistentVolumeClaim
 metadata:
   name: prowlarr-config
   labels:
-    # Daily snapshots plus a weekly backup off-site (Cloudflare R2).
     recurring-job-group.longhorn.io/default: enabled
     recurring-job-group.longhorn.io/offsite: enabled
 spec:
@@ -32,7 +31,6 @@ kind: PersistentVolumeClaim
 metadata:
   name: radarr-config
   labels:
-    # Daily snapshots plus a weekly backup off-site (Cloudflare R2).
     recurring-job-group.longhorn.io/default: enabled
     recurring-job-group.longhorn.io/offsite: enabled
 spec:
@@ -48,7 +46,6 @@ kind: PersistentVolumeClaim
 metadata:
   name: jellyfin-config
   labels:
-    # Daily snapshots plus a weekly backup off-site (Cloudflare R2).
     recurring-job-group.longhorn.io/default: enabled
     recurring-job-group.longhorn.io/offsite: enabled
 spec:
@@ -64,7 +61,6 @@ kind: PersistentVolumeClaim
 metadata:
   name: seerr-config
   labels:
-    # Daily snapshots plus a weekly backup off-site (Cloudflare R2).
     recurring-job-group.longhorn.io/default: enabled
     recurring-job-group.longhorn.io/offsite: enabled
 spec:

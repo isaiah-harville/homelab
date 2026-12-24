@@ -1,6 +1,4 @@
 ---
-# Keeps the links between the media apps (download clients, indexers, the
-# Prowlarr -> Radarr sync) in Git: see scripts/media_links.py.
 apiVersion: batch/v1
 kind: CronJob
 metadata:

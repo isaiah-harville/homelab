@@ -18,7 +18,5 @@ spec:
     provider: sops
     secretRef:
       name: sops-age
-  # The `swing-thoughts` Kustomization owns the GitRepository this app's
-  # upstream manifests come from.
   dependsOn:
     - name: swing-thoughts
