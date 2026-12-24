@@ -8,8 +8,6 @@ spec:
   interval: 5m
   path: ./clusters/homelab/apps
   prune: true
-  # Namespaces and per-app Kustomizations only; each app reports its own
-  # health, so one broken app no longer holds every other app's changes.
   wait: false
   timeout: 5m
   sourceRef:
@@ -19,8 +17,6 @@ spec:
     provider: sops
     secretRef:
       name: sops-age
-  # The platform pieces apps need before their own Kustomizations can apply:
-  # storage, TLS, and the operators whose CRDs apps use.
   dependsOn:
     - name: sources
     - name: certificates

@@ -28,9 +28,6 @@ spec:
         name: prometheus-community
         namespace: flux-system
   values:
-    # Talos binds the controller-manager, scheduler and kube-proxy metrics to
-    # localhost, so Prometheus can never scrape them; left on, they only
-    # produce permanent TargetDown/InstanceUnreachable alerts.
     kubeControllerManager:
       enabled: false
     kubeScheduler:
@@ -45,9 +42,6 @@ spec:
             memory: 3Gi
           limits:
             memory: 4Gi
-        # Whichever limit is hit first wins: 18GB holds about 17 days, so
-        # the 15d limit applies. The size cap counts the WAL and sits below
-        # the volume, so KubePersistentVolumeFillingUp never fires.
         retentionSize: 18GB
         storageSpec:
           volumeClaimTemplate:
@@ -78,9 +72,6 @@ spec:
           memory: 128Mi
     alertmanager:
       alertmanagerSpec:
-        # Routing, SMTP and the recipient live in this SOPS-encrypted Secret
-        # (alertmanager-config.sops.yaml) rather than in these public values;
-        # the Cloudflare SMTP token is mounted from the shared cloudflare-smtp.
         configSecret: alertmanager-config
         secrets:
           - cloudflare-smtp
@@ -100,8 +91,6 @@ spec:
                   storage: 5Gi
               storageClassName: longhorn-single
     grafana:
-      # The chart's ~26 built-in dashboards (AIX/macOS node exporter, multi-
-      # cluster, API server, etcd, ...) duplicate the curated set below.
       defaultDashboardsEnabled: false
       resources:
         requests:
@@ -147,7 +136,6 @@ spec:
         size: 10Gi
         accessModes:
           - ReadWriteOnce
-      # Logs from Loki (../../loki), shipped by Alloy (../../alloy).
       additionalDataSources:
         - name: Loki
           uid: loki
@@ -156,10 +144,6 @@ spec:
           url: http://loki.monitoring.svc:3100
           jsonData:
             maxLines: 2000
-      # disableDeletion: false lets Grafana delete a dashboard once its file
-      # is gone, so removing one here (or deleting its downloaded JSON from
-      # the volume) actually removes it. With true, Grafana kept it in its
-      # database forever. editable: false still blocks changes in the UI.
       dashboardProviders:
         dashboardproviders.yaml:
           apiVersion: 1
@@ -188,14 +172,8 @@ spec:
               editable: false
               options:
                 path: /var/lib/grafana/dashboards/homelab
-      # The Homelab folder (generated JSON in ./dashboards) is the starting
-      # point: nodes, storage, services and logs. It replaced the
-      # grafana.com Longhorn and Kubernetes "Nodes" dashboards, which covered
-      # the same ground less usefully. Networking stays on the Traefik one.
       dashboardsConfigMaps:
         homelab: grafana-dashboards-homelab
-      # Kubernetes drill-downs the Homelab set doesn't repeat: per-namespace
-      # and per-pod resource use.
       dashboards:
         kubernetes:
           global:

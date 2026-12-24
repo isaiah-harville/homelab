@@ -1,0 +1,10 @@
+required-version = "0.5.1"
+exclude = [
+  "/.sops.yaml",
+  "*.sops.yaml",
+  "secrets/",
+  "sops/",
+  "/infrastructure/cnpg-system/cnpg-barman-plugin/app/plugin-barman-cloud.yaml",
+  "/infrastructure/agent-sandbox-system/agent-sandbox/app/sandbox-with-extensions.yaml",
+  "/omni-server/coreos/files/etc/zincati.toml",
+]

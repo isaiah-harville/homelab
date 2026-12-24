@@ -1,9 +1,4 @@
 ---
-# SeaweedFS holds every database backup, so only known clients reach it. Pods in
-# its own namespace talk to each other freely (master, volume, filer, S3).
-# Everyone else gets the S3 port only; the admin UI is reachable through
-# traefik-internal alone. Add a client's namespace here when it starts using S3,
-# or its requests will time out.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -53,7 +48,6 @@ spec:
         - namespaceSelector:
             matchLabels:
               kubernetes.io/metadata.name: cnpg-system
-        # The OpenDiagnostics demo downloads model checkpoints from its public bucket.
         - namespaceSelector:
             matchLabels:
               kubernetes.io/metadata.name: opendiagnostics

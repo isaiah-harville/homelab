@@ -1,6 +1,3 @@
-# Gitless image automation for homepage. Replaces the homepage ImageRepository,
-# ImagePolicy, and $imagepolicy setter. ImageUpdateAutomation/homelab still
-# commits setters for every other app under ./apps.
 ---
 apiVersion: fluxcd.controlplane.io/v1
 kind: ResourceSetInputProvider
@@ -8,13 +5,10 @@ metadata:
   name: homepage
   namespace: flux-system
   annotations:
-    # Same cadence as the ImageRepository this replaces.
     fluxcd.controlplane.io/reconcileEvery: "6h"
 spec:
   type: OCIArtifactTag
   url: oci://ghcr.io/gethomepage/homepage
-  # Latest stable vX.Y.Z. includeTag is the old ImagePolicy pattern
-  # ^v(?P<version>[0-9]+\.[0-9]+\.[0-9]+)$, and semver "*" skips prereleases.
   filter:
     semver: "*"
     includeTag: '^v[0-9]+\.[0-9]+\.[0-9]+$'
@@ -39,10 +33,6 @@ spec:
         name: homepage
         namespace: flux-system
         annotations:
-          # Sole applier of this Kustomization. The apps copy in ks.yaml
-          # carries the same reconcile/prune annotations so it does not
-          # write this object or delete it. flux prune is disabled so
-          # deleting the ResourceSet leaves the Kustomization in place.
           kustomize.toolkit.fluxcd.io/reconcile: disabled
           kustomize.toolkit.fluxcd.io/prune: disabled
           fluxcd.controlplane.io/prune: disabled
@@ -52,7 +42,6 @@ spec:
         timeout: 5m
         path: ./apps/homepage/homepage/app
         prune: true
-        # A delete of this Kustomization must not cascade to the Deployment.
         deletionPolicy: Orphan
         wait: true
         targetNamespace: homepage

@@ -11,10 +11,6 @@ resources:
   - otbr.yaml
   - monitoring.yaml
   - ingresses.yaml
-# Home Assistant and its radios are single-writer, so HA here means fast
-# failover rather than extra replicas: spread the stack so one node takes
-# out as little of it as possible, and leave a dead node after 60s instead
-# of the default 5 minutes.
 labels:
   - pairs:
       app.kubernetes.io/part-of: home-automation

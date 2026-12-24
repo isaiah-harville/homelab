@@ -29,7 +29,5 @@ spec:
     push:
       branch: main
   update:
-    # Jellyfin, Mosquitto, OTBR, and the Python helpers are applied by
-    # ResourceSets and have no setter marker.
     path: ./apps
     strategy: Setters

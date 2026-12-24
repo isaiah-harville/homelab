@@ -17,8 +17,6 @@ spec:
   chart:
     spec:
       chart: authentik
-      # Same minor as the LDAP outpost (ImagePolicy authentik). Images ship
-      # before the chart, so patches follow the range rather than the image tag.
       version: "~2026.11.0"
       sourceRef:
         kind: HelmRepository
@@ -45,8 +43,6 @@ spec:
         - secretRef:
             name: media-auth
       env:
-        # Password reset and other authentik email goes out through
-        # Cloudflare's SMTP, like Books and Alertmanager.
         - name: AUTHENTIK_EMAIL__HOST
           value: smtp.mx.cloudflare.net
         - name: AUTHENTIK_EMAIL__PORT
@@ -132,15 +128,10 @@ spec:
           memory: 768Mi
         limits:
           memory: 2Gi
-      # /-/health/live/ queries Postgres, so a DNS or database blip made the
-      # kubelet kill every server at once. Readiness still gates traffic.
       livenessProbe:
         httpGet: null
         tcpSocket:
           port: http
-      # /-/health/ready/ also queries Postgres and Redis. The default 3s timeout
-      # tripped during heavy I/O (e.g. the 05:00 offsite sync) and spammed
-      # Unhealthy events without any real outage.
       readinessProbe:
         timeoutSeconds: 10
       metrics:

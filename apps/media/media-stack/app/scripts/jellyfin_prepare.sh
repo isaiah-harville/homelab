@@ -14,14 +14,10 @@ install -d -m 0750 -o 1000 -g 1000 \
   /media/downloads/complete \
   /media/library/movies
 
-# Jellyfin 12 will not load a plugin built for 10.11. LDAP Authentication
-# 24.0.0.0 targets ABI 12.0.0.0. SSO-Auth 4.0.0.4 targets ABI 10.11.0.0 and
-# has no 12.x release, so remove it instead of installing it again. The SSO
-# configuration written below stays for a later compatible build.
 find /config/plugins -mindepth 1 -maxdepth 1 -type d \( \
   -name 'SSO-Auth_*' -o \
   -name 'LDAP Authentication_*' ! -name "LDAP Authentication_${ldap_plugin_version}" \
-\) -exec rm -rf {} +
+  \) -exec rm -rf {} +
 
 install -d -m 0750 -o 1000 -g 1000 "${ldap_plugin_dir}"
 
@@ -32,7 +28,7 @@ if [ ! -f "${ldap_plugin_dir}/LDAP-Auth.dll" ]; then
   unzip -oq "${ldap_plugin_archive}" -d "${ldap_plugin_dir}"
 fi
 
-cat > /config/plugins/configurations/LDAP-Auth.xml <<EOF
+cat >/config/plugins/configurations/LDAP-Auth.xml <<EOF
 <?xml version="1.0" encoding="utf-8"?>
 <PluginConfiguration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
   <LdapUsers />
@@ -67,7 +63,7 @@ cat > /config/plugins/configurations/LDAP-Auth.xml <<EOF
 </PluginConfiguration>
 EOF
 
-cat > /config/plugins/configurations/SSO-Auth.xml <<EOF
+cat >/config/plugins/configurations/SSO-Auth.xml <<EOF
 <?xml version="1.0" encoding="utf-8"?>
 <PluginConfiguration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
   <SamlConfigs />
@@ -111,9 +107,7 @@ cat > /config/plugins/configurations/SSO-Auth.xml <<EOF
 </PluginConfiguration>
 EOF
 
-# The legacy /p route and /r callback are the mutually consistent paths in
-# SSO-Auth 4.0.0.4. The provider also permits the newer aliases for upgrades.
-cat > /config/config/branding.xml <<'EOF'
+cat >/config/config/branding.xml <<'EOF'
 <?xml version="1.0" encoding="utf-8"?>
 <BrandingOptions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
   <LoginDisclaimer>&lt;a class="raised button-submit block emby-button" href="https://watch.harville.dev/sso/OID/p/authentik"&gt;Sign in with Authentik&lt;/a&gt;</LoginDisclaimer>
@@ -146,11 +140,6 @@ chown -R 1000:1000 /config/plugins /config/config "${ldap_plugin_dir}" /media/do
 chmod 0600 /config/plugins/configurations/LDAP-Auth.xml
 chmod 0600 /config/plugins/configurations/SSO-Auth.xml /config/config/branding.xml
 
-# Radarr tells Jellyfin to rescan as soon as it imports a movie; otherwise a
-# new film waits for the 12-hourly library scan (inotify doesn't see writes
-# from other pods on the shared RWX volume). Its API key comes from Git, so
-# register that key here while Jellyfin is stopped. Skipped on a brand-new
-# install until Jellyfin has created its database.
 database=/config/data/jellyfin.db
 if [ -f "${database}" ]; then
   command -v sqlite3 >/dev/null || apk add --no-cache sqlite >/dev/null

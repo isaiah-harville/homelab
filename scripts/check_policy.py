@@ -193,8 +193,7 @@ def kustomize_files(directory: Path) -> set[Path]:
         *(patch["path"] for patch in spec.get("patches", []) if "path" in patch),
         *(
             file.rpartition("=")[2]
-            for generator in spec.get("configMapGenerator", [])
-            + spec.get("secretGenerator", [])
+            for generator in spec.get("configMapGenerator", []) + spec.get("secretGenerator", [])
             for file in generator.get("files", [])
         ),
     ]
@@ -368,9 +367,7 @@ RULES: tuple[Callable[[Documents], Iterator[Violation]], ...] = (
 def main() -> int:
     documents = list(manifests())
     violations = [
-        (rule.__name__, path, message)
-        for rule in RULES
-        for path, message in rule(documents)
+        (rule.__name__, path, message) for rule in RULES for path, message in rule(documents)
     ]
     for rule_name, path, message in violations:
         print(f"{path}: [{rule_name}] {message}")

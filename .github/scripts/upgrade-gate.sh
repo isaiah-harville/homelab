@@ -1,8 +1,4 @@
 #!/usr/bin/env bash
-# Passes only when it is safe for Omni to roll the nodes: no Talos or
-# Kubernetes upgrade in progress, the cluster ready, and every attached
-# Longhorn volume healthy. Needs omnictl (OMNI_ENDPOINT and
-# OMNI_SERVICE_ACCOUNT_KEY) and kubectl.
 set -euo pipefail
 cluster=${CLUSTER:-homelab}
 done_phase=2

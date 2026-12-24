@@ -58,9 +58,6 @@ spec:
       enabled: true
       isDefaultClass: false
       name: traefik-internal
-    # Routers that name no entrypoint attach to websecure only; plain HTTP is
-    # redirected before routing (additionalArguments below). Replaces the old
-    # per-Ingress `router.entrypoints: websecure` patch.
     ports:
       websecure:
         asDefault: true
@@ -70,8 +67,6 @@ spec:
           default: true
         exposedPort: 2222
         protocol: TCP
-        # Traefik's default 60s read timeout also applies to TCP and would cut
-        # idle SSH sessions.
         transport:
           respondingTimeouts:
             readTimeout: 0
@@ -84,7 +79,6 @@ spec:
     service:
       annotations:
         metallb.io/address-pool: lab-lb-pool
-        # Pin .251 to the internal DNS record; MetalLB otherwise assigns pool IPs arbitrarily.
         metallb.io/loadBalancerIPs: 10.1.10.251
       spec:
         type: LoadBalancer

@@ -28,9 +28,6 @@ spec:
     - hosts:
         - quiz.harville.dev
 ---
-# No ForwardAuth: desktop sync and MCP clients send bearer tokens, which can't
-# follow Authentik's redirect. Every request is still authenticated by the app
-# (device token or app session; in OIDC mode it ignores proxy headers).
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:

@@ -1,6 +1,4 @@
 ---
-# Anonymous Grafana access is intentionally limited to the internal router.
-# Strip identity headers so a LAN client cannot impersonate an Authentik user.
 apiVersion: traefik.io/v1alpha1
 kind: Middleware
 metadata:

@@ -1,7 +1,4 @@
 ---
-# switchback.sh: Switchback's page and docs, served by the website repo's
-# switchback-web Deployment (apps/switchback there). The console is app.switchback.sh
-# (../../switchback-site).
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -41,7 +38,6 @@ spec:
     replacement: https://switchback.sh/${1}
     permanent: true
 ---
-# www.switchback.sh already resolves (Cloudflare); send it to the apex.
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:

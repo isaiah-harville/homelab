@@ -1,14 +1,10 @@
 #!/usr/bin/env bash
-# Set the Dex break-glass admin password in secrets.sops.yaml: prompts for
-# it, stores its bcrypt hash (what Dex reads) and the plaintext (so it stays
-# recoverable with the age identity). The password never appears in argv or
-# the shell history. Takes effect on the next install (make iso).
-#
-#   SOPS_AGE_KEY_FILE=~/Projects/homelab/.agekey omni-server/coreos/set-dex-password.sh
 set -euo pipefail
 cd "$(dirname "$0")"
 SECRETS=${SECRETS:-secrets.sops.yaml}
-command -v htpasswd > /dev/null || { echo "needs htpasswd (macOS has it; apache2-utils on Linux)" >&2; exit 1; }
+command -v htpasswd >/dev/null || {
+  echo "needs htpasswd (macOS has it; apache2-utils on Linux)" >&2; exit 1
+}
 
 read -rsp 'New Dex admin password: ' pw && echo
 read -rsp 'Again: ' again && echo

@@ -1,6 +1,4 @@
 ---
-# Issues, comments, sessions, and Tail's job queue all live here; attachments
-# are in SeaweedFS. Losing this database loses the tracker.
 apiVersion: postgresql.cnpg.io/v1
 kind: Cluster
 metadata:
@@ -15,13 +13,7 @@ spec:
       number: 1
       dataDurability: preferred
     parameters:
-      # A replication slot for a replica that is down pins WAL on the primary
-      # indefinitely. Past this cap the slot is dropped and the replica
-      # re-syncs from the WAL archive instead.
       max_slot_wal_keep_size: 2GB
-  # Runs only when the cluster is first created. To rebuild from backups,
-  # switch to `recovery` from the archive below (see mlflow's postgres.yaml) and
-  # bump the archiving serverName.
   bootstrap:
     initdb:
       database: tail
@@ -77,8 +69,6 @@ kind: ScheduledBackup
 metadata:
   name: tail-postgres-nightly
 spec:
-  # Six-field cron (seconds first). 02:45, after Inquizitive (02:30), so they don't
-  # compete for the same SeaweedFS volume.
   schedule: "0 45 2 * * *"
   backupOwnerReference: self
   cluster:

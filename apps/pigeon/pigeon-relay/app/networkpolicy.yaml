@@ -1,6 +1,4 @@
 ---
-# The relay trusts X-Real-IP from the pod network, so only traefik-public,
-# which sets that header itself, may reach it.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:

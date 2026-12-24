@@ -1,7 +1,4 @@
 ---
-# Only the database's own namespace, the CloudNativePG operator and Prometheus
-# can reach these pods. Other namespaces have no reason to speak Postgres to
-# them, and a compromised pod elsewhere shouldn't be able to try.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:

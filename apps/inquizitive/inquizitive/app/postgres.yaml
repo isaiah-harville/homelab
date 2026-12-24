@@ -4,8 +4,6 @@ kind: Cluster
 metadata:
   name: inquizitive-postgres
 spec:
-  # Study sets, progress and review history: one instance per node. Every
-  # commit reaches a standby before it's acknowledged, unless none is up.
   instances: 3
   imageName: ghcr.io/cloudnative-pg/postgresql:18.4-minimal-trixie
   primaryUpdateStrategy: unsupervised
@@ -15,12 +13,7 @@ spec:
       number: 1
       dataDurability: preferred
     parameters:
-      # An unbounded replication slot for a down replica can fill the volume.
       max_slot_wal_keep_size: 2GB
-  # Bootstrap runs only when the cluster is first created. To rebuild it from
-  # backups, switch this to `recovery` from `origin` (as mlflow-postgres does)
-  # and bump the archiving serverName below, so the new cluster archives into
-  # an empty location instead of on top of the history it restores from.
   bootstrap:
     initdb:
       database: inquizitive
@@ -83,7 +76,6 @@ kind: ScheduledBackup
 metadata:
   name: inquizitive-postgres-nightly
 spec:
-  # 02:30, after switchback-site (02:15), so they don't compete for the same SeaweedFS volume.
   schedule: "0 30 2 * * *"
   backupOwnerReference: self
   cluster:

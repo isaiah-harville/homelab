@@ -24,9 +24,6 @@ spec:
         kind: HelmRepository
         name: seaweedfs
         namespace: flux-system
-  # global.monitoring.enabled also ships the upstream SeaweedFS dashboard and
-  # the chart has no separate switch for it. Homelab / Storage Health covers
-  # SeaweedFS, so drop the ConfigMap and keep only the ServiceMonitors.
   postRenderers:
     - kustomize:
         patches:
@@ -39,11 +36,6 @@ spec:
               kind: ConfigMap
               metadata:
                 name: seaweedfs-seaweedfs-grafana-dashboard
-          # Chart 4.56.0 exposes no s3 progressDeadlineSeconds. In 4.56 the
-          # gateway does not bind :8333 until it can reach the filer, and Helm
-          # rolls s3 in parallel with master, filer, and volume, which wait on
-          # Longhorn reattach. The default 600s deadline failed the Nov 29
-          # upgrade; 1500s covers that gap.
           - target:
               kind: Deployment
               name: seaweedfs-s3
@@ -56,8 +48,6 @@ spec:
                 progressDeadlineSeconds: 1500
   values:
     global:
-      # ServiceMonitors for master/volume/filer/S3/admin. The release label is
-      # what the kube-prometheus-stack Prometheus selects on.
       monitoring:
         enabled: true
         additionalLabels:
@@ -112,10 +102,6 @@ spec:
       enabled: true
       replicas: 1
       port: 8333
-      # Without enableAuth the chart never mounts existingConfigSecret, so the
-      # gateway ran wide open: anonymous list/read/write on every bucket, including
-      # openvitae via its public Ingress. Every client signs with a key from this
-      # secret; OpenVitae visitors use presigned URLs, which still work.
       enableAuth: true
       existingConfigSecret: seaweedfs-s3-config
       logs:
@@ -128,8 +114,6 @@ spec:
         - name: inquizitive
         - name: tail
         - name: opendiagnostics-weights
-      # Multipart uploads of ~200 MB checkpoints pushed the gateway past 256Mi and it
-      # restarted mid-upload, failing every in-flight request with a 502.
       resources:
         requests:
           cpu: 50m
@@ -139,7 +123,6 @@ spec:
     admin:
       enabled: true
       replicas: 1
-      # weed admin >=4.46 refuses a non-loopback bind without auth.
       secret:
         existingSecret: seaweedfs-admin
         userKey: username

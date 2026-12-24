@@ -18,7 +18,7 @@ spec:
     name: nginx
   filterTags:
     pattern: '^(?P<version>[0-9]+\.[0-9]+\.[0-9]+)-alpine$'
-    extract: '$version'
+    extract: "$version"
   policy:
     semver:
-      range: '*'
+      range: "*"

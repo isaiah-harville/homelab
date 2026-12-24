@@ -1,9 +1,3 @@
-# Dex for Omni's OIDC login. Independent of the cluster on purpose: the static
-# admin below is the break-glass account that still works when the cluster
-# (and Authentik) is down.
-#
-# No secrets live in this file. Both come from /etc/omni/dex.env
-# (secretEnv/hashFromEnv), rendered from secrets.sops.yaml.
 issuer: https://${DEX_HOST}:5556
 
 storage:

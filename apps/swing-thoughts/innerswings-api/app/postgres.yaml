@@ -5,9 +5,6 @@ metadata:
   name: innerswings-postgres
   namespace: swing-thoughts
 spec:
-  # Accounts, friendships, and shared-round scores: a primary and one standby
-  # on another node. Every commit reaches the standby before it's
-  # acknowledged, unless the standby is down.
   instances: 2
   imageName: ghcr.io/cloudnative-pg/postgresql:18.4-minimal-trixie
   primaryUpdateStrategy: unsupervised
@@ -17,12 +14,7 @@ spec:
       number: 1
       dataDurability: preferred
     parameters:
-      # An unbounded replication slot for a down replica can fill the volume.
       max_slot_wal_keep_size: 2GB
-  # Bootstrap runs only when the cluster is first created. To rebuild it from
-  # backups, switch this to `recovery` from `origin` (as mlflow-postgres does)
-  # and bump the archiving serverName below, so the new cluster archives into
-  # an empty location instead of on top of the history it restores from.
   bootstrap:
     initdb:
       database: innerswings
@@ -87,7 +79,6 @@ metadata:
   name: innerswings-postgres-nightly
   namespace: swing-thoughts
 spec:
-  # Six-field cron, seconds first. 03:00, after the other nightly backups.
   schedule: "0 0 3 * * *"
   backupOwnerReference: self
   cluster:

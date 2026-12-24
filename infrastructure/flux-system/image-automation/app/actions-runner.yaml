@@ -1,6 +1,4 @@
 ---
-# The homelab runner holds Omni and cluster credentials, so its image is
-# pinned by digest. Flux commits new runner releases to the ARC HelmRelease.
 apiVersion: image.toolkit.fluxcd.io/v1
 kind: ImageRepository
 metadata:
@@ -20,10 +18,10 @@ spec:
     name: actions-runner
   filterTags:
     pattern: '^(?P<version>[0-9]+\.[0-9]+\.[0-9]+)$'
-    extract: '$version'
+    extract: "$version"
   policy:
     semver:
-      range: '^2.339.1'
+      range: "^2.339.1"
   digestReflectionPolicy: IfNotPresent
 ---
 apiVersion: image.toolkit.fluxcd.io/v1

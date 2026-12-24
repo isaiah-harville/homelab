@@ -1,9 +1,7 @@
 locals {
   cluster_name  = "homelab"
   talos_version = "1.15.0-rc.0"
-  # Omni rejects changing Talos and Kubernetes in one update. Bump one, let
-  # the rollout finish, then the other.
-  k8s_version = "1.38.0"
+  k8s_version   = "1.38.0"
 
   patch_dir = "${path.module}/../../talos/omni/patches"
   control_plane_nodes = [
@@ -13,10 +11,10 @@ locals {
   ]
   worker_nodes = [
     "9ba21500-a881-11e5-ae5a-d524518f0c00",
-    "4c4c4544-0059-3710-8032-c3c04f573233", # i5-9500T, 8 GB, 256 GB NVMe
+    "4c4c4544-0059-3710-8032-c3c04f573233",
   ]
   otbr_nodes = [
-    "9ba21500-a881-11e5-ae5a-d524518f0c00", # thinkcentre-01
+    "9ba21500-a881-11e5-ae5a-d524518f0c00",
   ]
 
   install_patch = {

@@ -18,14 +18,12 @@ spec:
       strategy: rollback
   chart:
     spec:
-      # Chart lives in the OpenVitae repo (Git source), not a Helm registry.
       chart: helm/openvitae
       sourceRef:
         kind: GitRepository
         name: openvitae
         namespace: flux-system
       interval: 10m
-  # Flux decrypts these values from the SOPS secret.
   valuesFrom:
     - kind: Secret
       name: openvitae-secrets
@@ -61,31 +59,23 @@ spec:
     auth:
       admin:
         email: isaiah@harville.dev
-      # Authentik protects /admin and /api; the public CV stays anonymous and the
-      # S3 host only honours presigned URLs.
       mode: proxy
       proxy:
         emailHeader: X-authentik-email
         groupsHeader: X-authentik-groups
-    # MinIO no longer publishes images; objects live in the shared SeaweedFS.
     minio:
       enabled: false
     externalS3:
       endpointUrl: http://seaweedfs-s3.seaweedfs.svc.cluster.local:8333
       bucket: openvitae
-    # Presigned links are opened by the visitor's browser; s3-ingress.yaml
-    # exposes only this bucket on the public host.
     publicS3Url: https://openvitae-s3.harville.dev
-    # This chart renders its own Ingress.
     ingress:
       enabled: true
       className: traefik-public
       host: isaiah.harville.dev
       tls:
         enabled: true
-        # Empty: Traefik's default TLSStore serves the wildcard certificate.
         secretName: ""
-      # The chart applies this middleware only to /admin and /api.
       protectedAnnotations:
         traefik.ingress.kubernetes.io/router.middlewares: authentik-authentik-forwardauth@kubernetescrd
       annotations:

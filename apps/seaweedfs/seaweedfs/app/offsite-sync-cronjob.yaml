@@ -1,10 +1,3 @@
-# The Postgres backups and the Omni archives live in SeaweedFS, which runs on
-# this cluster's own storage: a cluster-wide loss would take the backups with
-# it. Mirror the bucket to Cloudflare R2 every night, one way. `sync` also
-# removes what the source dropped, so barman's retention applies off-site too.
-# Whatever it removes or overwrites moves to seaweedfs-deleted/ instead, and
-# is kept until it is 45 days old: if SeaweedFS ever loses objects without an
-# error, the mirror would otherwise drop the only good copies the next night.
 apiVersion: batch/v1
 kind: CronJob
 metadata:
@@ -41,7 +34,6 @@ spec:
                     --fast-list --transfers=8 --stats-one-line --stats=5m
                   rclone delete r2:homelab-backups/seaweedfs-deleted --min-age 45d
               env:
-                # Source: SeaweedFS in this cluster.
                 - name: RCLONE_CONFIG_SEAWEEDFS_TYPE
                   value: s3
                 - name: RCLONE_CONFIG_SEAWEEDFS_PROVIDER
@@ -60,7 +52,6 @@ spec:
                     secretKeyRef:
                       name: config-backup-s3
                       key: AWS_SECRET_ACCESS_KEY
-                # Destination: Cloudflare R2, same credentials Longhorn uses.
                 - name: RCLONE_CONFIG_R2_TYPE
                   value: s3
                 - name: RCLONE_CONFIG_R2_PROVIDER

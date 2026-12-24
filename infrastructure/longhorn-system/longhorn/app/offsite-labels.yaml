@@ -1,8 +1,4 @@
 ---
-# Recurring-job membership is a label on the Longhorn Volume, and Longhorn
-# never copies it from the PVC, so a volume would silently miss its weekly
-# off-site backup. Keep Git the source of truth: copy
-# recurring-job-group.longhorn.io/* labels from each PVC onto its volume.
 apiVersion: v1
 kind: ServiceAccount
 metadata:

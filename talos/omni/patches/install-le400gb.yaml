@@ -2,4 +2,4 @@
 machine:
   install:
     diskSelector:
-      size: '<= 400GB'
+      size: "<= 400GB"

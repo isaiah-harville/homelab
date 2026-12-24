@@ -18,10 +18,10 @@ spec:
     name: excalidash-backend
   filterTags:
     pattern: '^(?P<version>[0-9]+\.[0-9]+\.[0-9]+)$'
-    extract: '$version'
+    extract: "$version"
   policy:
     semver:
-      range: '*'
+      range: "*"
 ---
 apiVersion: image.toolkit.fluxcd.io/v1
 kind: ImageRepository
@@ -42,7 +42,7 @@ spec:
     name: excalidash-frontend
   filterTags:
     pattern: '^(?P<version>[0-9]+\.[0-9]+\.[0-9]+)$'
-    extract: '$version'
+    extract: "$version"
   policy:
     semver:
-      range: '*'
+      range: "*"

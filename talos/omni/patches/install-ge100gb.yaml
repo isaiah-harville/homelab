@@ -2,4 +2,4 @@
 machine:
   install:
     diskSelector:
-      size: '>= 100GB'
+      size: ">= 100GB"

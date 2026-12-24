@@ -8,11 +8,6 @@ spec:
   imageName: ghcr.io/cloudnative-pg/postgresql:18.4-minimal-trixie
   priorityClassName: system-cluster-critical
   primaryUpdateStrategy: unsupervised
-  # Bootstrap runs only when the cluster is first created. On a rebuild it
-  # restores from `origin`, the archive the running cluster writes below.
-  # Before re-creating the cluster, bump the archiving serverName (for example
-  # to authentik-postgres-authentik-2): a restored cluster must archive into an empty
-  # location, not on top of the history it restores from.
   bootstrap:
     recovery:
       source: origin
@@ -49,26 +44,14 @@ spec:
       number: 1
       dataDurability: preferred
     parameters:
-      # A replication slot for a replica that is down pins WAL on the primary
-      # indefinitely; unbounded, that filled authentik's 5Gi volume and took
-      # the primary down with it. Past this cap the slot is dropped and the
-      # replica re-syncs from the WAL archive instead.
       max_slot_wal_keep_size: 2GB
   monitoring:
     disableDefaultQueries: false
-  # Authentik's users, groups, OIDC providers and flows live only here — none of
-  # it is reconstructable from Git. Longhorn snapshots of a running Postgres are
-  # crash-consistent at best, so back the database up properly: continuous WAL
-  # archiving plus a nightly base backup gives point-in-time recovery.
-  #
-  # Uses the Barman Cloud plugin rather than spec.backup.barmanObjectStore,
-  # which CNPG deprecated in 1.26. Configuration lives in the ObjectStore below.
   plugins:
     - name: barman-cloud.cloudnative-pg.io
       isWALArchiver: true
       parameters:
         barmanObjectName: authentik-postgres-backup
-        # Where this cluster archives; `origin` above restores from here.
         serverName: authentik-postgres-authentik
 ---
 apiVersion: barmancloud.cnpg.io/v1
@@ -97,7 +80,6 @@ kind: ScheduledBackup
 metadata:
   name: authentik-postgres-nightly
 spec:
-  # CNPG uses six-field cron: seconds first. 01:30 daily.
   schedule: "0 30 1 * * *"
   backupOwnerReference: self
   cluster:
