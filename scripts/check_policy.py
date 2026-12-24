@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import re
 import sys
+import tomllib
 from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any
@@ -14,12 +15,9 @@ WILDCARD_SECRET = "harville-wildcard-shared-tls"
 
 
 def vendored() -> set[Path]:
-    ignore = yaml.safe_load((ROOT / ".yamllint").read_text())["ignore"]
-    return {
-        Path(line)
-        for line in ignore.splitlines()
-        if line and not line.startswith("#") and "*" not in line
-    }
+    excluded = tomllib.loads((ROOT / "xfmt.toml").read_text())["exclude"]
+    paths = {Path(entry.removeprefix("/")) for entry in excluded if entry.startswith("/")}
+    return {path for path in paths if path.parts[0] in MANIFEST_ROOTS}
 
 
 def of_kind(documents: Documents, kind: str) -> Iterator[tuple[Path, Document]]:

@@ -141,7 +141,7 @@ def main() -> None:
 if __name__ == "__main__":
     try:
         main()
-    except BaseException as error:  # noqa: BLE001 - includes sys.exit from validation
+    except BaseException as error:
         log(f"ERROR: settings NOT applied, CWA keeps its previous ones: {error!r}")
         log("ERROR: Kindle delivery may be wrong until this is fixed; see docs/apps/books.md")
     sys.exit(0)

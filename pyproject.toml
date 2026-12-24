@@ -9,7 +9,7 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["ruff", "ty"]
+dev = ["ty"]
 
 [tool.uv]
 package = false

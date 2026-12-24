@@ -7,10 +7,6 @@ fail() {
   failed=1
 }
 
-echo "== shellcheck"
-scripts=(render.sh check.sh set-dex-password.sh pxe/*.sh files/bin/*)
-shellcheck -x -e SC1091,SC2016 --severity=warning "${scripts[@]}" || fail "shellcheck"
-
 echo "== every local: file in omni.bu exists"
 generated='^(secrets/|host\.env$|authorized_keys$|pxe/boot\.ipxe$)'
 while read -r path; do

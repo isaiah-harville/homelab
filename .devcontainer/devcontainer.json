@@ -30,10 +30,8 @@
     "vscode": {
       "extensions": [
         "rust-lang.rust-analyzer",
-        "charliermarsh.ruff",
         "astral.ty",
         "ms-python.python",
-        "dbaeumer.vscode-eslint",
         "ms-azuretools.vscode-dockerw"
       ]
     }

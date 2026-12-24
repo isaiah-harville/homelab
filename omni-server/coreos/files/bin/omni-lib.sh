@@ -1,7 +1,3 @@
-# shellcheck shell=bash
-
-# shellcheck disable=SC2034
-
 OMNI_STATE=/var/lib/omni
 OMNI_ETC=/etc/omni
 DEX_GID=1001

@@ -20,11 +20,13 @@ def manifests() -> Iterator[tuple[Path, Document]]:
             relative = path.relative_to(ROOT)
             if "secrets" in relative.parts or path.name.endswith(".sops.yaml"):
                 continue
+            for document in read(path):
+                yield relative, document
 
-            try:
-                documents = yaml.safe_load_all(path.read_text())
-                for document in documents:
-                    if isinstance(document, dict):
-                        yield relative, document
-            except yaml.YAMLError as error:
-                raise RuntimeError(f"Unable to parse {relative}") from error
+
+def read(path: Path) -> list[Document]:
+    try:
+        documents = list(yaml.safe_load_all(path.read_text()))
+    except yaml.YAMLError as error:
+        raise RuntimeError(f"Unable to parse {path.relative_to(ROOT)}") from error
+    return [document for document in documents if isinstance(document, dict)]

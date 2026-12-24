@@ -46,9 +46,6 @@ jobs:
         with:
           terraform_wrapper: false
 
-      - name: Format check
-        run: terraform fmt -check -recursive
-
       - name: Init
         run: terraform init -upgrade -input=false
 
