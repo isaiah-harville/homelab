@@ -1,6 +1,6 @@
 locals {
   cluster_name  = "homelab"
-  talos_version = "1.15.0-rc.0"
+  talos_version = "1.15.0"
   k8s_version   = "1.38.0"
 
   patch_dir = "${path.module}/../../talos/omni/patches"
