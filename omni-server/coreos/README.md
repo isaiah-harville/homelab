@@ -78,25 +78,24 @@ UEFI PXE ──DHCP (UniFi: next-server = Omni host, file ipxe.efi)
   a few minutes) into `/var/lib/omni/tftp`, and rebuilds only when its
   inputs change. The binary doesn't fit in the ISO's 256 KiB embedded
   Ignition.
-- **`boot.ipxe`** is the menu: Talos (`iscsi-tools`, `util-linux-tools`,
-  the default after 15 s), Talos for GPU nodes (plus the NVIDIA driver and
-  container toolkit, which Talos needs baked in as system extensions because
-  it is immutable; the GPU operator then runs on top with its own driver and
-  toolkit disabled), local disk, and iPXE's command line (the bootloader's
-  prompt for troubleshooting a failed boot; Talos itself has no shell). It
-  picks `amd64`/`arm64` at boot.
+- **`boot.ipxe`** is the menu: Talos (the default after 15 s), local disk,
+  and iPXE's command line (the bootloader's prompt for troubleshooting a
+  failed boot; Talos itself has no shell). It picks `amd64`/`arm64` at boot.
+  Every node uses the one Talos image, GPU nodes included: it only gets the
+  machine into Omni, which then installs that node's own extensions from
+  `terraform/omni/locals.tf`.
 
   **The host builds the menu itself.** `pxe-menu.timer` (at boot and daily)
-  uses an Omni service account to (re)create two installation-media
-  presets in its own Omni: `homelab-talos` with `PXE_EXTENSIONS`, and
-  `homelab-talos-nvidia` adding `PXE_GPU_EXTENSIONS` (`host.env`; mirror
-  `terraform/omni/locals.tf`). It then fills their Image Factory PXE URLs
-  into the template and installs the menu in the TFTP root. The join
-  configuration is embedded in the schematic. The presets follow
-  Omni's default Talos version, so the network image stays current with no
-  manual step. Machines that join the cluster get the cluster's Talos
-  version installed. `omnictl` comes from Sidero's release matching
-  the running Omni, checked against its `sha256sum.txt`.
+  uses an Omni service account to (re)create the `homelab-talos`
+  installation-media preset in its own Omni with `PXE_EXTENSIONS`
+  (`host.env`). It then fills the Image Factory PXE URL into the template,
+  at the Talos version the `homelab` cluster is set to in Omni, and installs
+  the menu in the TFTP root. After a Talos upgrade, run
+  `sudo systemctl start pxe-menu` to switch at once. The Image Factory drops
+  a pre-release once the final version is out; the menu then uses the final
+  one. If it can't serve either, the current menu stays. The join
+  configuration is embedded in the schematic. `omnictl` comes from Sidero's
+  release matching the running Omni, checked against its `sha256sum.txt`.
 
   **The filled-in menu never goes into git:** anyone can read a schematic at
   `factory.talos.dev/schematics/<id>`, and Omni's schematics embed its join
@@ -135,7 +134,7 @@ Network Boot: server `10.1.10.88` (the Omni host), filename `ipxe.efi`.
   its disk; a blank or wiped one falls through to PXE. With network first,
   every restart would boot the network image instead of the installed
   system.
-- Secure Boot off. To keep it on, create the presets with `--secureboot`
+- Secure Boot off. To keep it on, create the preset with `--secureboot`
   and enroll Sidero's keys; iPXE itself would also need a signed build,
   which this setup doesn't provide.
 

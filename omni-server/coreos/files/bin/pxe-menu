@@ -46,30 +46,48 @@ if [[ ! -s $keyfile || -n $(find "$keyfile" -mtime +30) ]]; then
   fi
 fi
 
-url_for() {
-  local name=$1 ext args=()
-  shift
-  for ext in "$@"; do args+=(--extensions "$ext"); done
-  if "$omnictl" media preset list | awk 'NR > 1 {print $1}' | grep -qx "$name"; then
-    "$omnictl" media preset delete "$name" >/dev/null
-  fi
-  "$omnictl" media preset create "$name" --arch amd64 "${args[@]}" >/dev/null
-  "$omnictl" media download "$name" --format pxe 2>/dev/null |
-    grep -Eo 'https://[^[:space:]]+/metal-[a-z0-9]+' | tail -n1 |
-    sed -E 's|/metal-[a-z0-9]+$|/metal-${arch}|'
+cluster_version=$("$omnictl" get cluster homelab -o json | jq -r '.spec.talosversion // empty')
+[[ $cluster_version =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[a-z0-9.]+)?$ ]] || {
+  log "Omni returned no Talos version for the homelab cluster"; exit 1
 }
 
-talos=$(url_for homelab-talos $PXE_EXTENSIONS)
-nvidia=$(url_for homelab-talos-nvidia $PXE_EXTENSIONS $PXE_GPU_EXTENSIONS)
-[[ $talos == https://* && $nvidia == https://* ]] || { log "omnictl returned no PXE URL"; exit 1; }
+preset=homelab-talos
+extensions=()
+for ext in $PXE_EXTENSIONS; do extensions+=(--extensions "$ext"); done
+presets=$("$omnictl" media preset list | awk 'NR > 1 {print $1}')
+if grep -qx "$preset" <<<"$presets"; then
+  "$omnictl" media preset delete "$preset" >/dev/null
+fi
+"$omnictl" media preset create "$preset" --arch amd64 "${extensions[@]}" >/dev/null
+preset_url=$("$omnictl" media download "$preset" --format pxe 2>/dev/null |
+  grep -Eo 'https://[^[:space:]]+/v[^/]+/metal-[a-z0-9]+' | tail -n1) || true
+[[ -n $preset_url ]] || { log "omnictl returned no PXE URL"; exit 1; }
+schematic_url=${preset_url%/v*/metal-*}
+
+factory_serves() {
+  local initramfs
+  initramfs=$(curl -fsSL --retry 3 --max-time 120 "$schematic_url/v$1/metal-amd64" |
+    grep -Eo 'https://[^[:space:]]+/initramfs[^[:space:]]*' | head -n1) || return 1
+  curl -fsSL --retry 3 --max-time 300 -o /dev/null "$initramfs"
+}
+
+version=$cluster_version
+if ! factory_serves "$version"; then
+  version=${cluster_version%%-*}
+  if [[ $version == "$cluster_version" ]] || ! factory_serves "$version"; then
+    log "the Image Factory can't serve Talos v$cluster_version; keeping the current menu"
+    exit 1
+  fi
+  log "the Image Factory no longer serves Talos v$cluster_version; using v$version"
+fi
+talos="$schematic_url/v$version/metal-\${arch}"
 
 menu=$OMNI_STATE/tftp/boot.ipxe
-sed -E -e "s|^set talos-url .*|set talos-url $talos|" -e "s|^set nvidia-url .*|set nvidia-url $nvidia|" \
-  /usr/local/lib/omni/pxe/boot.ipxe >"$menu.tmp"
+sed -E "s|^set talos-url .*|set talos-url $talos|" /usr/local/lib/omni/pxe/boot.ipxe >"$menu.tmp"
 chmod 0644 "$menu.tmp"
 if cmp -s "$menu.tmp" "$menu"; then
   rm -f "$menu.tmp"
 else
   mv "$menu.tmp" "$menu"
-  log "installed a new network-boot menu ($(grep -oE 'v[0-9]+\.[0-9]+\.[0-9]+' <<< "$talos"))"
+  log "installed a new network-boot menu (Talos v$version)"
 fi
