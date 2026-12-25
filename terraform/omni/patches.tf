@@ -103,3 +103,15 @@ resource "omni_config_patch" "nvidia_gpu" {
   }
   data = file("${local.patch_dir}/nvidia-gpu.yaml")
 }
+
+resource "omni_config_patch" "hostname" {
+  for_each = local.pinned_hostnames
+
+  name    = "hostname"
+  cluster = omni_cluster.homelab.name
+  weight  = 404
+  selector = {
+    cluster_machine = each.key
+  }
+  data = file("${local.patch_dir}/hostname-${each.value}.yaml")
+}
