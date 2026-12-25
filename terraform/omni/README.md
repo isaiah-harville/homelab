@@ -90,6 +90,10 @@ To change machine assignments, versions, or patches, open a PR, review the
   `talos_version` and `k8s_version` together, and the apply fails. Bump Talos,
   wait for every node, then bump Kubernetes; Omni itself goes first. See
   [Upgrades](https://github.com/isaiah-harville/homelab/blob/main/docs/operations/upgrades.md).
+- **Removing a machine also removes its patches.** Omni deletes them with the
+  assignment, so adding the machine back plans to create them again. The
+  `depends_on` in `cluster.tf` creates them first, so the machine never boots
+  without its disk settings or its pinned name.
 - **Treat any planned replacement as a stop sign.** Replacing an
   `omni_machine_set_node` removes that machine from its machine set. Reference
   machine sets by `omni_machine_set.<name>.id`, not `.name`. `.name` holds only
