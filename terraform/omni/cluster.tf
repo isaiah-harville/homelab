@@ -24,6 +24,22 @@ resource "omni_machine_set_node" "control_plane" {
   cluster     = omni_cluster.homelab.name
   machine_set = omni_machine_set.control_plane.id
   machine_id  = each.value
+
+  depends_on = [
+    omni_config_patch.allow_scheduling,
+    omni_config_patch.flannel_network_policies,
+    omni_config_patch.controlplane_vip,
+    omni_config_patch.kubernetes_oidc,
+    omni_config_patch.install,
+    omni_config_patch.longhorn_disk,
+    omni_config_patch.longhorn_root_disk,
+    omni_config_patch.longhorn_storage_node,
+    omni_config_patch.otbr_host,
+    omni_config_patch.nvidia_gpu,
+    omni_config_patch.hostname,
+    omni_machine_extensions.base,
+    omni_machine_extensions.gpu,
+  ]
 }
 
 resource "omni_machine_set" "workers" {
@@ -46,4 +62,20 @@ resource "omni_machine_set_node" "workers" {
   cluster     = omni_cluster.homelab.name
   machine_set = omni_machine_set.workers.id
   machine_id  = each.value
+
+  depends_on = [
+    omni_config_patch.allow_scheduling,
+    omni_config_patch.flannel_network_policies,
+    omni_config_patch.controlplane_vip,
+    omni_config_patch.kubernetes_oidc,
+    omni_config_patch.install,
+    omni_config_patch.longhorn_disk,
+    omni_config_patch.longhorn_root_disk,
+    omni_config_patch.longhorn_storage_node,
+    omni_config_patch.otbr_host,
+    omni_config_patch.nvidia_gpu,
+    omni_config_patch.hostname,
+    omni_machine_extensions.base,
+    omni_machine_extensions.gpu,
+  ]
 }
