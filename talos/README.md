@@ -14,6 +14,7 @@ omni/patches/                Talos machine-config patches
   allow-scheduling.yaml        run workloads on control-plane nodes
   controlplane-vip.yaml        floating Kubernetes API VIP
   kubernetes-oidc.yaml         trust Authentik OIDC tokens for Kubernetes RBAC
+  hostname-*.yaml              keep a reinstalled machine's node name
   longhorn-disk.yaml           dedicated Longhorn disk (UserVolumeConfig) + mount
   longhorn-root-disk.yaml      mount Longhorn path on a shared system disk
   longhorn-storage-node.yaml   label nodes eligible for Longhorn disk creation
@@ -80,6 +81,9 @@ omnictl get machines        # copy the UUIDs
   with a discrete NVIDIA GPU (see "GPU nodes" below). The patch only modprobes
   the modules; without the extensions that ship them it does nothing.
 - Keep the same UUIDs and patch mapping in `../terraform/omni/locals.tf`.
+- A reinstalled machine gets a new generated name, but Longhorn records which
+  node holds each replica by name. To reinstall a machine that keeps its
+  Longhorn disk, first pin its old name in `pinned_hostnames` there.
 
 ### 4. Create or update the cluster
 

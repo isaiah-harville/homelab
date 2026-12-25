@@ -36,6 +36,11 @@ locals {
   ]
   storage_nodes = concat(local.dedicated_storage_nodes, local.root_storage_nodes)
 
+  pinned_hostnames = {
+    "4c4c4544-0030-5910-805a-c6c04f503133" = "talos-h5j-x2r"
+    "4c4c4544-0039-4210-8046-b8c04f314a33" = "talos-6t5-q1d"
+  }
+
   gpu_nodes = [
     "4c4c4544-0030-5910-805a-c6c04f503133",
     "4c4c4544-0039-4210-8046-b8c04f314a33",

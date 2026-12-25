@@ -47,6 +47,8 @@ patches:
     file: patches/longhorn-storage-node.yaml
   - name: nvidia-gpu
     file: patches/nvidia-gpu.yaml
+  - name: hostname
+    file: patches/hostname-talos-h5j-x2r.yaml
 ---
 kind: Machine
 name: 4c4c4544-0039-4210-8046-b8c04f314a33
@@ -65,6 +67,8 @@ patches:
     file: patches/longhorn-storage-node.yaml
   - name: nvidia-gpu
     file: patches/nvidia-gpu.yaml
+  - name: hostname
+    file: patches/hostname-talos-6t5-q1d.yaml
 ---
 kind: Machine
 name: 4c4c4544-0052-3610-8039-cac04f484733
