@@ -1,5 +1,5 @@
 images:
-  omni: ghcr.io/siderolabs/omni:v1.15.1@sha256:b2a2ce111a75663c37e64f2c2014f3885ce7bdcc7fce4935cb84aed03ebdf94d # {"$imagepolicy": "flux-system:omni"}
+  omni: ghcr.io/siderolabs/omni:v1.15.2@sha256:5aa5a3ba60a5b558f5470f8c59de449b035cf2f1a12efaf956a119d1d0b8aa8c # {"$imagepolicy": "flux-system:omni"}
   dex: ghcr.io/dexidp/dex:v2.46.1@sha256:65b72ca0f4b0bf6d4ada84ec21da8851782563404ac7b8f926923d27ceced9ab # {"$imagepolicy": "flux-system:dex"}
   lego: docker.io/goacme/lego:v5.10.3@sha256:0fa29493509862be957ae838f71b1694dc62f57bd39deedad339b9d62d43bbf3
   tools: docker.io/library/alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
