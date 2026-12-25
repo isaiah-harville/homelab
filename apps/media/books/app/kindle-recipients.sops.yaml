@@ -7,7 +7,7 @@ metadata:
     name: books-kindle-recipients
 type: Opaque
 stringData:
-    recipients.json: ENC[AES256_GCM,data:mzKioM4v2gaF33YFM3ZT/b7uHDtY4mZQqqPOj+c4FbO+U2n/HgKoPlUaabgmIP3ndoXD5cjvsUUclk5WqrSSIGA7Gmm+2K+XUTcewUJwPrPTT9RetY03qpBT,iv:fn/wmsuBgxwzMVgZYfgvvsB+AQhLe1LcqBOO4ciZsVM=,tag:TTGCc5OnAwZfgz78XAY+GQ==,type:str]
+    recipients.json: ENC[AES256_GCM,data:fh2TQzMtoYrGxSl25Ygeoq4S48a0Fz6Sccis3QMNnjdHBMXYOg7xl2L2ztGgIzIBEtOdBeAHTYpPhKNxSzM3iJr2ShTWZsb9qrPEF4XzHbOAAUNo7seW1mqWgK8xsAdxsedxQBSSM1JwmqVY7l+mLAyIu1FoW4IOu5t/pgm0L7pWPGk=,iv:g8NMo7xnuhBJnM25/pRfT2jVlH3OPgMGim5KsflFqx0=,tag:Mt0+oJvga+Xsmg3aofJ7jA==,type:str]
 sops:
     age:
         - enc: |
@@ -20,6 +20,6 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age10ukgkhw204tv9u00mf57jfmxwkfhrp0f6k3vjak3caztelhgh5us9a5jj4
     encrypted_regex: ^(data|stringData)$
-    lastmodified: "2026-12-17T22:24:47Z"
-    mac: ENC[AES256_GCM,data:VpgfDgdoV1u6t7tqJ4NEs7UUwdiQ65C+/d9t4wgFS+WdmDwkuNx4V13m3PgLiSW7mFQMJj6gp8stbLp7iU5SnBc6g5Dl2JtGQVAFHiYgU3aHN2fEwwtIJGBxT6NBNeWvUZOtcojaLNiUtaMmdN/1Qf3/AZoJ7EFaMMgbknOcSaM=,iv:DkKl2ArmztNIIAQdk9WVDYU4yAWwlZyV9QAZTBYKI5E=,tag:lAEQm/QPlR+QZ1LePyuWow==,type:str]
+    lastmodified: "2026-12-25T18:37:50Z"
+    mac: ENC[AES256_GCM,data:TQzuLIuDEi9/HmJyh0o6ZF0U4aWOvIUXorG95R3yq9WnBaodbMR+yMvb6P++f6+m+UCD0xpV0C+Jy3D9hJxDkHc+VXvM2CaUt3pkQzz7DPIQDpE3VB2o+uREekkWwKtuDzJq0+ay0G70B6jhEz3kIDvN2iEabXaju+rYn64o/kc=,iv:t6fD2firWnzL9qkD7dGp19fPg/YUz2MQHZL6075VKtg=,tag:zZkhPE7e7WhV8h4rwctuEA==,type:str]
     version: 3.13.3
