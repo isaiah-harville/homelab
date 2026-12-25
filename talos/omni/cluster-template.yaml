@@ -4,7 +4,7 @@ name: homelab
 kubernetes:
   version: v1.38.0
 talos:
-  version: v1.15.0-rc.0
+  version: v1.15.0
 features:
   backupConfiguration:
     interval: 24h
