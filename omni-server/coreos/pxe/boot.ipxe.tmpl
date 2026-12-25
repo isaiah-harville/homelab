@@ -1,21 +1,19 @@
 #!ipxe
 # Network boot menu template, served over TFTP by the Omni host and chained
 # from the script embedded in ipxe.efi. On the host, pxe-menu fills in the
-# two URLs from Omni's installation-media presets; the filled-in menu never
-# comes back to git because the URLs reveal Omni's join token. Talos boots
+# URL from Omni's installation-media preset; the filled-in menu never
+# comes back to git because the URL reveals Omni's join token. Talos boots
 # into maintenance mode and joins Omni.
 #
 # A failing command ends an iPXE script, and `iseq` fails when the strings
 # differ: every test needs a trailing `||`.
 iseq ${buildarch} arm64 && set arch arm64 || set arch amd64
 set talos-url unset
-set nvidia-url unset
 
 :menu
 menu Homelab network boot (${arch}, from ${next-server})
 item --gap Talos joins Omni and waits in maintenance mode:
-item talos   Talos (iscsi-tools, util-linux-tools)
-item nvidia  Talos for GPU nodes (+ NVIDIA driver and container toolkit)
+item talos   Talos (the cluster's version)
 item --gap Other:
 item local   Boot from local disk
 item shell   iPXE command line (bootloader troubleshooting, not Talos)
@@ -25,10 +23,6 @@ goto ${target}
 :talos
 iseq ${talos-url} unset && goto unconfigured ||
 chain ${talos-url} || goto failed
-
-:nvidia
-iseq ${nvidia-url} unset && goto unconfigured ||
-chain ${nvidia-url} || goto failed
 
 :local
 echo Booting from local disk...

@@ -1,5 +1,5 @@
 [Unit]
-Description=Build the network-boot menu from Omni's installation-media presets
+Description=Build the network-boot menu from Omni's installation-media preset
 Wants=network-online.target omni.service pxe-setup.service
 After=network-online.target omni.service pxe-setup.service
 RequiresMountsFor=/var/lib/omni
