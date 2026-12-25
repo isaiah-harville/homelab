@@ -6,7 +6,6 @@ locals {
   patch_dir = "${path.module}/../../talos/omni/patches"
   control_plane_nodes = [
     "4c4c4544-0030-5910-805a-c6c04f503133",
-    "4c4c4544-0039-4210-8046-b8c04f314a33",
     "4c4c4544-0052-3610-8039-cac04f484733",
   ]
   worker_nodes = [
