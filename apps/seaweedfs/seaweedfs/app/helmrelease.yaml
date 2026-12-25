@@ -75,7 +75,7 @@ spec:
           type: persistentVolumeClaim
           size: 50Gi
           storageClass: longhorn
-          maxVolumes: 0
+          maxVolumes: 100
       resources:
         requests:
           cpu: 100m
