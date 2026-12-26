@@ -10,7 +10,7 @@ running in a Kata microVM. Flux installs hatch's released chart from
 | --- | --- |
 | agent-sandbox v1.0.14 with extensions | `infrastructure/agent-sandbox-system/agent-sandbox/` (vendored release manifest) |
 | Kata RuntimeClass `kata` | `infrastructure/kube-system/kata/` and the Talos extension (see `talos/README.md`) |
-| Chart source | `infrastructure/sources/hatch.ocirepository.yaml`, releases `>=0.1.0-0 <0.2.0` |
+| Chart source | `infrastructure/sources/hatch.ocirepository.yaml`, the latest release (`>=0.2.0`) |
 | Release and values | `apps/hatch/hatch/app/helmrelease.yaml` |
 | SSH keys | `apps/hatch/hatch/app/hatch-keys.sops.yaml` |
 | SSH route | `apps/hatch/hatch/app/ingressroutetcp.yaml`, entrypoint `ssh` on traefik-internal |
@@ -142,11 +142,12 @@ change within about a minute.
 
 ## Releases
 
-Flux follows hatch releases within 0.1.x, release candidates (`v0.1.0-rc.N`)
-included. Each chart release pins the gateway, API, workspace and desktop
-images to its own tag, so they always match. Moving to 0.2 means changing the
-range in `infrastructure/sources/hatch.ocirepository.yaml` after reading
-hatch's upgrade notes.
+Flux installs the latest hatch release, minor versions included, within about
+an hour of its publication. It skips release candidates. Each chart release
+pins the gateway, API, workspace and desktop images to its own tag, so they
+always match. Before 1.0 a minor release may break something, so read hatch's
+changelog before tagging one. To hold a version, set an upper bound in
+`infrastructure/sources/hatch.ocirepository.yaml`.
 
 ## Sizes and quota
 
