@@ -70,5 +70,5 @@ spec:
           volumes:
             - name: nas
               nfs:
-                server: 10.1.0.199
-                path: /var/nfs/shared/homelab-backups
+                server: 10.1.10.143
+                path: /var/nfs/shared/homelab_backups

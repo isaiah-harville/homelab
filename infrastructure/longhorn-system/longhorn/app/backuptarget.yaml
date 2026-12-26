@@ -5,6 +5,6 @@ metadata:
   name: default
   namespace: longhorn-system
 spec:
-  backupTargetURL: nfs://10.1.0.199:/var/nfs/shared/homelab-backups/longhorn
+  backupTargetURL: nfs://10.1.10.143:/var/nfs/shared/homelab_backups/longhorn
   credentialSecret: ""
   pollInterval: 5m

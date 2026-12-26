@@ -55,8 +55,8 @@ describes the recurring-job groups.
 
 SeaweedFS stores its data on Longhorn volumes on the same nodes. It covers
 application-level loss but not the loss of the cluster or its disks. Two weekly
-jobs copy state over NFS to the `homelab-backups` share on the UNAS Pro
-(10.1.0.199), and both keep two weeks:
+jobs copy state over NFS to the `homelab_backups` share on the UNAS Pro
+(10.1.10.143), and both keep two weeks:
 
 | What | How | When (UTC) |
 | --- | --- | --- |
