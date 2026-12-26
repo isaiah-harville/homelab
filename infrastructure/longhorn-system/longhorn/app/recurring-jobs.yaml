@@ -36,8 +36,8 @@ spec:
   cron: "0 3 * * 0"
   task: backup
   groups:
-    - offsite
-  retain: 4
+    - weekly-backup
+  retain: 2
   concurrency: 1
   labels:
     schedule: weekly

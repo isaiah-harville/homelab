@@ -9,5 +9,5 @@ resources:
   - ingress.yaml
   - opendiagnostics-weights.yaml
   - backup-prune-cronjob.yaml
-  - offsite-sync-cronjob.yaml
+  - nas-sync-cronjob.yaml
   - networkpolicy.yaml

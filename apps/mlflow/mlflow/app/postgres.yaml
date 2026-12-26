@@ -58,7 +58,7 @@ kind: ObjectStore
 metadata:
   name: mlflow-postgres-backup
 spec:
-  retentionPolicy: 30d
+  retentionPolicy: 14d
   configuration:
     destinationPath: s3://backups/config/mlflow-postgres
     endpointURL: http://seaweedfs-s3.seaweedfs.svc.cluster.local:8333
@@ -77,9 +77,9 @@ spec:
 apiVersion: postgresql.cnpg.io/v1
 kind: ScheduledBackup
 metadata:
-  name: mlflow-postgres-nightly
+  name: mlflow-postgres-weekly
 spec:
-  schedule: "0 45 1 * * *"
+  schedule: "0 45 1 * * 0"
   backupOwnerReference: self
   cluster:
     name: mlflow-postgres

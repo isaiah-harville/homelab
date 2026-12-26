@@ -47,7 +47,7 @@ uv run zensical serve
 
 Longhorn provides block storage on the nodes. Volumes keep three replicas by
 default, one per node, so any single node can fail without data loss. Daily
-snapshots and weekly off-site backups to Cloudflare R2 are described in
+snapshots and weekly backups to the NAS are described in
 [Storage](docs/operations/storage.md) and [Backup and recovery](docs/operations/backups.md).
 
 ## Monitoring

@@ -1446,7 +1446,7 @@
     {
       "type": "table",
       "title": "Clusters",
-      "description": "WAL archive age is the real backup heartbeat: if it stops advancing, point-in-time recovery is broken. Base backups run nightly.",
+      "description": "WAL archive age is the real backup heartbeat: if it stops advancing, point-in-time recovery is broken. Base backups run weekly.",
       "targets": [
         {
           "datasource": {
@@ -1760,7 +1760,7 @@
                       "value": null
                     },
                     {
-                      "value": 93600,
+                      "value": 691200,
                       "color": "red"
                     }
                   ]
