@@ -58,7 +58,7 @@ spec:
               mountPath: /scripts
               readOnly: true
         - name: gluetun
-          image: ghcr.io/qdm12/gluetun:v3.41.3 # {"$imagepolicy": "flux-system:gluetun"}
+          image: ghcr.io/qdm12/gluetun:v3.41.4 # {"$imagepolicy": "flux-system:gluetun"}
           imagePullPolicy: IfNotPresent
           restartPolicy: Always
           command:
