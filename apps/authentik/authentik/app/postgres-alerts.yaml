@@ -30,19 +30,19 @@ spec:
             (
               barman_cloud_cloudnative_pg_io_last_available_backup_timestamp == 0
               unless on (namespace, pod)
-              (time() - kube_pod_created) < 26 * 3600
+              (time() - kube_pod_created) < 8 * 86400
             )
             or
             time()
               - barman_cloud_cloudnative_pg_io_last_available_backup_timestamp
-              > 26 * 3600
+              > 8 * 86400
           for: 2h
           labels:
             severity: critical
           annotations:
             summary: "No recent CNPG backup for {{ $labels.namespace }}/{{ $labels.pod }}"
             description: >-
-              No successful CloudNativePG base backup in the last 26 hours.
+              No successful CloudNativePG base backup in the last 8 days.
               Authentik's users, groups and OIDC providers exist nowhere else.
 
         - alert: CNPGWALArchiveFailing

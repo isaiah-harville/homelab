@@ -259,7 +259,7 @@ infrastructure, persistent storage owns runtime state:
 
 Everything in the right-hand column lives on `home-assistant-config`, which
 uses `longhorn-retain`, keeps daily Longhorn snapshots, and has a weekly
-off-site backup. Restore a broken dashboard from a snapshot.
+backup on the NAS. Restore a broken dashboard from a snapshot.
 
 To make the panel usable by everyone in the house, assign each device to a room
 under **Settings > Areas**; Home Assistant then groups controls by area

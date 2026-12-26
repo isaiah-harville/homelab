@@ -509,7 +509,7 @@
     {
       "type": "stat",
       "title": "Backup target",
-      "description": "Longhorn's off-site backup target (Cloudflare R2).",
+      "description": "Longhorn's backup target, the NAS.",
       "targets": [
         {
           "datasource": {

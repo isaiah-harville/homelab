@@ -11,7 +11,7 @@ issue tracker with two-way GitHub and GitLab sync. It runs at
 - Two web and two worker replicas. Web pods are stateless; workers share
   Tail's job queue in Postgres.
 - PostgreSQL from CloudNativePG (`tail-postgres`, three instances, synchronous
-  standby), archived to SeaweedFS through `config-backup-s3` with a nightly
+  standby), archived to SeaweedFS through `config-backup-s3` with a weekly
   backup at 02:45. The chart reads the `uri` key of `tail-postgres-app`.
 - Attachments in the SeaweedFS bucket `tail`, with an identity that can only
   touch that bucket (`tail-s3`).

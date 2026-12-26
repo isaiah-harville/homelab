@@ -229,7 +229,7 @@ SOPS identity on the host, which this design keeps off it.
 `omni-backup` stops Omni and Dex, tars `data secrets certs .lego` plus `.env`
 and `.lego-cf.env` (rebuilt from `/etc/omni`), and
 encrypts the archive to `BACKUP_AGE_RECIPIENT` (the repo's age recipient).
-Archives go to `/var/lib/omni/backups`, and those older than 56 days are
+Archives go to `/var/lib/omni/backups`, and those older than 14 days are
 pruned. It runs Sundays 02:45 UTC and before every upgrade.
 `sudo systemctl start omni-backup` takes one now. Copy archives off the host
 too.

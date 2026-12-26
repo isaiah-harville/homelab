@@ -10,7 +10,7 @@ Omni stores its embedded databases under the `data/` directory on its host.
 [CoreOS host](../omni-server/coreos/README.md#backups-and-restore) stops Omni and Dex
 every Sunday at 02:45 and before any Omni upgrade. It archives `data/`, the GPG
 key, TLS and `.env`, and encrypts the archive to the repo's age recipient. The
-host keeps eight weeks of archives in `/var/lib/omni/backups/`, so copy one off
+host keeps two weeks of archives in `/var/lib/omni/backups/`, so copy one off
 the host before risky changes. The
 [CoreOS host runbook](../omni-server/coreos/README.md#backups-and-restore) has the restore
 steps.
@@ -25,15 +25,15 @@ the cluster's backup configuration, so the S3 settings are applied with
 Every CloudNativePG cluster (Authentik, Inquizitive, innerswings, MLflow,
 switchback-site, and Tail) backs up through the Barman Cloud plugin to the
 `backups` bucket in SeaweedFS, under `config/<cluster>`. Each one archives WAL
-continuously and takes a nightly base backup between 01:30 and 03:00, which
-together allow point-in-time recovery. Retention is `retentionPolicy: 30d` on
+continuously and takes a base backup on Sundays between 01:30 and 03:00, which
+together allow point-in-time recovery. Retention is `retentionPolicy: 14d` on
 each cluster's barman `ObjectStore`, and the plugin prunes its own backups.
 
 Authentik's database matters most: users, groups, OIDC providers and flows
 exist only there. Its backups have alerts in
 `apps/authentik/authentik/app/postgres-alerts.yaml`: `CNPGBackupFailing`,
 `CNPGNoRecentBackup` and `CNPGWALArchiveFailing`. Watch the WAL alert most
-closely. WAL archiving can break while nightly base backups keep succeeding,
+closely. WAL archiving can break while weekly base backups keep succeeding,
 which leaves no point-in-time recovery between them.
 
 `seaweedfs-backup-prune` never deletes anything under `config/`. Deleting a WAL
@@ -47,29 +47,31 @@ group. CloudNativePG volumes, the book library, and Loki are in `rolling`, and
 `longhorn-single` volumes such as Prometheus and Alertmanager join it through
 their StorageClass. Barman already backs up the databases, and the rest can be
 fetched again or rebuilt. Volumes that can't be fetched again also get a weekly
-Longhorn backup to Cloudflare R2. Media files, model caches, Prometheus
-history and Orion's frames have no off-site copy. [Storage](storage.md)
+Longhorn backup to the NAS. Media files, model caches, Prometheus
+history and Orion's frames have no copy outside the cluster. [Storage](storage.md)
 describes the recurring-job groups.
 
-## Off-site copies
+## Copies on the NAS
 
 SeaweedFS stores its data on Longhorn volumes on the same nodes. It covers
-application-level loss but not the loss of the cluster or its disks. Two jobs
-copy state to Cloudflare R2 (bucket `homelab-backups`, credentials in
-`infrastructure/longhorn-system/longhorn/app/longhorn-r2.sops.yaml`):
+application-level loss but not the loss of the cluster or its disks. Two weekly
+jobs copy state over NFS to the `homelab-backups` share on the UNAS Pro
+(10.1.0.199), and both keep two weeks:
 
-| What | How | When |
+| What | How | When (UTC) |
 | --- | --- | --- |
-| Postgres base backups and WAL, Omni snapshots | `offsite-backup-sync` CronJob (rclone) mirrors the whole `backups` bucket to `seaweedfs-backups/` | nightly, 05:00 |
-| Volumes whose PVC has `recurring-job-group.longhorn.io/offsite: enabled` | Longhorn `weekly-backup` recurring job, to `longhorn/`, keeping four | Sundays, 03:00 |
+| Postgres base backups and WAL, Omni snapshots | `nas-backup-sync` CronJob (rclone) mirrors the whole `backups` bucket to `seaweedfs/` | Sundays, 05:00 |
+| Volumes whose PVC has `recurring-job-group.longhorn.io/weekly-backup: enabled` | Longhorn `weekly-backup` recurring job, to `longhorn/`, keeping two | Sundays, 03:00 |
 
-`sync` mirrors deletions too, so barman's 30-day retention applies off-site
-as well. Files it deletes or overwrites move to `seaweedfs-deleted/` and are
-kept until they are 45 days old, so objects SeaweedFS loses without an error
-can still be recovered from R2.
+Nothing is copied off-site. Losing the cluster and the NAS together loses
+the backups.
+
+`sync` mirrors deletions too. Files it deletes or overwrites move to
+`seaweedfs-deleted/` and are kept until they are 14 days old, so objects
+SeaweedFS loses without an error can still be recovered from the NAS.
 
 A volume opts in through its PVC labels in Git. Longhorn keeps group membership
-on the Volume and never copies it from the PVC, so the hourly `offsite-labels`
+on the Volume and never copies it from the PVC, so the hourly `volume-groups`
 job copies the PVC's groups onto its volume. Look for a volume that is labelled
 in Git but missing from the group when a backup is missing.
 
@@ -109,8 +111,8 @@ Restore them in that order: OTBR, Matter Server, Zigbee2MQTT, Mosquitto, then
 Home Assistant. Restore the Thread and Matter volumes from matching recovery
 points. Restoring only one can invalidate device commissioning state.
 
-All five keep three daily Longhorn snapshots and are in the `offsite` group, so
-a weekly copy lives in R2. Snapshots are the fast local recovery points. R2 is
+All five keep three daily Longhorn snapshots and are in the `weekly-backup` group, so
+a weekly copy lives on the NAS. Snapshots are the fast local recovery points. The NAS is
 what survives losing the cluster. Export the Thread dataset before an OTBR
 upgrade, and don't create a replacement Thread network during recovery.
 

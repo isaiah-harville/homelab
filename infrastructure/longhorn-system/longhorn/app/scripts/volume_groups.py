@@ -3,7 +3,7 @@
 
 Which recurring jobs run against a volume is a label on the Longhorn Volume,
 and Longhorn never copies it from the PVC. Without this, a volume marked in
-Git for weekly off-site backups would quietly never be backed up.
+Git for weekly backups would quietly never be backed up.
 
 Longhorn puts every volume it creates in the `default` group, and a group
 label on the PVC doesn't take it out again. So once a PVC names any group,
