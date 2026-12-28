@@ -22,7 +22,7 @@ spec:
         fsGroupChangePolicy: OnRootMismatch
       initContainers:
         - name: cwa-config
-          image: ghcr.io/crocodilestick/calibre-web-automated:v4.0.8 # {"$imagepolicy": "flux-system:calibre-web-automated"}
+          image: ghcr.io/crocodilestick/calibre-web-automated:v5.0.0 # {"$imagepolicy": "flux-system:calibre-web-automated"}
           imagePullPolicy: IfNotPresent
           command: ["/lsiopy/bin/python3", "/scripts/cwa_config.py"]
           securityContext:
@@ -69,7 +69,7 @@ spec:
               readOnly: true
       containers:
         - name: calibre-web-automated
-          image: ghcr.io/crocodilestick/calibre-web-automated:v4.0.8 # {"$imagepolicy": "flux-system:calibre-web-automated"}
+          image: ghcr.io/crocodilestick/calibre-web-automated:v5.0.0 # {"$imagepolicy": "flux-system:calibre-web-automated"}
           imagePullPolicy: IfNotPresent
           env:
             - name: PUID
