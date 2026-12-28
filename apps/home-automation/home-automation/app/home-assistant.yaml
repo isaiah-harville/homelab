@@ -92,7 +92,7 @@ spec:
             - name: config
               mountPath: /config
         - name: install-auth-oidc
-          image: ghcr.io/home-assistant/home-assistant:2026.12.3 # {"$imagepolicy": "flux-system:home-assistant"}
+          image: ghcr.io/home-assistant/home-assistant:2026.12.4 # {"$imagepolicy": "flux-system:home-assistant"}
           command:
             - python3
             - -c
@@ -117,7 +117,7 @@ spec:
               mountPath: /config
       containers:
         - name: home-assistant
-          image: ghcr.io/home-assistant/home-assistant:2026.12.3 # {"$imagepolicy": "flux-system:home-assistant"}
+          image: ghcr.io/home-assistant/home-assistant:2026.12.4 # {"$imagepolicy": "flux-system:home-assistant"}
           ports:
             - name: http
               containerPort: 8123
