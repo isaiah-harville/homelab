@@ -12,3 +12,4 @@ configMapGenerator:
   - name: books-scripts
     files:
       - cwa_config.py=scripts/cwa_config.py
+      - shelfmark_bot_nick.py=scripts/shelfmark_bot_nick.py
