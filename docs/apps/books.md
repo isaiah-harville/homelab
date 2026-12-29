@@ -98,6 +98,9 @@ no address and auto-send off.
   recipient: check `/cwa-book-ingest/` and the username in the recipients file.
   A task that succeeded with nothing on the Kindle almost always means the
   `SMTP_FROM` address is not an approved sender in that Amazon account.
+- **A book went to everyone's Kindle.** `CWA_INGEST_BATCH` must stay `"0"` on
+  the CWA container. CWA 5.0.0's batch importer forgets which reader's folder a
+  book came from and sends it to every recipient.
 - **A setting changed in CWA's UI went back.** Expected: mail settings and
   eReader addresses are owned by Git and re-applied on every restart.
 

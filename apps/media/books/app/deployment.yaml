@@ -78,6 +78,8 @@ spec:
               value: "1000"
             - name: TZ
               value: America/Chicago
+            - name: CWA_INGEST_BATCH
+              value: "0"
           ports:
             - name: cwa-http
               containerPort: 8083
