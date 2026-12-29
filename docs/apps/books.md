@@ -104,6 +104,18 @@ no address and auto-send off.
 - **A setting changed in CWA's UI went back.** Expected: mail settings and
   eReader addresses are owned by Git and re-applied on every restart.
 
+## Troubleshooting IRC downloads
+
+- **A download ends with "No response from bot" and the log says `Ignoring DCC
+  offer from unexpected sender`.** The bot answered under another nick. The
+  `shelfmark-bot-nick` initContainer (`app/scripts/shelfmark_bot_nick.py`)
+  already accepts a bot on its fallback nick, such as `Bsk-` for `Bsk`, while it
+  holds operator or voice status in the channel. Pick another source for any
+  other name.
+- **`shelfmark-bot-nick` logged `ERROR: patch NOT applied`.** A Shelfmark upgrade
+  changed the check. Shelfmark still runs, with its own strict check. Update the
+  script, or remove it if Shelfmark now accepts fallback nicks.
+
 ## Monitoring and alerts
 
 Everything below emails the homelab alert address through Alertmanager, again
