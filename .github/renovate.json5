@@ -3,7 +3,8 @@
   extends: [
     "config:recommended",
     "helpers:pinGitHubActionDigests",
-    ":semanticCommitTypeAll(chore)"
+    ":semanticCommitTypeAll(chore)",
+    "github>Harville-Labs/xfmt//renovate/default"
   ],
   enabledManagers: ["custom.regex", "terraform", "github-actions"],
   timezone: "America/Chicago",

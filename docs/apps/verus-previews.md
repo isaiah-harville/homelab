@@ -67,8 +67,8 @@ imports the blueprint.
    done
    ```
 
-3. Change the `Last:` date in the comment above `verus-previews-provider` in
-   `blueprint.yaml`. Reloader restarts Authentik when that ConfigMap changes,
+3. Set the `homelab.harville.dev/secrets-imported` label at the top of
+   `blueprint.yaml` to today's date. Reloader restarts Authentik when that ConfigMap changes,
    so Authentik starts with the new variable and imports the blueprint again.
    Changing the Secret alone restarts nothing. Commit both files and open a PR.
 

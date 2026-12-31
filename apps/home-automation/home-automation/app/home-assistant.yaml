@@ -9,17 +9,9 @@ data:
     homeassistant:
       name: Home
       time_zone: America/Chicago
-      # The companion apps use external_url away from home.
       external_url: "https://home-assistant.harville.dev"
       internal_url: "https://home-assistant.int.harville.dev"
 
-    # No http: block. Home Assistant now owns the HTTP settings in .storage
-    # (Settings > System > Network) and ignores them here; the reverse proxy
-    # values it needs are in docs/apps/home-automation.md.
-
-    # Sign-in through Authentik (hass-oidc-auth, installed by the
-    # install-auth-oidc init container). Home Assistant's own login stays
-    # available as the "alternative" option for break-glass access.
     auth_oidc:
       client_id: home-assistant
       discovery_url: https://auth.harville.dev/application/o/home-assistant/.well-known/openid-configuration
@@ -28,8 +20,6 @@ data:
         admin: authentik Admins
         user: Home Assistant Users
 
-    # These are edited by Home Assistant's own UI editors, so they live on the
-    # PVC rather than in this ConfigMap.
     automation: !include automations.yaml
     script: !include scripts.yaml
     scene: !include scenes.yaml

@@ -52,6 +52,39 @@ blueprint owns the groups, the proxy applications and providers, the OIDC
 providers, the groups claim, and the embedded-outpost assignments. Users and
 MFA factors are enrolled through the UI.
 
+## Editing the blueprints
+
+- **Client secrets are read only on import.** Authentik reads a `client_secret`
+  from the environment when it imports a blueprint, and it imports one only when
+  the file changes. After you rotate `tail-oidc` or `verus-previews-oidc`, or if
+  a worker imported the file without the variable, set the
+  `homelab.harville.dev/secrets-imported` label at the top of `blueprint.yaml` to
+  today's date. For `hatch-oidc`, do the same in `hatch-blueprint.yaml`.
+- **Order matters.** `!KeyOf` finds only entries above it in the file, so define
+  an entry before its first use. `groups-scope` comes early because
+  `tail-provider` needs it.
+- **To retire an app, set its entries to `state: absent`.** Authentik then deletes
+  the application, provider and groups, and the policy bindings go with the
+  application. If you only remove the entries, the objects stay. The entries for
+  Harbor, Primer and Open WebUI do this.
+- **Discovery runs every two minutes.** During a rollout, old and new workers can
+  mount different versions of the file. The schedule makes sure that the newest
+  one is imported once the old workers have exited.
+
+## How apps without ForwardAuth sign in
+
+| App | Sign-in | Why |
+| --- | --- | --- |
+| MLflow | Its own OIDC (`mlflow-oidc-auth`) | The Python client can hold a personal access token instead of a browser session. The plugin builds its callback path from the forwarded headers, so the redirect rule fixes the host and not the path. |
+| Seerr | Its own OIDC preview | Authentik keeps control of sessions, new users and access. |
+| Jellyfin, web | OIDC | |
+| Jellyfin, TV and native apps | Authentik's LDAP outpost | They need a username and password. Jellyfin creates its local user at the first sign-in through the LDAP plugin. |
+
+LDAP clients can't go through the browser and MFA steps, so the outpost uses its
+own flow, `jellyfin-ldap-authentication`, which only checks the password and
+starts a session. The outpost runs the provider's `authorization_flow` as its
+bind flow.
+
 ## Recovery checks
 
 ```bash
