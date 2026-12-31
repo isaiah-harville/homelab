@@ -90,7 +90,7 @@ spec:
             - name: SERVER_CATEGORIES
               value: P2P
             - name: UPDATER_PERIOD
-              value: 480h
+              value: 24h
             - name: FIREWALL_INPUT_PORTS
               value: "9696"
             - name: HEALTH_TARGET_ADDRESSES
