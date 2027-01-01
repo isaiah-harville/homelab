@@ -59,7 +59,7 @@ kind: ObjectStore
 metadata:
   name: authentik-postgres-backup
 spec:
-  retentionPolicy: 30d
+  retentionPolicy: 14d
   configuration:
     destinationPath: s3://backups/config/authentik-postgres
     endpointURL: http://seaweedfs-s3.seaweedfs.svc.cluster.local:8333
@@ -78,9 +78,9 @@ spec:
 apiVersion: postgresql.cnpg.io/v1
 kind: ScheduledBackup
 metadata:
-  name: authentik-postgres-nightly
+  name: authentik-postgres-weekly
 spec:
-  schedule: "0 30 1 * * *"
+  schedule: "0 30 1 * * 0"
   backupOwnerReference: self
   cluster:
     name: authentik-postgres

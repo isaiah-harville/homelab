@@ -74,25 +74,25 @@ lower the replica count of data you can't afford to lose.
 
 Recurring jobs run against groups. A volume joins a group through a
 `recurring-job-group.longhorn.io/<group>: enabled` label on its PVC. Longhorn
-never copies that label from the PVC, so the `offsite-labels` CronJob does it
+never copies that label from the PVC, so the `volume-groups` CronJob does it
 hourly. Once a PVC names any group, its groups become the volume's groups, and
 the volume leaves `default`. A PVC with no group labels stays in `default`.
 
 | Group | Jobs (UTC) |
 | --- | --- |
 | `default` | Snapshot daily at 02:15, keeping three. Filesystem trim Sundays at 04:15. |
-| `offsite` | Backup to Cloudflare R2 Sundays at 03:00, keeping four. |
+| `weekly-backup` | Backup to the NAS Sundays at 03:00, keeping two. |
 | `rolling` | Delete every snapshot hourly at :45. Filesystem trim daily at 05:30. |
 
-Volumes in `offsite` also name `default`, so they keep their daily snapshots.
+Volumes in `weekly-backup` also name `default`, so they keep their daily snapshots.
 Use `rolling` for a volume that should keep no snapshots: one whose data is
 backed up another way or can be fetched again.
 
 Snapshots stay inside Longhorn. They help with short-term rollback but don't
-survive the loss of the cluster or its storage nodes. The R2 backup target is
+survive the loss of the cluster or its storage nodes. The NAS backup target is
 outside the cluster for that reason. SeaweedFS runs on Longhorn, so using it as
 Longhorn's backup target would back the cluster up onto itself.
-[Backup and recovery](backups.md) covers what goes off-site.
+[Backup and recovery](backups.md) covers what goes to the NAS.
 
 ## Verification
 

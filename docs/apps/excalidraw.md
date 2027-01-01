@@ -21,7 +21,7 @@ loss.
 The backend writes a SQLite backup daily at 04:00 UTC and keeps 14. They sit on
 the same volume, so they protect against a bad edit or deletion, not against
 losing the volume. The volume also keeps three daily Longhorn snapshots and is
-in the `offsite` group, so a weekly backup goes to Cloudflare R2. See
+in the `weekly-backup` group, so a weekly backup goes to the NAS. See
 [Backup and recovery](../operations/backups.md).
 
 ## Access

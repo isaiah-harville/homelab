@@ -22,7 +22,7 @@ metadata:
   name: otbr-data
   labels:
     recurring-job-group.longhorn.io/default: enabled
-    recurring-job-group.longhorn.io/offsite: enabled
+    recurring-job-group.longhorn.io/weekly-backup: enabled
 spec:
   accessModes:
     - ReadWriteOnce

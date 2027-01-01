@@ -12,7 +12,7 @@ flashcard and spaced-repetition app. It runs at
   so either replica serves any request.
 - PostgreSQL from CloudNativePG (`inquizitive-postgres`, three instances,
   synchronous standby), archived to SeaweedFS through `config-backup-s3` with a
-  nightly backup at 02:30. The app reads the `uri` key of `inquizitive-postgres-app`.
+  weekly backup on Sundays at 02:30. The app reads the `uri` key of `inquizitive-postgres-app`.
 - Card images in the SeaweedFS bucket `inquizitive`, with an identity that can
   only touch that bucket (`inquizitive-s3`).
 - Public route on `traefik-public` behind Authentik **ForwardAuth** (gate
