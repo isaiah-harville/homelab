@@ -8,10 +8,9 @@ data:
     version: 1
     metadata:
       name: Homelab
+      labels:
+        homelab.harville.dev/secrets-imported: "2026-12-06"
     entries:
-      # Content-addressed blueprint mounts can coexist briefly during rolling
-      # updates. Frequent discovery guarantees the newest revision is imported
-      # immediately after all old workers have exited.
       - model: authentik_tasks_schedules.schedule
         identifiers:
           actor_name: authentik.blueprints.v1.tasks.blueprints_discovery
@@ -77,17 +76,10 @@ data:
         id: home-assistant-users
         identifiers:
           name: Home Assistant Users
-      # Created by hand in the UI; members are managed there. Matching on the
-      # name adopts that group instead of creating a second one.
       - model: authentik_core.group
         id: verus-datum
         identifiers:
           name: Verus Datum
-      # KeyOf only resolves backwards - an entry can reference one that
-      # came before it in the document, never one that comes later - so this
-      # has to be defined before tail-provider, its first use, rather than
-      # grouped with the property mappings further down where every other
-      # provider using it already comes after it.
       - model: authentik_providers_oauth2.scopemapping
         id: groups-scope
         identifiers:
@@ -97,12 +89,6 @@ data:
           description: Kubernetes RBAC group membership
           expression: |
             return {"groups": [group.name for group in request.user.ak_groups.all()]}
-      # Stealth sign-in: the default flow's password, MFA and login stages
-      # behind its own identification stage, on a black
-      # background with no Harville Homelab wording. Any provider can use it by
-      # setting authentication_flow to !Find [authentik_flows.flow, [slug,
-      # stealth-authentication]]. The logo, favicon and tab title still come
-      # from the auth.harville.dev brand.
       - model: authentik_stages_identification.identificationstage
         id: stealth-identification
         identifiers:
@@ -123,7 +109,6 @@ data:
           slug: stealth-authentication
         attrs:
           name: Stealth sign-in
-          # Authentik requires a title; this is the shortest neutral one.
           title: Sign in
           designation: authentication
           authentication: none
@@ -154,12 +139,6 @@ data:
           target: !KeyOf stealth-authentication-flow
           stage: !Find [authentik_stages_user_login.userloginstage, [name, default-authentication-login]]
           order: 100
-      # Tail signs people in itself (better-auth's OIDC client) and maps the
-      # groups claim to instance admin: Tail Admins or authentik Admins.
-      # client_secret is read from the environment only when this blueprint is
-      # imported, and it is imported only when this file changes. If a worker
-      # without TAIL_OIDC_CLIENT_SECRET imported it, or after rotating
-      # tail-oidc, change this line to import it again. Last: 2026-11-29.
       - model: authentik_providers_oauth2.oauth2provider
         id: tail-provider
         identifiers:
@@ -368,9 +347,6 @@ data:
           order: 1
         attrs:
           group: !Find [authentik_core.group, [name, authentik Admins]]
-      # ExcaliDash is gated twice. The proxy provider keeps anyone without an
-      # Authentik session away from the app, and the OAuth2 provider signs users
-      # in to ExcaliDash so drawings belong to their Authentik account.
       - model: authentik_providers_proxy.proxyprovider
         id: excalidraw-gate-provider
         identifiers:
@@ -657,9 +633,6 @@ data:
           order: 0
         attrs:
           group: !KeyOf headlamp-users
-      # Gate: ForwardAuth in front of quiz.harville.dev. The app also signs people
-      # in itself (OIDC below), and its sync paths bypass this gate because the
-      # desktop app authenticates them with bearer tokens.
       - model: authentik_providers_proxy.proxyprovider
         id: inquizitive-gate-provider
         identifiers:
@@ -690,15 +663,6 @@ data:
           order: 1
         attrs:
           group: !Find [authentik_core.group, [name, authentik Admins]]
-      # Verus Datum PR previews run on AWS, at vd-pr-<n>.verusdatum.dev behind
-      # the staging ALB, whose authenticate-oidc action signs people in here.
-      # The ALB reads claims from the userinfo endpoint, so they stay out of
-      # the ID token to keep under its 11 KB claims limit.
-      # client_secret is read from the environment only when this blueprint is
-      # imported, and it is imported only when this file changes. If a worker
-      # without VERUS_PREVIEWS_OIDC_CLIENT_SECRET imported it, or after
-      # rotating verus-previews-oidc, change this line to import it again.
-      # Last: 2026-12-06, after the client secret was set.
       - model: authentik_providers_oauth2.oauth2provider
         id: verus-previews-provider
         identifiers:
@@ -724,7 +688,6 @@ data:
             - matching_mode: regex
               url: https://vd-pr-[0-9]+\.verusdatum\.dev/oauth2/idpresponse
               redirect_uri_type: authorization
-            # Staging itself signs in through the same client.
             - matching_mode: strict
               url: https://verusdatum.dev/oauth2/idpresponse
               redirect_uri_type: authorization
@@ -751,8 +714,6 @@ data:
           order: 1
         attrs:
           group: !Find [authentik_core.group, [name, authentik Admins]]
-      # Inquizitive signs people in itself, so desktop apps can sync with bearer
-      # tokens. Public client: PKCE protects the code exchange, no secret to share.
       - model: authentik_providers_oauth2.oauth2provider
         id: inquizitive-provider
         identifiers:
@@ -804,9 +765,6 @@ data:
           order: 1
         attrs:
           group: !Find [authentik_core.group, [name, authentik Admins]]
-      # Harbor was retired. Keep these absent entries so Authentik deletes the
-      # leftover application, provider and group; the policy bindings go with
-      # the application.
       - model: authentik_core.application
         state: absent
         identifiers:
@@ -819,8 +777,6 @@ data:
         state: absent
         identifiers:
           name: Harbor Users
-      # Primer was retired. Same as Harbor: these absent entries delete its
-      # application, provider and groups.
       - model: authentik_core.application
         state: absent
         identifiers:
@@ -837,14 +793,10 @@ data:
         state: absent
         identifiers:
           name: Primer Admins
-      # Open WebUI was retired; its proxy provider outlived it.
       - model: authentik_providers_proxy.proxyprovider
         state: absent
         identifiers:
           name: Open WebUI Provider
-      # MLflow authenticates natively via OIDC (mlflow-oidc-auth) rather than the
-      # ForwardAuth outpost, so the Python client can hold a personal access
-      # token instead of a browser session.
       - model: authentik_providers_oauth2.oauth2provider
         id: mlflow-provider
         identifiers:
@@ -867,8 +819,6 @@ data:
             - !Find [authentik_providers_oauth2.scopemapping, [managed, goauthentik.io/providers/oauth2/scope-email]]
             - !Find [authentik_providers_oauth2.scopemapping, [managed, goauthentik.io/providers/oauth2/scope-profile]]
             - !KeyOf groups-scope
-          # The plugin derives its own callback path from the forwarded headers,
-          # so the match is host-locked rather than pinned to a single path.
           redirect_uris:
             - matching_mode: regex
               url: https://mlflow\.int\.harville\.dev/.*
@@ -899,8 +849,6 @@ data:
           order: 2
         attrs:
           group: !Find [authentik_core.group, [name, authentik Admins]]
-      # Seerr uses its native OIDC preview implementation so browser sessions,
-      # user creation, and access policy all remain owned by Authentik.
       - model: authentik_providers_oauth2.oauth2provider
         id: seerr-provider
         identifiers:
@@ -949,8 +897,6 @@ data:
           order: 1
         attrs:
           group: !Find [authentik_core.group, [name, authentik Admins]]
-      # Jellyfin's web UI uses OIDC. LDAP remains available as the default
-      # password provider for television and native clients without web SSO.
       - model: authentik_providers_oauth2.oauth2provider
         id: jellyfin-oidc-provider
         identifiers:
@@ -1000,9 +946,6 @@ data:
           order: 1
         attrs:
           group: !Find [authentik_core.group, [name, authentik Admins]]
-      # Jellyfin clients need native username/password authentication. Authentik's
-      # LDAP outpost validates those credentials while Jellyfin JIT-provisions
-      # its own local user records through the LDAP Authentication plugin.
       - model: authentik_core.user
         id: jellyfin-ldap-bind-user
         identifiers:
@@ -1018,9 +961,6 @@ data:
           user: !KeyOf jellyfin-ldap-bind-user
           intent: app_password
           expiring: false
-      # LDAP clients cannot execute this installation's browser/MFA policies.
-      # Use a dedicated bind flow containing only credential verification and
-      # session creation, as recommended by Authentik for LDAP providers.
       - model: authentik_stages_password.passwordstage
         id: jellyfin-ldap-password-stage
         identifiers:
@@ -1070,8 +1010,6 @@ data:
           name: Jellyfin LDAP Provider
         attrs:
           authentication_flow: !KeyOf jellyfin-ldap-authentication-flow
-          # Authentik's LDAP outpost executes authorization_flow as its bind
-          # flow (exposed as bind_flow_slug in the outpost API).
           authorization_flow: !KeyOf jellyfin-ldap-authentication-flow
           invalidation_flow: !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
           base_dn: dc=media,dc=harville,dc=dev
@@ -1106,10 +1044,6 @@ data:
           order: 2
         attrs:
           user: !KeyOf jellyfin-ldap-bind-user
-      # Home Assistant signs in through the hass-oidc-auth integration rather
-      # than ForwardAuth: the iOS app authenticates its background connections
-      # with Home Assistant's own tokens, which cannot follow a browser
-      # redirect. Public client + PKCE, so there is no secret to leak.
       - model: authentik_providers_oauth2.oauth2provider
         id: home-assistant-provider
         identifiers:

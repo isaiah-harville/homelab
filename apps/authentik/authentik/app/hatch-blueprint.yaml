@@ -8,19 +8,13 @@ data:
     version: 1
     metadata:
       name: Hatch
+      labels:
+        homelab.harville.dev/secrets-imported: "2026-12-12"
     entries:
       - model: authentik_core.group
         id: hatch-users
         identifiers:
           name: Hatch Users
-      # hatch's MCP endpoint is an OAuth resource server that accepts one
-      # issuer and one audience, so every MCP client shares this one client.
-      # Authentik's DCR needs an authenticated request and makes a provider
-      # (new client ID, new issuer) per client, which hatch would refuse.
-      # client_secret is read from the environment only when this blueprint
-      # is imported, and it is imported only when this file changes. After
-      # rotating hatch-oidc, change this line to import it again.
-      # Last: 2026-12-12.
       - model: authentik_providers_oauth2.oauth2provider
         id: hatch-provider
         identifiers:
@@ -44,9 +38,7 @@ data:
             - !Find [authentik_providers_oauth2.scopemapping, [managed, goauthentik.io/providers/oauth2/scope-email]]
             - !Find [authentik_providers_oauth2.scopemapping, [managed, goauthentik.io/providers/oauth2/scope-profile]]
             - !Find [authentik_providers_oauth2.scopemapping, [managed, goauthentik.io/providers/oauth2/scope-offline_access]]
-          # Callbacks of the MCP clients in docs/apps/hatch.md. Authentik
           # doesn't send RFC 9207's iss, so ChatGPT and Codex use their
-          # per-connector forms.
           redirect_uris:
             - matching_mode: strict
               url: https://hatch.harville.dev/auth/callback

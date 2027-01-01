@@ -132,6 +132,11 @@ when it clears. Rules are in `app/monitoring.yaml`; the Grafana dashboard is
 | `BooksKindleConfigNotApplied` | `cwa-config` could not apply the Git settings | `kubectl -n media logs deploy/books -c cwa-config` |
 | `BooksProbesMissing` | No uptime results for 15 min, so `BooksSiteDown` cannot fire | The `blackbox-exporter` pod in `monitoring` |
 
+`BooksKindleEmailFailed` matches errors of `cps.tasks.mail`, which the log
+attributes to `worker.py:258`. A forgotten password of a user without an email
+address logs `'NoneType' object is not iterable` there too. That isn't a Kindle
+send, so the rule leaves out that line.
+
 The first two log-based alerts come from Loki's ruler, so they can lag by a
 minute or two. A one-off `BooksKindleConfigNotApplied` straight after a change
 to the recipients secret can be a race: the pod started before Flux had
