@@ -68,7 +68,7 @@ spec:
               mountPath: /scripts
               readOnly: true
         - name: shelfmark-bot-nick
-          image: ghcr.io/calibrain/shelfmark:v1.9.1 # {"$imagepolicy": "flux-system:shelfmark"}
+          image: ghcr.io/calibrain/shelfmark:v1.9.2 # {"$imagepolicy": "flux-system:shelfmark"}
           imagePullPolicy: IfNotPresent
           command:
             - /app/.venv/bin/python3
@@ -147,7 +147,7 @@ spec:
               mountPath: /run/secrets/books-smtp
               readOnly: true
         - name: shelfmark
-          image: ghcr.io/calibrain/shelfmark:v1.9.1 # {"$imagepolicy": "flux-system:shelfmark"}
+          image: ghcr.io/calibrain/shelfmark:v1.9.2 # {"$imagepolicy": "flux-system:shelfmark"}
           imagePullPolicy: IfNotPresent
           env:
             - name: PUID
